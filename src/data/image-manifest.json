@@ -1,4 +1,430 @@
 {
+  "/images/addis_market/admin-order-detail.jpg": {
+    "width": 2880,
+    "height": 1800,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/addis_market/admin-order-detail.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/addis_market/admin-order-detail.w960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/images/addis_market/admin-order-detail.w1440.webp"
+      },
+      {
+        "w": 1920,
+        "src": "/images/addis_market/admin-order-detail.w1920.webp"
+      }
+    ]
+  },
+  "/images/addis_market/admin-orders.jpg": {
+    "width": 2880,
+    "height": 1800,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/addis_market/admin-orders.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/addis_market/admin-orders.w960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/images/addis_market/admin-orders.w1440.webp"
+      },
+      {
+        "w": 1920,
+        "src": "/images/addis_market/admin-orders.w1920.webp"
+      }
+    ]
+  },
+  "/images/addis_market/admin-product-edit-variants.jpg": {
+    "width": 2880,
+    "height": 1800,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/addis_market/admin-product-edit-variants.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/addis_market/admin-product-edit-variants.w960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/images/addis_market/admin-product-edit-variants.w1440.webp"
+      },
+      {
+        "w": 1920,
+        "src": "/images/addis_market/admin-product-edit-variants.w1920.webp"
+      }
+    ]
+  },
+  "/images/addis_market/admin-product-edit.jpg": {
+    "width": 2880,
+    "height": 1800,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/addis_market/admin-product-edit.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/addis_market/admin-product-edit.w960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/images/addis_market/admin-product-edit.w1440.webp"
+      },
+      {
+        "w": 1920,
+        "src": "/images/addis_market/admin-product-edit.w1920.webp"
+      }
+    ]
+  },
+  "/images/addis_market/admin-products.jpg": {
+    "width": 2880,
+    "height": 1800,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/addis_market/admin-products.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/addis_market/admin-products.w960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/images/addis_market/admin-products.w1440.webp"
+      },
+      {
+        "w": 1920,
+        "src": "/images/addis_market/admin-products.w1920.webp"
+      }
+    ]
+  },
+  "/images/addis_market/cart-mobile.jpg": {
+    "width": 1170,
+    "height": 2532,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/addis_market/cart-mobile.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/addis_market/cart-mobile.w960.webp"
+      }
+    ]
+  },
+  "/images/addis_market/checkout-mobile.jpg": {
+    "width": 1170,
+    "height": 2532,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/addis_market/checkout-mobile.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/addis_market/checkout-mobile.w960.webp"
+      }
+    ]
+  },
+  "/images/addis_market/checkout.jpg": {
+    "width": 2880,
+    "height": 1800,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/addis_market/checkout.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/addis_market/checkout.w960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/images/addis_market/checkout.w1440.webp"
+      },
+      {
+        "w": 1920,
+        "src": "/images/addis_market/checkout.w1920.webp"
+      }
+    ]
+  },
+  "/images/addis_market/desktop-home.jpg": {
+    "width": 2880,
+    "height": 1800,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/addis_market/desktop-home.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/addis_market/desktop-home.w960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/images/addis_market/desktop-home.w1440.webp"
+      },
+      {
+        "w": 1920,
+        "src": "/images/addis_market/desktop-home.w1920.webp"
+      }
+    ]
+  },
+  "/images/addis_market/desktop-product.jpg": {
+    "width": 2880,
+    "height": 1800,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/addis_market/desktop-product.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/addis_market/desktop-product.w960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/images/addis_market/desktop-product.w1440.webp"
+      },
+      {
+        "w": 1920,
+        "src": "/images/addis_market/desktop-product.w1920.webp"
+      }
+    ]
+  },
+  "/images/addis_market/desktop-shop.jpg": {
+    "width": 2880,
+    "height": 1800,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/addis_market/desktop-shop.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/addis_market/desktop-shop.w960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/images/addis_market/desktop-shop.w1440.webp"
+      },
+      {
+        "w": 1920,
+        "src": "/images/addis_market/desktop-shop.w1920.webp"
+      }
+    ]
+  },
+  "/images/addis_market/desktop-visit.jpg": {
+    "width": 2880,
+    "height": 1800,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/addis_market/desktop-visit.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/addis_market/desktop-visit.w960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/images/addis_market/desktop-visit.w1440.webp"
+      },
+      {
+        "w": 1920,
+        "src": "/images/addis_market/desktop-visit.w1920.webp"
+      }
+    ]
+  },
+  "/images/addis_market/mobile-clip-poster.jpg": {
+    "width": 660,
+    "height": 1434,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/addis_market/mobile-clip-poster.w480.webp"
+      }
+    ]
+  },
+  "/images/addis_market/mobile-home.jpg": {
+    "width": 1170,
+    "height": 2532,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/addis_market/mobile-home.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/addis_market/mobile-home.w960.webp"
+      }
+    ]
+  },
+  "/images/addis_market/mobile-product.jpg": {
+    "width": 1170,
+    "height": 2532,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/addis_market/mobile-product.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/addis_market/mobile-product.w960.webp"
+      }
+    ]
+  },
+  "/images/addis_market/mobile-shop.jpg": {
+    "width": 1170,
+    "height": 2532,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/addis_market/mobile-shop.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/addis_market/mobile-shop.w960.webp"
+      }
+    ]
+  },
+  "/images/addis_market/og.jpg": {
+    "width": 1200,
+    "height": 630,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/addis_market/og.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/addis_market/og.w960.webp"
+      }
+    ]
+  },
+  "/images/addis_market/order-confirmation-mobile.jpg": {
+    "width": 1170,
+    "height": 2532,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/addis_market/order-confirmation-mobile.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/addis_market/order-confirmation-mobile.w960.webp"
+      }
+    ]
+  },
+  "/images/addis_market/order-confirmation.jpg": {
+    "width": 2880,
+    "height": 1800,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/addis_market/order-confirmation.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/addis_market/order-confirmation.w960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/images/addis_market/order-confirmation.w1440.webp"
+      },
+      {
+        "w": 1920,
+        "src": "/images/addis_market/order-confirmation.w1920.webp"
+      }
+    ]
+  },
+  "/images/addis_market/reel-poster.jpg": {
+    "width": 1920,
+    "height": 1080,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/addis_market/reel-poster.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/addis_market/reel-poster.w960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/images/addis_market/reel-poster.w1440.webp"
+      }
+    ]
+  },
+  "/images/addis_market/wholesale-catalog-mobile.jpg": {
+    "width": 1170,
+    "height": 2532,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/addis_market/wholesale-catalog-mobile.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/addis_market/wholesale-catalog-mobile.w960.webp"
+      }
+    ]
+  },
+  "/images/addis_market/wholesale-catalog.jpg": {
+    "width": 2880,
+    "height": 1800,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/addis_market/wholesale-catalog.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/addis_market/wholesale-catalog.w960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/images/addis_market/wholesale-catalog.w1440.webp"
+      },
+      {
+        "w": 1920,
+        "src": "/images/addis_market/wholesale-catalog.w1920.webp"
+      }
+    ]
+  },
+  "/images/addis_market/wholesale-gate.jpg": {
+    "width": 2880,
+    "height": 1800,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/addis_market/wholesale-gate.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/addis_market/wholesale-gate.w960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/images/addis_market/wholesale-gate.w1440.webp"
+      },
+      {
+        "w": 1920,
+        "src": "/images/addis_market/wholesale-gate.w1920.webp"
+      }
+    ]
+  },
   "/images/addis_restaurant/desktop-hero.jpg": {
     "width": 2880,
     "height": 1800,
@@ -1232,6 +1658,258 @@
     "height": 496,
     "variants": []
   },
+  "/images/rp_reconnect/before-desktop-home.jpg": {
+    "width": 2880,
+    "height": 1800,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/rp_reconnect/before-desktop-home.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/rp_reconnect/before-desktop-home.w960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/images/rp_reconnect/before-desktop-home.w1440.webp"
+      },
+      {
+        "w": 1920,
+        "src": "/images/rp_reconnect/before-desktop-home.w1920.webp"
+      }
+    ]
+  },
+  "/images/rp_reconnect/before-mobile-home.jpg": {
+    "width": 1170,
+    "height": 2532,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/rp_reconnect/before-mobile-home.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/rp_reconnect/before-mobile-home.w960.webp"
+      }
+    ]
+  },
+  "/images/rp_reconnect/desktop-founders.jpg": {
+    "width": 2880,
+    "height": 1800,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/rp_reconnect/desktop-founders.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/rp_reconnect/desktop-founders.w960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/images/rp_reconnect/desktop-founders.w1440.webp"
+      },
+      {
+        "w": 1920,
+        "src": "/images/rp_reconnect/desktop-founders.w1920.webp"
+      }
+    ]
+  },
+  "/images/rp_reconnect/desktop-home.jpg": {
+    "width": 2880,
+    "height": 1800,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/rp_reconnect/desktop-home.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/rp_reconnect/desktop-home.w960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/images/rp_reconnect/desktop-home.w1440.webp"
+      },
+      {
+        "w": 1920,
+        "src": "/images/rp_reconnect/desktop-home.w1920.webp"
+      }
+    ]
+  },
+  "/images/rp_reconnect/desktop-mission.jpg": {
+    "width": 2880,
+    "height": 1800,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/rp_reconnect/desktop-mission.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/rp_reconnect/desktop-mission.w960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/images/rp_reconnect/desktop-mission.w1440.webp"
+      },
+      {
+        "w": 1920,
+        "src": "/images/rp_reconnect/desktop-mission.w1920.webp"
+      }
+    ]
+  },
+  "/images/rp_reconnect/desktop-partners.jpg": {
+    "width": 2880,
+    "height": 1800,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/rp_reconnect/desktop-partners.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/rp_reconnect/desktop-partners.w960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/images/rp_reconnect/desktop-partners.w1440.webp"
+      },
+      {
+        "w": 1920,
+        "src": "/images/rp_reconnect/desktop-partners.w1920.webp"
+      }
+    ]
+  },
+  "/images/rp_reconnect/desktop-programs.jpg": {
+    "width": 2880,
+    "height": 1800,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/rp_reconnect/desktop-programs.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/rp_reconnect/desktop-programs.w960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/images/rp_reconnect/desktop-programs.w1440.webp"
+      },
+      {
+        "w": 1920,
+        "src": "/images/rp_reconnect/desktop-programs.w1920.webp"
+      }
+    ]
+  },
+  "/images/rp_reconnect/desktop-volunteer.jpg": {
+    "width": 2880,
+    "height": 1800,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/rp_reconnect/desktop-volunteer.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/rp_reconnect/desktop-volunteer.w960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/images/rp_reconnect/desktop-volunteer.w1440.webp"
+      },
+      {
+        "w": 1920,
+        "src": "/images/rp_reconnect/desktop-volunteer.w1920.webp"
+      }
+    ]
+  },
+  "/images/rp_reconnect/mobile-home.jpg": {
+    "width": 1170,
+    "height": 2532,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/rp_reconnect/mobile-home.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/rp_reconnect/mobile-home.w960.webp"
+      }
+    ]
+  },
+  "/images/rp_reconnect/mobile-partners.jpg": {
+    "width": 1170,
+    "height": 2532,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/rp_reconnect/mobile-partners.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/rp_reconnect/mobile-partners.w960.webp"
+      }
+    ]
+  },
+  "/images/rp_reconnect/mobile-programs.jpg": {
+    "width": 1170,
+    "height": 2532,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/rp_reconnect/mobile-programs.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/rp_reconnect/mobile-programs.w960.webp"
+      }
+    ]
+  },
+  "/images/rp_reconnect/mobile-scroll-poster.jpg": {
+    "width": 660,
+    "height": 1434,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/rp_reconnect/mobile-scroll-poster.w480.webp"
+      }
+    ]
+  },
+  "/images/rp_reconnect/og.jpg": {
+    "width": 1200,
+    "height": 630,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/rp_reconnect/og.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/rp_reconnect/og.w960.webp"
+      }
+    ]
+  },
+  "/images/rp_reconnect/reel-poster.jpg": {
+    "width": 1920,
+    "height": 1080,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/rp_reconnect/reel-poster.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/rp_reconnect/reel-poster.w960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/images/rp_reconnect/reel-poster.w1440.webp"
+      }
+    ]
+  },
   "/images/solar_insight/capabilities.jpg": {
     "width": 1200,
     "height": 900,
@@ -1631,6 +2309,204 @@
       {
         "w": 480,
         "src": "/images/team/megulo.w480.webp"
+      }
+    ]
+  },
+  "/images/time_tracker/android-clock.jpg": {
+    "width": 1344,
+    "height": 2992,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/time_tracker/android-clock.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/time_tracker/android-clock.w960.webp"
+      }
+    ]
+  },
+  "/images/time_tracker/android-team.jpg": {
+    "width": 1344,
+    "height": 2992,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/time_tracker/android-team.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/time_tracker/android-team.w960.webp"
+      }
+    ]
+  },
+  "/images/time_tracker/android-timesheet.jpg": {
+    "width": 1344,
+    "height": 2992,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/time_tracker/android-timesheet.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/time_tracker/android-timesheet.w960.webp"
+      }
+    ]
+  },
+  "/images/time_tracker/approvals.jpg": {
+    "width": 1320,
+    "height": 2868,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/time_tracker/approvals.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/time_tracker/approvals.w960.webp"
+      }
+    ]
+  },
+  "/images/time_tracker/approve-all-poster.jpg": {
+    "width": 660,
+    "height": 1434,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/time_tracker/approve-all-poster.w480.webp"
+      }
+    ]
+  },
+  "/images/time_tracker/clock.jpg": {
+    "width": 1320,
+    "height": 2868,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/time_tracker/clock.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/time_tracker/clock.w960.webp"
+      }
+    ]
+  },
+  "/images/time_tracker/dark.jpg": {
+    "width": 1320,
+    "height": 2868,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/time_tracker/dark.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/time_tracker/dark.w960.webp"
+      }
+    ]
+  },
+  "/images/time_tracker/location.jpg": {
+    "width": 1320,
+    "height": 2868,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/time_tracker/location.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/time_tracker/location.w960.webp"
+      }
+    ]
+  },
+  "/images/time_tracker/lock-screen-widget-poster.jpg": {
+    "width": 660,
+    "height": 1434,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/time_tracker/lock-screen-widget-poster.w480.webp"
+      }
+    ]
+  },
+  "/images/time_tracker/og.jpg": {
+    "width": 1200,
+    "height": 630,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/time_tracker/og.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/time_tracker/og.w960.webp"
+      }
+    ]
+  },
+  "/images/time_tracker/reel-poster.jpg": {
+    "width": 660,
+    "height": 1434,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/time_tracker/reel-poster.w480.webp"
+      }
+    ]
+  },
+  "/images/time_tracker/team.jpg": {
+    "width": 1320,
+    "height": 2868,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/time_tracker/team.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/time_tracker/team.w960.webp"
+      }
+    ]
+  },
+  "/images/time_tracker/timesheet.jpg": {
+    "width": 1320,
+    "height": 2868,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/time_tracker/timesheet.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/time_tracker/timesheet.w960.webp"
+      }
+    ]
+  },
+  "/images/time_tracker/widget-home.jpg": {
+    "width": 1320,
+    "height": 2868,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/time_tracker/widget-home.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/time_tracker/widget-home.w960.webp"
+      }
+    ]
+  },
+  "/images/time_tracker/widget-lock-screen.jpg": {
+    "width": 1320,
+    "height": 2868,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/time_tracker/widget-lock-screen.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/time_tracker/widget-lock-screen.w960.webp"
       }
     ]
   }

@@ -122,4 +122,84 @@ export const IMAGE_ALT: Readonly<Record<string, string>> = {
     "Apple Watch Now Playing: a small sunset cover, \"Afterglow Drive\" by Velvet Meridian, a progress bar, previous, pause and next buttons.",
   "/images/addis_restaurant/mobile-food.jpg":
     "Mobile page showing a large photo of a server spooning food onto an injera platter, with the top of a second photo of colorful woven serving baskets below.",
+  // Addis Market Time — iPhone
+  "/images/time_tracker/clock.jpg":
+    "Clock screen: \"Good afternoon, Selam\", a ring timer reading 2:57:09 on the clock, Break and Clock out buttons, today, this week and until-overtime totals, and a bar chart of the week.",
+  "/images/time_tracker/timesheet.jpg":
+    "Timesheet for the pay period Nov 23 – Nov 29: 27:42 hours worked, all regular, with each day's shifts marked in progress, pending or approved.",
+  "/images/time_tracker/team.jpg":
+    "Manager Team tab: five of seven people working now with their start times, six shifts to review, and last week closed automatically by the weekly close-out.",
+  "/images/time_tracker/approvals.jpg":
+    "Needs approval screen with an Approve all 5 shifts button and pending shifts for Sofia, Dawit and Yonas, each with Approve and Reject buttons.",
+  "/images/time_tracker/location.jpg":
+    "Work location settings: \"Only clock in at work\" turned on, an address search, and a map with a circle around the store showing the allowed area.",
+  "/images/time_tracker/dark.jpg":
+    "The clock screen in dark theme, with the ring timer, Break and Clock out buttons and weekly totals.",
+  // Addis Market Time — Android
+  "/images/time_tracker/android-clock.jpg":
+    "Android clock screen with a live shift timer, Break and Clock out buttons and the week's hours.",
+  "/images/time_tracker/android-timesheet.jpg":
+    "Android timesheet for the current pay period with total, regular and overtime hours and the day-by-day shifts.",
+  "/images/time_tracker/android-team.jpg":
+    "Android Team tab showing who is working now, shifts to review and the weekly close-out.",
+  "/images/time_tracker/widget-lock-screen.jpg":
+    "iPhone lock screen with an \"On the clock\" widget showing a running shift timer of 3:01:31 and 35:40 of 40 hours this week, next to a circular progress widget.",
+  "/images/time_tracker/widget-home.jpg":
+    "iPhone home screen with a medium Addis Time widget: on the clock for 2:58:22 since 9:46 AM, with today, this week and until-overtime totals.",
+  // Addis Market online store
+  "/images/addis_market/checkout.jpg":
+    "Checkout page with contact details, free in-store pickup with the store's address and hours, an order note, and an order summary totaling $23.74 with tax.",
+  "/images/addis_market/order-confirmation.jpg":
+    "Order confirmation reading \"Thank you, Liya!\" for paid order #1008, with a pickup message and the items, subtotal, tax and total.",
+  "/images/addis_market/cart-mobile.jpg":
+    "Mobile cart with three items, quantity steppers and a checkout button.",
+  "/images/addis_market/checkout-mobile.jpg":
+    "Mobile checkout form with contact details, pickup information and the order summary.",
+  "/images/addis_market/admin-products.jpg":
+    "Owner admin product list with tabs for the retail shop and wholesale, filters, and rows showing each product's photo, category, price, stock and visibility.",
+  "/images/addis_market/admin-product-edit-variants.jpg":
+    "Product editor's price and stock table: three color variants of a coffee set, each with a price, sale price, stock count and photo.",
+  "/images/addis_market/admin-orders.jpg":
+    "Admin order list filtered by status, with test orders awaiting payment, paid, fulfilled and cancelled.",
+  "/images/addis_market/admin-order-detail.jpg":
+    "Admin view of order #1004: a status control, the customer's contact details and pickup note, the items, and a link to view or refund the payment in Stripe.",
+  "/images/addis_market/wholesale-gate.jpg":
+    "Wholesale page asking for the wholesale password before showing prices.",
+  "/images/addis_market/wholesale-catalog.jpg":
+    "Unlocked wholesale catalog with 48 products, category filters including kilo spices, and items such as a woven mesob and clay coffee pots with wholesale prices.",
+  "/images/addis_market/desktop-home.jpg":
+    "Addis Market home page: a photo of coffee cherries being harvested behind the headline \"The Ethiopian market on El Cajon Blvd\", a product search box and store hours.",
+  "/images/addis_market/desktop-shop.jpg":
+    "Shop all page with 113 products, collection filters for spices, coffee ceremony, home, beauty and books, and a grid of products with prices.",
+  "/images/addis_market/desktop-product.jpg":
+    "Product page for a clay ytibesa incense burner from $12.99, with a photo gallery, a size picker, a quantity stepper and in-store pickup details.",
+  "/images/addis_market/desktop-visit.jpg":
+    "Visit page with the store's address, hours, parking and phone, Get directions and Call us buttons, a map, and the start of the community board.",
+  "/images/addis_market/mobile-home.jpg":
+    "Mobile home page with the hero headline, product search and the start of the Shop the market collections.",
+  "/images/addis_market/mobile-shop.jpg":
+    "Mobile shop page with a search box, collection chips and a two-column product grid.",
+  "/images/addis_market/mobile-product.jpg":
+    "Mobile product page for the ytibesa incense burner with photo thumbnails, the price and a size picker.",
+  // Renascence Project website
+  "/images/rp_reconnect/desktop-home.jpg":
+    "Renascence Project home page: \"Reconnecting Community With Land And Provide Healing Through Action\" over a photo of the coastline, with a Support Our Work button.",
+  "/images/rp_reconnect/desktop-mission.jpg":
+    "Our Mission page headed \"Mission | Vision | Values\" over a wildflower-covered coastal bluff, with landscape photos below.",
+  "/images/rp_reconnect/desktop-programs.jpg":
+    "Programs page over a mountain landscape, with cards for Cultural Competency Trainings, Ethnoecology and Conservation, and Education and Community Collaboration.",
+  "/images/rp_reconnect/desktop-partners.jpg":
+    "Partners page with a fern and globe photo behind \"Our Partners\" and a feature card for the San Diego Bird Alliance.",
+  "/images/rp_reconnect/desktop-founders.jpg":
+    "Meet Our Founders page with a photo of community members arm in arm behind the heading \"Our Team\", and the start of the founders section.",
+  "/images/rp_reconnect/desktop-volunteer.jpg":
+    "Volunteer page over a sunset beach photo, thanking visitors for their interest, with Giving, Volunteering and Connecting cards and a sign-up form.",
+  "/images/rp_reconnect/before-desktop-home.jpg":
+    "The previous WordPress home page: a white header with the logo and menu, and the headline over a coastline photo with a small Support Our Work button.",
+  "/images/rp_reconnect/mobile-home.jpg":
+    "Mobile home page with the Kumeyaay-founded tagline, the headline over a coastline photo and a Support Our Work button.",
+  "/images/rp_reconnect/mobile-programs.jpg":
+    "Mobile programs page with the three program cards stacked below the heading.",
+  "/images/rp_reconnect/mobile-partners.jpg":
+    "Mobile partners page with the San Diego Bird Alliance card.",
 }
