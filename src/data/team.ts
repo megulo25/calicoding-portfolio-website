@@ -19,7 +19,7 @@ export const TEAM: readonly TeamMember[] = [
     portrait: "/images/team/megulo.jpg",
     socials: [
       { platform: "GitHub", url: "https://github.com/megulo25", label: "GitHub" },
-      { platform: "LinkedIn", url: "https://www.linkedin.com/in/megulo-a-751a5393/", label: "LinkedIn" },
+      { platform: "LinkedIn", url: "https://www.linkedin.com/in/meguloabebe/", label: "LinkedIn" },
       { platform: "X", url: "https://x.com/megulo25", label: "X / Twitter" },
     ],
   }
