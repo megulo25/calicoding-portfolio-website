@@ -27,7 +27,7 @@ export const SOCIAL_LINKS: readonly SocialLink[] = [
   },
   {
     platform: "LinkedIn",
-    url: "https://www.linkedin.com/in/megulo-a-751a5393/",
+    url: "https://www.linkedin.com/in/meguloabebe/",
     label: "LinkedIn",
   },
   {
