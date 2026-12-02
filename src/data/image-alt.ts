@@ -146,6 +146,17 @@ export const IMAGE_ALT: Readonly<Record<string, string>> = {
     "iPhone lock screen with an \"On the clock\" widget showing a running shift timer of 3:01:31 and 35:40 of 40 hours this week, next to a circular progress widget.",
   "/images/time_tracker/widget-home.jpg":
     "iPhone home screen with a medium Addis Time widget: on the clock for 2:58:22 since 9:46 AM, with today, this week and until-overtime totals.",
+  // Addis Market Time — website
+  "/images/time_tracker/web-team.jpg":
+    "Website Team page: three of six people working now, 29 shifts and corrections to review, the weekly close-out with a Close now button, and each person's hours this pay period.",
+  "/images/time_tracker/web-tour.jpg":
+    "The website's guided tour: the screen is dimmed and the Working now card is spotlighted, with a callout reading \"Who's working\" and a Next button, step 8 of 14.",
+  "/images/time_tracker/web-person.jpg":
+    "A team member's page on the website: 11:16 hours worked this pay period, an Approve 1 pending shift button, a shift in progress and a pending shift with Approve and Reject.",
+  "/images/time_tracker/web-approvals.jpg":
+    "Website Needs approval page with an Approve all 28 shifts button, one time correction, and pending shifts for Marcus, Dawit and Hana with Approve and Reject buttons.",
+  "/images/time_tracker/web-admin.jpg":
+    "Owner-only Admin page on the website: activity log and integrity check, company rules, closed weeks, work location, timesheet CSV and printable summary exports, and undo for App Review changes.",
   // Addis Market online store
   "/images/addis_market/checkout.jpg":
     "Checkout page with contact details, free in-store pickup with the store's address and hours, an order note, and an order summary totaling $23.74 with tax.",

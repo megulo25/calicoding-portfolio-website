@@ -2482,6 +2482,116 @@
       }
     ]
   },
+  "/images/time_tracker/web-admin.jpg": {
+    "width": 2880,
+    "height": 1800,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/time_tracker/web-admin.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/time_tracker/web-admin.w960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/images/time_tracker/web-admin.w1440.webp"
+      },
+      {
+        "w": 1920,
+        "src": "/images/time_tracker/web-admin.w1920.webp"
+      }
+    ]
+  },
+  "/images/time_tracker/web-approvals.jpg": {
+    "width": 2880,
+    "height": 1800,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/time_tracker/web-approvals.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/time_tracker/web-approvals.w960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/images/time_tracker/web-approvals.w1440.webp"
+      },
+      {
+        "w": 1920,
+        "src": "/images/time_tracker/web-approvals.w1920.webp"
+      }
+    ]
+  },
+  "/images/time_tracker/web-person.jpg": {
+    "width": 2880,
+    "height": 1800,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/time_tracker/web-person.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/time_tracker/web-person.w960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/images/time_tracker/web-person.w1440.webp"
+      },
+      {
+        "w": 1920,
+        "src": "/images/time_tracker/web-person.w1920.webp"
+      }
+    ]
+  },
+  "/images/time_tracker/web-team.jpg": {
+    "width": 2880,
+    "height": 1800,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/time_tracker/web-team.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/time_tracker/web-team.w960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/images/time_tracker/web-team.w1440.webp"
+      },
+      {
+        "w": 1920,
+        "src": "/images/time_tracker/web-team.w1920.webp"
+      }
+    ]
+  },
+  "/images/time_tracker/web-tour.jpg": {
+    "width": 2880,
+    "height": 1800,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/time_tracker/web-tour.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/time_tracker/web-tour.w960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/images/time_tracker/web-tour.w1440.webp"
+      },
+      {
+        "w": 1920,
+        "src": "/images/time_tracker/web-tour.w1920.webp"
+      }
+    ]
+  },
   "/images/time_tracker/widget-home.jpg": {
     "width": 1320,
     "height": 2868,
