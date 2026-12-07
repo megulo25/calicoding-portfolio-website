@@ -32,9 +32,14 @@ export function Footer() {
 
       <div className="border-t border-line">
         <div className="shell flex flex-col gap-4 py-6 text-sm text-ink-faint sm:flex-row sm:items-center sm:justify-between">
-          <p>
-            &copy; {year} {COMPANY.name} · {COMPANY.location}
-          </p>
+          <div className="flex flex-col gap-1">
+            <p>
+              &copy; {year} {COMPANY.name} · {COMPANY.location}
+            </p>
+            <p className="serif-accent text-base text-ink-muted">
+              &ldquo;As long as you&apos;re curious, you&apos;ll never be bored.&rdquo;
+            </p>
+          </div>
           <ul className="flex flex-wrap gap-x-5 gap-y-2">
             <li>
               <Link href="/work" className="hover:text-ink">
