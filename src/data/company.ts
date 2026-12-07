@@ -11,7 +11,7 @@ import type { CompanyInfo, SocialLink } from "@/types"
 export const COMPANY: CompanyInfo = {
   name: "Megulo Abebe",
   url: "https://meguloabebe.com/",
-  email: "meguloabebe@gmail.com",
+  email: "contact@meguloabebe.com",
   location: "San Diego, CA",
   tagline: "Software Engineer",
   description: "Software engineer shipping iOS, Android, TV and web apps for NBC Sports Next, Credit Acceptance and Solar Turbines — now leading AI-native, agent-driven development.",

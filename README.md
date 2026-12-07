@@ -1,6 +1,6 @@
 # Megulo Abebe — Portfolio Website
 
-**Live site:** https://megulo25.github.io/calicoding-portfolio-website/
+**Live site:** https://meguloabebe.com
 
 Deployed to GitHub Pages automatically on every push to `main` (see [DEPLOYMENT.md](DEPLOYMENT.md)).
 
