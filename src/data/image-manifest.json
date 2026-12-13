@@ -709,17 +709,17 @@
       }
     ]
   },
-  "/images/addis_tab/customer-notification.jpg": {
+  "/images/addis_tab/customer-dashboard.jpg": {
     "width": 1320,
     "height": 2868,
     "variants": [
       {
         "w": 480,
-        "src": "/images/addis_tab/customer-notification.w480.webp"
+        "src": "/images/addis_tab/customer-dashboard.w480.webp"
       },
       {
         "w": 960,
-        "src": "/images/addis_tab/customer-notification.w960.webp"
+        "src": "/images/addis_tab/customer-dashboard.w960.webp"
       }
     ]
   },
@@ -807,20 +807,6 @@
       }
     ]
   },
-  "/images/addis_tab/receipt.jpg": {
-    "width": 1320,
-    "height": 2868,
-    "variants": [
-      {
-        "w": 480,
-        "src": "/images/addis_tab/receipt.w480.webp"
-      },
-      {
-        "w": 960,
-        "src": "/images/addis_tab/receipt.w960.webp"
-      }
-    ]
-  },
   "/images/addis_tab/record-credit.jpg": {
     "width": 1320,
     "height": 2868,
@@ -842,6 +828,186 @@
       {
         "w": 480,
         "src": "/images/addis_tab/reel-poster.w480.webp"
+      }
+    ]
+  },
+  "/images/addis_tab/transaction-details.jpg": {
+    "width": 1320,
+    "height": 2868,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/addis_tab/transaction-details.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/addis_tab/transaction-details.w960.webp"
+      }
+    ]
+  },
+  "/images/addis_tab/web-customer-detail.jpg": {
+    "width": 2880,
+    "height": 1800,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/addis_tab/web-customer-detail.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/addis_tab/web-customer-detail.w960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/images/addis_tab/web-customer-detail.w1440.webp"
+      },
+      {
+        "w": 1920,
+        "src": "/images/addis_tab/web-customer-detail.w1920.webp"
+      }
+    ]
+  },
+  "/images/addis_tab/web-customer-home.jpg": {
+    "width": 2880,
+    "height": 1800,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/addis_tab/web-customer-home.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/addis_tab/web-customer-home.w960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/images/addis_tab/web-customer-home.w1440.webp"
+      },
+      {
+        "w": 1920,
+        "src": "/images/addis_tab/web-customer-home.w1920.webp"
+      }
+    ]
+  },
+  "/images/addis_tab/web-customers.jpg": {
+    "width": 2880,
+    "height": 1800,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/addis_tab/web-customers.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/addis_tab/web-customers.w960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/images/addis_tab/web-customers.w1440.webp"
+      },
+      {
+        "w": 1920,
+        "src": "/images/addis_tab/web-customers.w1920.webp"
+      }
+    ]
+  },
+  "/images/addis_tab/web-dashboard.jpg": {
+    "width": 2880,
+    "height": 1800,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/addis_tab/web-dashboard.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/addis_tab/web-dashboard.w960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/images/addis_tab/web-dashboard.w1440.webp"
+      },
+      {
+        "w": 1920,
+        "src": "/images/addis_tab/web-dashboard.w1920.webp"
+      }
+    ]
+  },
+  "/images/addis_tab/web-phone-customer-detail.jpg": {
+    "width": 1320,
+    "height": 2868,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/addis_tab/web-phone-customer-detail.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/addis_tab/web-phone-customer-detail.w960.webp"
+      }
+    ]
+  },
+  "/images/addis_tab/web-phone-customer-home.jpg": {
+    "width": 1320,
+    "height": 2868,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/addis_tab/web-phone-customer-home.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/addis_tab/web-phone-customer-home.w960.webp"
+      }
+    ]
+  },
+  "/images/addis_tab/web-phone-customers.jpg": {
+    "width": 1320,
+    "height": 2868,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/addis_tab/web-phone-customers.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/addis_tab/web-phone-customers.w960.webp"
+      }
+    ]
+  },
+  "/images/addis_tab/web-phone-dashboard.jpg": {
+    "width": 1320,
+    "height": 2868,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/addis_tab/web-phone-dashboard.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/addis_tab/web-phone-dashboard.w960.webp"
+      }
+    ]
+  },
+  "/images/addis_tab/web-transactions.jpg": {
+    "width": 2880,
+    "height": 1800,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/addis_tab/web-transactions.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/addis_tab/web-transactions.w960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/images/addis_tab/web-transactions.w1440.webp"
+      },
+      {
+        "w": 1920,
+        "src": "/images/addis_tab/web-transactions.w1920.webp"
       }
     ]
   },
@@ -1582,42 +1748,58 @@
     ]
   },
   "/images/nexus/iphone-home.jpg": {
-    "width": 660,
-    "height": 1434,
+    "width": 1320,
+    "height": 2868,
     "variants": [
       {
         "w": 480,
         "src": "/images/nexus/iphone-home.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/nexus/iphone-home.w960.webp"
       }
     ]
   },
   "/images/nexus/iphone-library.jpg": {
-    "width": 660,
-    "height": 1434,
+    "width": 1320,
+    "height": 2868,
     "variants": [
       {
         "w": 480,
         "src": "/images/nexus/iphone-library.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/nexus/iphone-library.w960.webp"
       }
     ]
   },
   "/images/nexus/iphone-mix.jpg": {
-    "width": 660,
-    "height": 1434,
+    "width": 1320,
+    "height": 2868,
     "variants": [
       {
         "w": 480,
         "src": "/images/nexus/iphone-mix.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/nexus/iphone-mix.w960.webp"
       }
     ]
   },
   "/images/nexus/iphone-now-playing.jpg": {
-    "width": 660,
-    "height": 1434,
+    "width": 1320,
+    "height": 2868,
     "variants": [
       {
         "w": 480,
         "src": "/images/nexus/iphone-now-playing.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/nexus/iphone-now-playing.w960.webp"
       }
     ]
   },
@@ -1664,22 +1846,30 @@
     ]
   },
   "/images/nexus/iphone-playlist-detail.jpg": {
-    "width": 660,
-    "height": 1434,
+    "width": 1320,
+    "height": 2868,
     "variants": [
       {
         "w": 480,
         "src": "/images/nexus/iphone-playlist-detail.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/nexus/iphone-playlist-detail.w960.webp"
       }
     ]
   },
   "/images/nexus/iphone-queue.jpg": {
-    "width": 660,
-    "height": 1434,
+    "width": 1320,
+    "height": 2868,
     "variants": [
       {
         "w": 480,
         "src": "/images/nexus/iphone-queue.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/nexus/iphone-queue.w960.webp"
       }
     ]
   },
@@ -2310,6 +2500,98 @@
       }
     ]
   },
+  "/images/streamnest/android-downloads.jpg": {
+    "width": 1440,
+    "height": 3168,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/streamnest/android-downloads.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/streamnest/android-downloads.w960.webp"
+      }
+    ]
+  },
+  "/images/streamnest/android-home.jpg": {
+    "width": 1440,
+    "height": 3168,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/streamnest/android-home.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/streamnest/android-home.w960.webp"
+      }
+    ]
+  },
+  "/images/streamnest/android-player.jpg": {
+    "width": 3168,
+    "height": 1440,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/streamnest/android-player.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/streamnest/android-player.w960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/images/streamnest/android-player.w1440.webp"
+      },
+      {
+        "w": 1920,
+        "src": "/images/streamnest/android-player.w1920.webp"
+      }
+    ]
+  },
+  "/images/streamnest/android-profiles.jpg": {
+    "width": 1440,
+    "height": 3168,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/streamnest/android-profiles.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/streamnest/android-profiles.w960.webp"
+      }
+    ]
+  },
+  "/images/streamnest/android-search.jpg": {
+    "width": 1440,
+    "height": 3168,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/streamnest/android-search.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/streamnest/android-search.w960.webp"
+      }
+    ]
+  },
+  "/images/streamnest/android-title-detail.jpg": {
+    "width": 1440,
+    "height": 3168,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/streamnest/android-title-detail.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/streamnest/android-title-detail.w960.webp"
+      }
+    ]
+  },
   "/images/streamnest/flow-iphone-poster.jpg": {
     "width": 720,
     "height": 1564,
@@ -2385,8 +2667,8 @@
     ]
   },
   "/images/streamnest/iphone-player.jpg": {
-    "width": 1320,
-    "height": 2868,
+    "width": 2868,
+    "height": 1320,
     "variants": [
       {
         "w": 480,
@@ -2395,6 +2677,14 @@
       {
         "w": 960,
         "src": "/images/streamnest/iphone-player.w960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/images/streamnest/iphone-player.w1440.webp"
+      },
+      {
+        "w": 1920,
+        "src": "/images/streamnest/iphone-player.w1920.webp"
       }
     ]
   },
@@ -2657,6 +2947,34 @@
       {
         "w": 480,
         "src": "/images/time_tracker/approve-all-poster.w480.webp"
+      }
+    ]
+  },
+  "/images/time_tracker/clock-out-pending.jpg": {
+    "width": 1320,
+    "height": 2868,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/time_tracker/clock-out-pending.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/time_tracker/clock-out-pending.w960.webp"
+      }
+    ]
+  },
+  "/images/time_tracker/clock-out-request.jpg": {
+    "width": 1320,
+    "height": 2868,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/time_tracker/clock-out-request.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/time_tracker/clock-out-request.w960.webp"
       }
     ]
   },

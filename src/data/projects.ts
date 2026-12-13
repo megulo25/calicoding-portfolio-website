@@ -351,12 +351,33 @@ export const PROJECTS: readonly Project[] = [
     gallery: [
       "/images/addis_tab/dashboard.jpg",
       "/images/addis_tab/customers.jpg",
-      "/images/addis_tab/record-credit.jpg",
       "/images/addis_tab/customer-tab.jpg",
-      "/images/addis_tab/receipt.jpg",
-      "/images/addis_tab/customer-notification.jpg",
+      "/images/addis_tab/record-credit.jpg",
+      "/images/addis_tab/transaction-details.jpg",
+      "/images/addis_tab/customer-dashboard.jpg",
     ],
     extraGalleries: [
+      {
+        label: "Website",
+        frame: "browser",
+        images: [
+          "/images/addis_tab/web-dashboard.jpg",
+          "/images/addis_tab/web-customers.jpg",
+          "/images/addis_tab/web-customer-detail.jpg",
+          "/images/addis_tab/web-transactions.jpg",
+          "/images/addis_tab/web-customer-home.jpg",
+        ],
+      },
+      {
+        label: "Website on a phone",
+        frame: "phone",
+        images: [
+          "/images/addis_tab/web-phone-dashboard.jpg",
+          "/images/addis_tab/web-phone-customers.jpg",
+          "/images/addis_tab/web-phone-customer-detail.jpg",
+          "/images/addis_tab/web-phone-customer-home.jpg",
+        ],
+      },
       {
         label: "Native Android app",
         frame: "phone",
@@ -457,6 +478,8 @@ export const PROJECTS: readonly Project[] = [
       "/images/time_tracker/timesheet.jpg",
       "/images/time_tracker/team.jpg",
       "/images/time_tracker/approvals.jpg",
+      "/images/time_tracker/clock-out-request.jpg",
+      "/images/time_tracker/clock-out-pending.jpg",
       "/images/time_tracker/location.jpg",
       "/images/time_tracker/dark.jpg",
     ],
@@ -501,7 +524,7 @@ export const PROJECTS: readonly Project[] = [
         poster: "/images/time_tracker/lock-screen-widget-poster.jpg",
         frame: "phone",
         caption: "Your shift, live on the lock screen.",
-        alt: "The iPhone lock screen shows an “On the clock” widget with a running shift timer and the week’s hours, next to a circular progress widget.",
+        alt: "The iPhone lock screen shows an “On the clock” widget with a running shift timer and the week’s hours, next to a circular timer widget.",
       },
     ],
     links: {
@@ -843,10 +866,28 @@ export const PROJECTS: readonly Project[] = [
         images: [
           "/images/streamnest/iphone-home.jpg",
           "/images/streamnest/iphone-title-detail.jpg",
-          "/images/streamnest/iphone-player.jpg",
           "/images/streamnest/iphone-downloads.jpg",
           "/images/streamnest/iphone-search.jpg",
           "/images/streamnest/iphone-profiles.jpg",
+        ],
+      },
+      {
+        label: "Android",
+        frame: "phone",
+        images: [
+          "/images/streamnest/android-home.jpg",
+          "/images/streamnest/android-title-detail.jpg",
+          "/images/streamnest/android-search.jpg",
+          "/images/streamnest/android-downloads.jpg",
+          "/images/streamnest/android-profiles.jpg",
+        ],
+      },
+      {
+        label: "Phone player",
+        frame: "render",
+        images: [
+          "/images/streamnest/iphone-player.jpg",
+          "/images/streamnest/android-player.jpg",
         ],
       },
       {
@@ -879,7 +920,7 @@ export const PROJECTS: readonly Project[] = [
         poster: "/images/streamnest/flow-iphone-poster.jpg",
         frame: "phone",
         caption: "Opening a series on iPhone.",
-        alt: "On iPhone, a title is opened from My List and its episode list is scrolled up and back.",
+        alt: "On iPhone, the Glassmere poster in My List is tapped and the title page grows out of it; the episode list is scrolled down and back up, and the page shrinks back into the home screen.",
       },
     ],
     credits: {
@@ -1014,7 +1055,7 @@ export const PROJECTS: readonly Project[] = [
         mobileSrc: "/videos/nexus-continuity-mobile.mp4",
         poster: "/images/nexus/continuity-poster.jpg",
         caption: "Start on the phone, hand off to the TV, control it from your wrist.",
-        alt: "An iPhone, an Apple Watch and an Apple TV screen side by side. The phone plays a song from a playlist, opens Playback output and picks Living Room; the TV takes over playback, and the Watch pauses, resumes and skips to the next song.",
+        alt: "An iPhone, an Apple Watch and an Apple TV screen side by side. The phone opens Late Night Drive, plays \"Night Swim\", opens Playback output and picks Living Room. The TV then opens its Now Playing for \"Night Swim\". The Watch pauses, resumes and skips to \"Chrome Horizon\".",
       },
     ],
     highlights: [

@@ -21,43 +21,56 @@ export const IMAGE_ALT: Readonly<Record<string, string>> = {
     "Scrubbing through the film Spring on Apple TV: a thumbnail preview floats above the red progress bar, with elapsed and remaining time.",
   // StreamNest — iPhone
   "/images/streamnest/iphone-home.jpg":
-    "iPhone home screen with a featured film, a Continue Watching row with progress bars, and a My List row of posters.",
+    "iPhone home screen headed \"For Demo\" with Shows and Movies chips, a tall featured card for the film Charge with Play and My List buttons, and a Continue Watching row of portrait tiles with play buttons and red progress bars.",
   "/images/streamnest/iphone-title-detail.jpg":
-    "iPhone detail page for the series Northern Signal with Play First Episode, My List and Download to Device buttons, a synopsis and a list of episodes.",
+    "iPhone title page for the series Northern Signal: a 16:9 preview at the top, the title logo, 2024, 8 episodes and Sci-Fi, a full-width Resume S1:E3 button with a progress bar, a Download (6) button, the synopsis, a My List button and the first Season 1 episode.",
   "/images/streamnest/iphone-player.jpg":
-    "iPhone video player in portrait showing an animated mountain scene, with play/pause, skip buttons and a timeline.",
+    "The iPhone player in landscape playing the short film Charge, with a back arrow, the title, skip back and forward 10 seconds, a pause button, a red scrubber with time remaining, and Speed and Fill controls.",
   "/images/streamnest/iphone-downloads.jpg":
-    "iPhone downloads list: two episodes paused part-way with Resume buttons and four episodes saved on the device with Play buttons.",
+    "iPhone Downloads screen with On This iPhone (6 videos, 2.9 GB), Server Downloads and Download Later rows, and a list of episodes on the phone: two paused part-way with progress bars and two saved on the device with check marks.",
   "/images/streamnest/iphone-search.jpg":
-    "iPhone search for \"or\" with three results: Lowtide Harbor, Northern Signal and Orbit Nine, each marked In Library.",
+    "iPhone search for \"or\" showing three posters under In Your Library: Lowtide Harbor, Northern Signal and Orbit Nine.",
   "/images/streamnest/iphone-profiles.jpg":
-    "\"Who's watching?\" screen with three profiles: Demo, Guest and Kids.",
+    "iPhone \"Who's watching?\" screen with three profiles in two columns, Demo, Guest and Kids, and a Manage Profiles link.",
   // StreamNest — web admin
   "/images/streamnest/admin-library.jpg":
-    "Web admin library view: a grid of titles with poster, year, number of files and size.",
+    "Web admin Library page in a black and red theme: a sidebar of sections and a grid of large poster tiles, each with title, year, number of files and size, with filter, sort and view options above.",
   "/images/streamnest/admin-activity.jpg":
-    "Web admin watch activity table with profile, title and episode, a progress bar with time watched, when, and an in progress or watched badge.",
+    "Web admin Watch activity table: profile, title and episode, a progress bar with time watched, how long ago, and an in progress or watched badge, with a profile filter at the top right.",
   "/images/streamnest/admin-profiles.jpg":
-    "Web admin profiles table with Demo, Guest and Kids, watch counts, last active and created dates, and rename, clear and delete actions.",
+    "Web admin Profiles table with Demo, Guest and Kids, each with a colored letter avatar, watch rows, last active and created dates, and Rename, Clear progress and Delete buttons.",
+  // StreamNest — Android
+  "/images/streamnest/android-home.jpg":
+    "Android home screen headed \"For Demo\" with Shows and Movies chips, a tall featured card for the film Charge with Play and My List buttons, and a Continue Watching row of portrait tiles.",
+  "/images/streamnest/android-title-detail.jpg":
+    "Android title page for the series Northern Signal: a preview image with a back arrow and mute button, the title logo, 2024, 8 episodes and Sci-Fi, Resume S1:E3 and Download (8) buttons, the synopsis, My List and Start Over buttons, and the Season 1 episode list.",
+  "/images/streamnest/android-search.jpg":
+    "Android Search screen with an empty search field and a From Your Library list of titles, each with a thumbnail and a play button.",
+  "/images/streamnest/android-downloads.jpg":
+    "Android Downloads screen with On This Phone, Server Downloads and Download Later rows, and three Northern Signal episodes on the phone: one queued, one downloading at 26 percent and one saved on the device.",
+  "/images/streamnest/android-profiles.jpg":
+    "Android \"Who's watching?\" screen with Demo, Guest and Kids profiles, and Manage Profiles and Sign Out links.",
+  "/images/streamnest/android-player.jpg":
+    "The Android player in landscape playing the film Spring, with a back arrow, the title, skip back and forward 10 seconds, a pause button, a red progress bar with time remaining, and Speed and Fill controls.",
   // Nexus — Apple TV
   "/images/nexus/tv-home.jpg":
-    "Nexus on Apple TV: a \"Good afternoon, Demo\" home screen with mixes and playlists in a grid and a Jump back in row.",
+    "Nexus on Apple TV: \"Good afternoon, Demo\" with a grid of playlists and mixes (Late Night Drive focused), a Jump back in row, and an icon sidebar with the playing song's cover.",
   "/images/nexus/tv-now-playing.jpg":
-    "Nexus Now Playing on Apple TV: large album art, track and artist, a progress bar and playback controls on a purple backdrop.",
+    "Nexus Now Playing on Apple TV: a sunset cover on a violet backdrop, \"Playing from Late Night Drive\", \"Afterglow Drive\" by Velvet Meridian, a progress bar at 0:39, transport controls with a green pause button, a green heart and a queue button.",
   "/images/nexus/tv-library.jpg":
-    "Nexus library on Apple TV showing the Artists tab as a grid of round artist images.",
+    "The Nexus Your Library screen on Apple TV on the Artists tab: a grid of eight round artist images, Velvet Meridian focused, beside an icon sidebar.",
   "/images/nexus/tv-pairing.jpg":
-    "Nexus Apple TV sign-in screen showing a six-character pairing code to enter in the iPhone app.",
+    "The Nexus Apple TV sign-in screen: the Nexus logo, \"Enter this code in the Nexus app on your phone\", a six-character code, \"Settings → Pair a TV\", an expiry countdown and a Change server button.",
   // Nexus — Apple Watch
   "/images/nexus/watch-library.png":
-    "Nexus Apple Watch library with Liked Songs under Favorites and a Recently Played list.",
+    "Apple Watch screen titled Your Library with a Liked Songs tile (17 songs) and a Recently Played list starting with \"Night Swim\" and \"Afterglow Drive\".",
   // Nexus — offline
   "/images/nexus/iphone-offline-downloading.jpg":
-    "Nexus playlist on iPhone with tracks downloading for offline listening, downloaded tracks marked with a green dot.",
+    "The Sunday Morning playlist on iPhone while it downloads: a circular progress badge at 54%, \"11 songs · 6 downloaded\", and green download marks next to the finished tracks.",
   "/images/nexus/iphone-offline-playlists.jpg":
-    "Nexus on iPhone with no connection, showing an offline banner and only the downloaded playlist.",
+    "Your Library on iPhone with no cellular signal or Wi-Fi, filtered to Playlists, with an orange \"Offline — showing downloaded music\" banner. Liked Songs, Focus Flow and Sunday Morning are listed, and \"Rainy Window\" plays in the mini player.",
   "/images/nexus/iphone-offline-now-playing.jpg":
-    "Nexus Now Playing on iPhone while offline, playing a downloaded track.",
+    "Nexus Now Playing on iPhone with no connection: \"Rainy Window\" by Lowtide Radio from Focus Flow, a blue rain-on-window cover and a green downloaded badge next to the add button.",
   // Cat Countermeasure — detection (sample footage)
   "/images/cat-countermeasure/detect-poster.jpg":
     "A calico cat eating from a dark dish, outlined by an amber box labelled \"cat 0.71 TARGET\", with a grey status pill reading COOLDOWN.",
@@ -108,30 +121,48 @@ export const IMAGE_ALT: Readonly<Record<string, string>> = {
     "Obituary wizard step 3 of 4: the memorial service is on, with a date and location; the funeral service is off.",
   "/images/dmaasd/wizard-4.jpg":
     "Obituary wizard step 4 of 4: a review of personal information, photos and services, with a Submit button.",
-  "/images/addis_tab/android-dashboard.jpg":
-    "The native Android merchant dashboard: a daily debt chart, then cards for total debt, open tabs, the owner's own debt, customer count, amount loaned and amount paid, with week-over-week changes.",
-  "/images/addis_tab/android-customers.jpg":
-    "The Android customer list with a search field, each customer's name, phone number and balance, and a button to add a customer.",
-  "/images/addis_tab/android-customer-details.jpg":
-    "A customer's tab on Android: their photo, phone number and $86.25 balance, above a list of recent credits and payments.",
-  "/images/addis_tab/android-add-transaction.jpg":
-    "Recording a $24.50 credit on Android with a note, Credit and Payment options, and buttons to attach a receipt photo.",
-  "/images/addis_tab/android-transaction-details.jpg":
-    "A transaction's details on Android: business, owner, customer, amount, type, date and a note.",
-  "/images/addis_tab/android-customer-dashboard.jpg":
-    "The customer's own view on Android: their total debt, number of transactions and how long they've had the account.",
   "/images/addis_tab/dashboard.jpg":
-    "Merchant dashboard with a seven-day debt bar chart and cards: total debt $1,798.75, open tabs 12, customers 14.",
+    "The native iOS merchant dashboard greets Selam and shows cards for total debt $1,798.75, 12 open tabs, 14 customers, $63.50 lent and $40.00 collected today, above a seven-day debt line chart.",
   "/images/addis_tab/customers.jpg":
-    "A searchable list of customers with phone numbers and balances.",
-  "/images/addis_tab/record-credit.jpg":
-    "A form filled in with a $24.50 credit, the note \"Groceries\" and a receipt photo thumbnail, above a Submit button.",
+    "The iOS customer list with a search field. Each row shows a customer's avatar, phone number, last transaction date, balance and an Owes or Settled badge.",
   "/images/addis_tab/customer-tab.jpg":
-    "A customer's tab showing a $110.75 balance and recent transactions, with the new $24.50 credit at the top.",
-  "/images/addis_tab/receipt.jpg":
-    "A full-screen photo of a paper receipt from Demo Market listing grocery items and a total of $24.50.",
-  "/images/addis_tab/customer-notification.jpg":
-    "The customer's phone shows a \"New Transaction at Demo Market\" notification for $24.50 over her dashboard showing total debt $110.75.",
+    "Hana Mekonnen's tab on iOS: a $86.25 balance, 47 transactions, customer for 7 months, a Record transaction button and her credits and payments, newest first.",
+  "/images/addis_tab/record-credit.jpg":
+    "Recording a $24.50 credit for Hana Mekonnen on iOS, with the note \"Groceries\" and a preview of her new balance going from $86.25 to $110.75, above a Save transaction button.",
+  "/images/addis_tab/transaction-details.jpg":
+    "A transaction's details on iOS: a $26.50 credit on December 12, 2026, with the customer, who recorded it, the business and the note \"Injera, 10 pieces\".",
+  "/images/addis_tab/customer-dashboard.jpg":
+    "The customer's own view on iOS: \"You owe $86.25\" on a purple card, a Make a payment button, 47 transactions and customer for 7 months.",
+  "/images/addis_tab/web-dashboard.jpg":
+    "The web app's dashboard at desktop width: a sidebar menu, cards for total debt $1,798.75, 12 open tabs, 14 customers, money lent and collected, a seven-day debt chart and recent activity.",
+  "/images/addis_tab/web-customers.jpg":
+    "The web app's customer table with search, sort, Owes and Settled filters, an Export menu and a New customer button. Each row shows phone, last transaction, status and balance.",
+  "/images/addis_tab/web-customer-detail.jpg":
+    "Hana Mekonnen's page in the web app: a $86.25 balance, 47 transactions, customer for 7 months and a table of her credits and payments with who recorded each one.",
+  "/images/addis_tab/web-transactions.jpg":
+    "The web app's transactions table across all customers, newest first, with each credit or payment's type, date and amount.",
+  "/images/addis_tab/web-customer-home.jpg":
+    "The customer's view of the web app: \"Hi, Hana\", $86.25 owed with a Make a payment button, 47 transactions, account age and recent transactions.",
+  "/images/addis_tab/web-phone-dashboard.jpg":
+    "The web app's dashboard on a phone-width screen, with stat cards for total debt, open tabs, customers, money lent and collected, and a bottom tab bar.",
+  "/images/addis_tab/web-phone-customers.jpg":
+    "The web app's customer list on a phone-width screen, with search, filters and each customer's balance.",
+  "/images/addis_tab/web-phone-customer-detail.jpg":
+    "Hana Mekonnen's tab in the web app on a phone-width screen, with her balance, a Record transaction button and her recent transactions.",
+  "/images/addis_tab/web-phone-customer-home.jpg":
+    "The customer's view of the web app on a phone-width screen: $86.25 owed, a Make a payment button and her recent transactions.",
+  "/images/addis_tab/android-dashboard.jpg":
+    "The native Android merchant dashboard greets Selam and shows cards for total debt $1,798.75, 12 open tabs, 14 customers, $63.50 lent and $40.00 collected today, and her own tab at $0.00, above a seven-day debt line chart.",
+  "/images/addis_tab/android-customers.jpg":
+    "The Android customer list with a search field. Each row shows a customer's avatar, phone number, last transaction date, balance and an Owes or Settled badge, with a New customer button.",
+  "/images/addis_tab/android-customer-details.jpg":
+    "Hana Mekonnen's tab on Android: a $86.25 balance, 47 transactions, customer for 7 months, a Record transaction button and her credits and payments, newest first.",
+  "/images/addis_tab/android-add-transaction.jpg":
+    "Recording a $24.50 credit for Hana Mekonnen on Android, with Credit selected, the note \"Groceries\", Camera and Library buttons for a receipt photo, and a Save transaction button.",
+  "/images/addis_tab/android-transaction-details.jpg":
+    "A transaction's details on Android: a $26.50 credit on December 12, 2026, with the customer, who recorded it, the business and the note \"Injera, 10 pieces\".",
+  "/images/addis_tab/android-customer-dashboard.jpg":
+    "The customer's own view on Android: \"You owe $86.25\" on a purple card, a Make a payment button, 47 transactions and customer for 7 months.",
   "/images/addis_restaurant/desktop-hero.jpg":
     "Desktop restaurant homepage hero with a dimmed food platter video background, the headline \"Delicious Food & Wonderful Eating Experience\" and two orange buttons.",
   "/images/addis_restaurant/desktop-menu.jpg":
@@ -141,41 +172,63 @@ export const IMAGE_ALT: Readonly<Record<string, string>> = {
   "/images/addis_restaurant/mobile-menu.jpg":
     "Mobile breakfast menu on a soft cream background listing Ethiopian dishes with short descriptions and orange prices.",
   "/images/nexus/mac-home.jpg":
-    "Nexus for Mac: a sidebar and a Home page reading \"Good morning\", with rows of album cards for Jump back in, Made for you and Recently added, and a player bar at the bottom.",
+    "Nexus for Mac, dark theme: a sidebar with Home, Search, Liked Songs, Songs and Playlists, and a Home page reading \"Good afternoon\" with shortcut tiles, a Jump back in row, a Made for you row of mixes, and a player bar playing \"Night Swim\".",
   "/images/nexus/mac-library.jpg":
-    "The Nexus Mac library: songs listed with cover, title, artist, album, a like heart and duration, with the playing track highlighted in green.",
+    "The Nexus Mac Songs page titled Library with 49 songs listed by cover, title, artist, album, a like heart and duration, a Shuffle Play button and a Recently Added sort. \"Night Swim\" is highlighted in green as playing.",
   "/images/nexus/mac-playlist.jpg":
-    "The Nexus Mac playlist page for \"Late Night Drive\" with a green play button, shuffle and favorite controls and the track list.",
+    "The Nexus Mac playlist page for \"Late Night Drive\" (14 songs) with a sunset cover in a violet header, a green pause button, shuffle and pin controls, the track list with \"Night Swim\" playing, and the player bar.",
   "/images/nexus/mac-now-playing.jpg":
-    "The Nexus Mac Now Playing sheet: a large sunset cover, \"Night Swim\" by Velvet Meridian, a seek bar and transport controls.",
+    "The Nexus Mac Now Playing sheet over the Library: a sunset cover, \"Night Swim\" by Velvet Meridian from Neon Tides, a seek bar at 2:46 of 3:20, transport controls and \"Playing from Late Night Drive\".",
   "/images/nexus/watch-now-playing.png":
-    "Apple Watch Now Playing: a small sunset cover, \"Afterglow Drive\" by Velvet Meridian, a progress bar, previous, pause and next buttons.",
+    "Apple Watch Now Playing: a small sunset cover, \"Night Swim\" by Velvet Meridian, previous and next buttons around a green pause button with a progress ring, and 10-second skip buttons.",
+  "/images/nexus/iphone-now-playing.jpg":
+    "Nexus Now Playing on iPhone: \"Playing from Late Night Drive\", a large pink-and-violet sunset cover, \"Night Swim\" by Velvet Meridian, a seek bar at 0:47 and shuffle, previous, pause, next and repeat buttons.",
+  "/images/nexus/iphone-home.jpg":
+    "Nexus Home on iPhone: filter chips for All, Playlists, Made For You and Artists, shortcut tiles for Liked Songs and five playlists, a Made For You row of mixes, a Your top artists row of round artist images, and \"Night Swim\" in the mini player.",
+  "/images/nexus/iphone-mix.jpg":
+    "The Electronic Mix page on iPhone: a sunset cover, \"Based on your listening\", \"Made for you · 12 songs\", save, like and dislike buttons, a green play button and the track list with like hearts.",
+  "/images/nexus/iphone-queue.jpg":
+    "The Nexus queue on iPhone: \"Photosynthesis\" by Pollen Static playing in green, then a Next from Electronic Mix list of tracks with covers and durations, an Edit button, and Shuffle, Repeat and Timer at the bottom.",
+  "/images/nexus/iphone-playlist-detail.jpg":
+    "The Late Night Drive playlist on iPhone: a sunset cover tinting the header, \"Playlist · 14 songs\", download, pin and more buttons, shuffle and a green pause button, and the track list with \"Night Swim\" highlighted in green as playing.",
+  "/images/nexus/iphone-library.jpg":
+    "Your Library on iPhone: filter chips for Playlists, Artists, Albums and Downloaded, an Alphabetical sort, and a list of Liked Songs, All Songs, five playlists and an artist, with pinned and downloaded markers and \"Photosynthesis\" in the mini player.",
+  "/images/nexus/watch-pairing.png":
+    "Apple Watch sign-in screen: a green music note, \"Enter this code in Nexus on your iPhone\", a six-character code and \"Settings → Pair a device\".",
+  "/images/nexus/reel-poster.jpg":
+    "iPhone showing Nexus Now Playing: a teal-and-blue cover with a looping petal line drawing, \"Photosynthesis\" by Pollen Static marked as liked, a seek bar and playback controls.",
+  "/images/nexus/continuity-poster.jpg":
+    "An iPhone, an Apple Watch and an Apple TV screen on a dark violet backdrop: the dimmed phone shows Playback output set to Living Room, the Watch shows \"Night Swim\" by Velvet Meridian, and the TV shows Now Playing for \"Night Swim\".",
   "/images/addis_restaurant/mobile-food.jpg":
     "Mobile page showing a large photo of a server spooning food onto an injera platter, with the top of a second photo of colorful woven serving baskets below.",
   // Addis Market Time — iPhone
   "/images/time_tracker/clock.jpg":
-    "Clock screen: \"Good afternoon, Selam\", a ring timer reading 2:57:09 on the clock, Break and Clock out buttons, today, this week and until-overtime totals, and a bar chart of the week.",
+    "Clock screen: \"Good afternoon, Selam\", a ring timer reading 2:57:04 on the clock, Break and Clock out buttons, a note that breaks and clocking out happen at Addis Market, tiles for today, this week and the pay period, and a bar chart of the week.",
   "/images/time_tracker/timesheet.jpg":
-    "Timesheet for the pay period Nov 23 – Nov 29: 27:42 hours worked, all regular, with each day's shifts marked in progress, pending or approved.",
+    "Timesheet for the pay period Dec 7 – Dec 13, 2026: 43:07 hours worked, with each day's shifts, their breaks, and in-progress or approved status.",
   "/images/time_tracker/team.jpg":
-    "Manager Team tab: five of seven people working now with their start times, six shifts to review, and last week closed automatically by the weekly close-out.",
+    "Manager Team tab: five of seven people working now with their start times, five shifts, clock-outs and time corrections to review, and last week closed automatically by the weekly close-out.",
   "/images/time_tracker/approvals.jpg":
-    "Needs approval screen with an Approve all 5 shifts button and pending shifts for Sofia, Dawit and Yonas, each with Approve and Reject buttons.",
+    "Needs approval screen with an Approve all 4 shifts button and pending shifts for Sofia, Hana and Liya, each with Approve and Reject buttons.",
   "/images/time_tracker/location.jpg":
-    "Work location settings: \"Only clock in at work\" turned on, an address search, and a map with a circle around the store showing the allowed area.",
+    "Work location settings: \"Only clock in and out at work\" turned on, with a note that breaks and clocking out also happen there, an address search, and a map with a circle around the store showing the allowed area.",
   "/images/time_tracker/dark.jpg":
-    "The clock screen in dark theme, with the ring timer, Break and Clock out buttons and weekly totals.",
+    "The clock screen in dark theme, with the ring timer, Break and Clock out buttons, and today, this week and pay period tiles.",
+  "/images/time_tracker/clock-out-request.jpg":
+    "\"Ask to clock out\" form: a note that the employee is about 9.1 miles from Addis Market and must be there to clock out, the time they stopped working, and a reason, with Cancel and Send buttons.",
+  "/images/time_tracker/clock-out-pending.jpg":
+    "Clock screen after sending a clock-out request: a banner says the shift stays open until a manager approves clocking out at 2:28 PM, above the Break and Clock out buttons and the pay period tile.",
   // Addis Market Time — Android
   "/images/time_tracker/android-clock.jpg":
-    "Android clock screen with a live shift timer, Break and Clock out buttons and the week's hours.",
+    "Android clock screen with a live shift timer, Break and Clock out buttons, and today, this week and pay period tiles.",
   "/images/time_tracker/android-timesheet.jpg":
-    "Android timesheet for the current pay period with total, regular and overtime hours and the day-by-day shifts.",
+    "Android timesheet for the pay period Dec 7 – Dec 13, 2026, with 43:07 hours worked and the day-by-day shifts.",
   "/images/time_tracker/android-team.jpg":
-    "Android Team tab showing who is working now, shifts to review and the weekly close-out.",
+    "Android Team tab showing who is working now, five items to review and the weekly close-out.",
   "/images/time_tracker/widget-lock-screen.jpg":
-    "iPhone lock screen with an \"On the clock\" widget showing a running shift timer of 3:01:31 and 35:40 of 40 hours this week, next to a circular progress widget.",
+    "iPhone lock screen with an \"On the clock\" widget showing a running shift timer of 2:57:37 and 43:07 hours this week, next to a circular timer widget.",
   "/images/time_tracker/widget-home.jpg":
-    "iPhone home screen with a medium Addis Time widget: on the clock for 2:58:22 since 9:46 AM, with today, this week and until-overtime totals.",
+    "iPhone home screen with a medium Addis Time widget: on the clock for 2:57:23 since 11:19 AM, with today and this week totals.",
   // Addis Market Time — website
   "/images/time_tracker/web-clock.jpg":
     "The website's Today page with an employee on the clock: a running shift timer, Break and Clock out buttons, today, this week and pay-period totals, a weekly hours chart and recent shifts.",
