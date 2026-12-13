@@ -1,4 +1,58 @@
 {
+  "/images/addis_market/admin-dashboard.jpg": {
+    "width": 1920,
+    "height": 1200,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/addis_market/admin-dashboard.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/addis_market/admin-dashboard.w960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/images/addis_market/admin-dashboard.w1440.webp"
+      }
+    ]
+  },
+  "/images/addis_market/admin-guide-menu.jpg": {
+    "width": 1920,
+    "height": 1200,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/addis_market/admin-guide-menu.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/addis_market/admin-guide-menu.w960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/images/addis_market/admin-guide-menu.w1440.webp"
+      }
+    ]
+  },
+  "/images/addis_market/admin-guide.jpg": {
+    "width": 1920,
+    "height": 1200,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/addis_market/admin-guide.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/addis_market/admin-guide.w960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/images/addis_market/admin-guide.w1440.webp"
+      }
+    ]
+  },
   "/images/addis_market/admin-order-detail.jpg": {
     "width": 2880,
     "height": 1800,
@@ -106,6 +160,24 @@
       {
         "w": 1920,
         "src": "/images/addis_market/admin-products.w1920.webp"
+      }
+    ]
+  },
+  "/images/addis_market/admin-refund.jpg": {
+    "width": 1920,
+    "height": 1200,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/addis_market/admin-refund.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/addis_market/admin-refund.w960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/images/addis_market/admin-refund.w1440.webp"
       }
     ]
   },

@@ -166,6 +166,14 @@ export const IMAGE_ALT: Readonly<Record<string, string>> = {
     "Mobile cart with three items, quantity steppers and a checkout button.",
   "/images/addis_market/checkout-mobile.jpg":
     "Mobile checkout form with contact details, pickup information and the order summary.",
+  "/images/addis_market/admin-dashboard.jpg":
+    "Admin sales dashboard in practice mode: a Needs attention list of orders to prepare, sales, orders, average order and items sold against the previous 30 days, and a sales-by-day bar chart.",
+  "/images/addis_market/admin-guide.jpg":
+    "Guided walkthrough on the admin dashboard: a popover titled Totals, step 3 of 5, spotlights the sales, orders, average order and items sold cards, with Back and Next buttons.",
+  "/images/addis_market/admin-guide-menu.jpg":
+    "The admin Guide's \"How can we help?\" menu: a Practice with sample orders option and walkthroughs for finding your way around, handling an order, refunds, adding a product, prices and stock, and the dashboard.",
+  "/images/addis_market/admin-refund.jpg":
+    "Admin order #5060 with a status control and a refund form: amount, reason, a note to the customer that goes in the refund email, and an option to cancel and restock.",
   "/images/addis_market/admin-products.jpg":
     "Owner admin product list with tabs for the retail shop and wholesale, filters, and rows showing each product's photo, category, price, stock and visibility.",
   "/images/addis_market/admin-product-edit-variants.jpg":
