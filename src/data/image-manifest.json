@@ -723,6 +723,20 @@
       }
     ]
   },
+  "/images/addis_tab/customer-notification.jpg": {
+    "width": 1320,
+    "height": 2868,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/addis_tab/customer-notification.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/addis_tab/customer-notification.w960.webp"
+      }
+    ]
+  },
   "/images/addis_tab/customer-tab.jpg": {
     "width": 1320,
     "height": 2868,
@@ -804,6 +818,20 @@
       {
         "w": 960,
         "src": "/images/addis_tab/og.w960.webp"
+      }
+    ]
+  },
+  "/images/addis_tab/receipt.jpg": {
+    "width": 1320,
+    "height": 2868,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/addis_tab/receipt.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/addis_tab/receipt.w960.webp"
       }
     ]
   },
