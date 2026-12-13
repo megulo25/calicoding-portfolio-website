@@ -2,7 +2,7 @@
  * JSON-LD structured data generators for SEO.
  */
 
-import { absoluteUrl, COMPANY, SOCIAL_LINKS } from "@/data/company"
+import { absoluteUrl, COMPANY, PROFILE_URLS, SOCIAL_LINKS } from "@/data/company"
 
 /** Stable id so every schema on the site points at the same person. */
 export const PERSON_ID = absoluteUrl("/#person")
@@ -26,7 +26,7 @@ export function personJsonLd() {
     image: absoluteUrl("/images/team/megulo.jpg"),
     address: { "@type": "PostalAddress" as const, addressLocality: "San Diego", addressRegion: "CA", addressCountry: "US" },
     knowsAbout: ["Software engineering", "Mobile development", "React Native", "iOS", "Android", "tvOS", "AI-native engineering"],
-    sameAs: SOCIAL_LINKS.map((link) => link.url),
+    sameAs: [...SOCIAL_LINKS.map((link) => link.url), ...PROFILE_URLS],
   }
 }
 

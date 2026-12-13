@@ -41,3 +41,13 @@ export const SOCIAL_LINKS: readonly SocialLink[] = [
     label: "X / Twitter",
   },
 ] as const
+
+/**
+ * Other public profiles that represent Megulo, listed only in the Person
+ * schema's sameAs so search engines connect them to this site. They are
+ * not shown as social links in the UI.
+ */
+export const PROFILE_URLS: readonly string[] = [
+  "https://apps.apple.com/us/developer/megulo-abebe/id1488276608",
+  "https://play.google.com/store/apps/developer?id=Megulo+Abebe",
+] as const
