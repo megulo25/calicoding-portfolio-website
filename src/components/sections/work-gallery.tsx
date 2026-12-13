@@ -7,7 +7,7 @@ import { ProjectTile } from "@/components/ui/project-tile"
 
 /**
  * WorkGallery — every project in the shared tile system, filterable by origin
- * (company / independent) and platform.
+ * (company / client / personal) and platform.
  */
 export function WorkGallery() {
   const [platform, setPlatform] = useState<FilterValue>("All")

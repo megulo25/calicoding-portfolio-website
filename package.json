@@ -9,6 +9,7 @@
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit",
     "images": "bun scripts/optimize-images.mjs",
+    "sync": "bun scripts/project-sync.mjs",
     "check": "bun run typecheck && bun run lint",
     "prebuild": "bun run check"
   },

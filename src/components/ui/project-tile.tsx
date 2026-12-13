@@ -15,7 +15,7 @@ export const PLATFORM_LABEL: Record<Project["platforms"][number], string> = {
  * project's media, then a caption with title, hook and labels.
  */
 export function ProjectTile({ project, eager = false }: { project: Project; eager?: boolean }) {
-  const company = project.origin === "Professional"
+  const byline = project.origin === "Personal" ? "Personal" : project.client
 
   return (
     <article className="reveal group">
@@ -33,7 +33,7 @@ export function ProjectTile({ project, eager = false }: { project: Project; eage
           </span>
         </div>
         <p className="mt-3 flex flex-wrap gap-x-3 gap-y-1 font-mono text-xs text-ink-faint">
-          <span className={company ? "text-ink-muted" : ""}>{company ? project.client : "Independent"}</span>
+          <span className={project.origin === "Personal" ? "" : "text-ink-muted"}>{byline}</span>
           <span aria-hidden="true">·</span>
           <span>{project.platforms.map((p) => PLATFORM_LABEL[p]).join(" · ")}</span>
           <span aria-hidden="true">·</span>

@@ -1,0 +1,15 @@
+{
+  "$comment": "Where each case study's source code lives, and the date the site last caught up with it. `bun run sync` lists commits made after the `syncedAt` day; set it to today after updating the case study.",
+  "projects": {
+    "dmaasd": { "repos": ["~/Projects/dmaasd/dmaasd-project/dmaasd-mobile-app", "~/Projects/dmaasd/dmaasd-project/dmaasd-backend"], "syncedAt": "2026-12-13" },
+    "addis-tab": { "repos": ["~/Projects/my_tab_project/apps/addis_tab"], "syncedAt": "2026-12-13" },
+    "addis-market-time": { "repos": ["~/Projects/time-tracker"], "syncedAt": "2026-12-13" },
+    "addis-restaurant-website": { "repos": ["~/Projects/addis_restaurant_website"], "syncedAt": "2026-12-13" },
+    "addis-market-store": { "repos": ["~/Projects/addis-market-website"], "syncedAt": "2026-12-13" },
+    "renascence-project-website": { "repos": ["~/Projects/rp-reconnect"], "syncedAt": "2026-12-13" },
+    "streamnest": { "repos": ["~/Projects/anime_scraper"], "syncedAt": "2026-12-13" },
+    "nexus": { "repos": ["~/Projects/nexus_music_player", "~/Projects/nexus_tv_player"], "syncedAt": "2026-12-13" },
+    "cat-countermeasure": { "repos": ["~/Projects/cat_counter_measure"], "syncedAt": "2026-12-13" },
+    "awake-jiggler": { "repos": ["~/Projects/awake-computer"], "syncedAt": "2026-12-13" }
+  }
+}

@@ -625,6 +625,90 @@
       }
     ]
   },
+  "/images/addis_tab/android-add-transaction.jpg": {
+    "width": 1344,
+    "height": 2992,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/addis_tab/android-add-transaction.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/addis_tab/android-add-transaction.w960.webp"
+      }
+    ]
+  },
+  "/images/addis_tab/android-customer-dashboard.jpg": {
+    "width": 1344,
+    "height": 2992,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/addis_tab/android-customer-dashboard.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/addis_tab/android-customer-dashboard.w960.webp"
+      }
+    ]
+  },
+  "/images/addis_tab/android-customer-details.jpg": {
+    "width": 1344,
+    "height": 2992,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/addis_tab/android-customer-details.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/addis_tab/android-customer-details.w960.webp"
+      }
+    ]
+  },
+  "/images/addis_tab/android-customers.jpg": {
+    "width": 1344,
+    "height": 2992,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/addis_tab/android-customers.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/addis_tab/android-customers.w960.webp"
+      }
+    ]
+  },
+  "/images/addis_tab/android-dashboard.jpg": {
+    "width": 1344,
+    "height": 2992,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/addis_tab/android-dashboard.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/addis_tab/android-dashboard.w960.webp"
+      }
+    ]
+  },
+  "/images/addis_tab/android-transaction-details.jpg": {
+    "width": 1344,
+    "height": 2992,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/addis_tab/android-transaction-details.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/addis_tab/android-transaction-details.w960.webp"
+      }
+    ]
+  },
   "/images/addis_tab/customer-notification.jpg": {
     "width": 1320,
     "height": 2868,
@@ -1138,6 +1222,90 @@
       {
         "w": 960,
         "src": "/images/dmaasd/admin-review.w960.webp"
+      }
+    ]
+  },
+  "/images/dmaasd/android-home.jpg": {
+    "width": 1080,
+    "height": 2160,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/dmaasd/android-home.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/dmaasd/android-home.w960.webp"
+      }
+    ]
+  },
+  "/images/dmaasd/android-notification.jpg": {
+    "width": 1080,
+    "height": 2160,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/dmaasd/android-notification.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/dmaasd/android-notification.w960.webp"
+      }
+    ]
+  },
+  "/images/dmaasd/android-notifications.jpg": {
+    "width": 1080,
+    "height": 2160,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/dmaasd/android-notifications.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/dmaasd/android-notifications.w960.webp"
+      }
+    ]
+  },
+  "/images/dmaasd/android-obituary.jpg": {
+    "width": 1080,
+    "height": 2160,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/dmaasd/android-obituary.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/dmaasd/android-obituary.w960.webp"
+      }
+    ]
+  },
+  "/images/dmaasd/android-services.jpg": {
+    "width": 1080,
+    "height": 2160,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/dmaasd/android-services.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/dmaasd/android-services.w960.webp"
+      }
+    ]
+  },
+  "/images/dmaasd/android-settings.jpg": {
+    "width": 1080,
+    "height": 2160,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/dmaasd/android-settings.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/dmaasd/android-settings.w960.webp"
       }
     ]
   },
@@ -2287,8 +2455,8 @@
     ]
   },
   "/images/streamnest/tv-browse-row.jpg": {
-    "width": 2560,
-    "height": 1440,
+    "width": 1920,
+    "height": 1080,
     "variants": [
       {
         "w": 480,
@@ -2301,16 +2469,30 @@
       {
         "w": 1440,
         "src": "/images/streamnest/tv-browse-row.w1440.webp"
+      }
+    ]
+  },
+  "/images/streamnest/tv-continue-watching.jpg": {
+    "width": 1920,
+    "height": 1080,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/streamnest/tv-continue-watching.w480.webp"
       },
       {
-        "w": 1920,
-        "src": "/images/streamnest/tv-browse-row.w1920.webp"
+        "w": 960,
+        "src": "/images/streamnest/tv-continue-watching.w960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/images/streamnest/tv-continue-watching.w1440.webp"
       }
     ]
   },
   "/images/streamnest/tv-home.jpg": {
-    "width": 2560,
-    "height": 1440,
+    "width": 1920,
+    "height": 1080,
     "variants": [
       {
         "w": 480,
@@ -2323,16 +2505,30 @@
       {
         "w": 1440,
         "src": "/images/streamnest/tv-home.w1440.webp"
+      }
+    ]
+  },
+  "/images/streamnest/tv-paused.jpg": {
+    "width": 1920,
+    "height": 1080,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/streamnest/tv-paused.w480.webp"
       },
       {
-        "w": 1920,
-        "src": "/images/streamnest/tv-home.w1920.webp"
+        "w": 960,
+        "src": "/images/streamnest/tv-paused.w960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/images/streamnest/tv-paused.w1440.webp"
       }
     ]
   },
   "/images/streamnest/tv-player.jpg": {
-    "width": 2560,
-    "height": 1440,
+    "width": 1920,
+    "height": 1080,
     "variants": [
       {
         "w": 480,
@@ -2345,10 +2541,24 @@
       {
         "w": 1440,
         "src": "/images/streamnest/tv-player.w1440.webp"
+      }
+    ]
+  },
+  "/images/streamnest/tv-profiles.jpg": {
+    "width": 1920,
+    "height": 1080,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/streamnest/tv-profiles.w480.webp"
       },
       {
-        "w": 1920,
-        "src": "/images/streamnest/tv-player.w1920.webp"
+        "w": 960,
+        "src": "/images/streamnest/tv-profiles.w960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/images/streamnest/tv-profiles.w1440.webp"
       }
     ]
   },
@@ -2595,6 +2805,28 @@
       {
         "w": 1920,
         "src": "/images/time_tracker/web-approvals.w1920.webp"
+      }
+    ]
+  },
+  "/images/time_tracker/web-clock.jpg": {
+    "width": 2880,
+    "height": 1800,
+    "variants": [
+      {
+        "w": 480,
+        "src": "/images/time_tracker/web-clock.w480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/images/time_tracker/web-clock.w960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/images/time_tracker/web-clock.w1440.webp"
+      },
+      {
+        "w": 1920,
+        "src": "/images/time_tracker/web-clock.w1920.webp"
       }
     ]
   },

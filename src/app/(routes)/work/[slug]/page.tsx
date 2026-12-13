@@ -164,7 +164,11 @@ export default async function ProjectDetailPage({ params }: PageProps) {
         <div className="mt-10 grid gap-8 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-8">
             <p className="enter eyebrow">
-              {company ? `Company work · ${project.client}` : "Independent work"}
+              {company
+                ? `Company work · ${project.client}`
+                : project.origin === "Client"
+                  ? `Client work · ${project.client}`
+                  : "Personal project"}
             </p>
             <h1 className="enter mt-4 text-[clamp(2.5rem,6vw,4.75rem)]" style={{ ["--delay" as string]: "60ms" }}>
               {project.title}

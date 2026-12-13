@@ -9,10 +9,11 @@
 export type Platform = "Mobile" | "Web" | "TV" | "IoT"
 
 /**
- * Where a project came from: work shipped for an employer ("Professional")
- * or an independent / studio project ("Personal").
+ * Where a project came from: work shipped for an employer ("Professional"),
+ * work built for a client who hired me directly ("Client"), or my own
+ * project ("Personal"). PROJECTS is kept in that order.
  */
-export type ProjectOrigin = "Professional" | "Personal"
+export type ProjectOrigin = "Professional" | "Client" | "Personal"
 
 /**
  * Platform-specific and general external links for a project.
@@ -43,7 +44,7 @@ export interface Project {
   slug: string
   /** Target platforms this project ships to */
   platforms: Platform[]
-  /** Employer work vs. independent / studio work */
+  /** Employer work, direct client work, or my own project */
   origin: ProjectOrigin
   /** Short description (1–2 sentences) */
   description: string

@@ -16,11 +16,12 @@ interface PillFilterProps<T extends string> {
 const PLATFORM_FILTERS: readonly FilterValue[] = ["All", "Mobile", "Web", "TV", "IoT"]
 const PLATFORM_LABELS: Partial<Record<FilterValue, string>> = { All: "All platforms", IoT: "Hardware" }
 
-const ORIGIN_FILTERS: readonly OriginFilterValue[] = ["All Work", "Professional", "Personal"]
+const ORIGIN_FILTERS: readonly OriginFilterValue[] = ["All Work", "Professional", "Client", "Personal"]
 const ORIGIN_LABELS: Partial<Record<OriginFilterValue, string>> = {
   "All Work": "Everything",
   Professional: "Company",
-  Personal: "Independent",
+  Client: "Client",
+  Personal: "Personal",
 }
 
 /** Segmented pill control. Plain buttons with aria-pressed — no JS animation. */
@@ -54,7 +55,7 @@ export function CategoryFilter({ active, onSelect }: { active: FilterValue; onSe
   )
 }
 
-/** Filter projects by origin: company work vs. independent projects. */
+/** Filter projects by origin: company, client or personal work. */
 export function OriginFilter({
   active,
   onSelect,

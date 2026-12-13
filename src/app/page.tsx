@@ -16,11 +16,12 @@ const bySlug = (slug: string) => PROJECTS.find((p) => p.slug === slug)
 const isProject = (p: Project | undefined): p is Project => Boolean(p)
 
 const COMPANY_WORK = HOME_FEATURED_SLUGS.map(bySlug).filter(isProject)
-const INDEPENDENT = PROJECTS.filter((p) => p.origin === "Personal")
-const [LEAD_INDEPENDENT, ...REST_INDEPENDENT] = [
-  ...INDEPENDENT.filter((p) => p.featured),
-  ...INDEPENDENT.filter((p) => !p.featured),
+const CLIENT_WORK = PROJECTS.filter((p) => p.origin === "Client")
+const [LEAD_CLIENT, ...REST_CLIENT] = [
+  ...CLIENT_WORK.filter((p) => p.featured),
+  ...CLIENT_WORK.filter((p) => !p.featured),
 ]
+const PERSONAL = PROJECTS.filter((p) => p.origin === "Personal")
 
 const CURRENT = EXPERIENCE.find((e) => e.current)
 const LINKEDIN = SOCIAL_LINKS.find((l) => l.platform === "LinkedIn")
@@ -77,7 +78,7 @@ export default function Home() {
             I&apos;m {COMPANY.name}, a software engineer in {COMPANY.location}. I&apos;ve shipped apps for{" "}
             <strong className="font-medium text-ink">NBC Sports Next</strong>,{" "}
             <strong className="font-medium text-ink">Credit Acceptance</strong> and{" "}
-            <strong className="font-medium text-ink">Solar Turbines</strong>, plus my own products on the App Store —
+            <strong className="font-medium text-ink">Solar Turbines</strong>, plus apps and websites for clients who hire me directly —
             and today I lead AI-native, agent-driven development.
           </p>
 
@@ -141,25 +142,43 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Independent work -------------------------------------------------- */}
-      <section aria-labelledby="independent-work" className="shell pt-28 md:pt-36">
+      {/* Client work ------------------------------------------------------ */}
+      <section aria-labelledby="client-work" className="shell pt-28 md:pt-36">
         <div className="mb-12 max-w-2xl">
-          <p className="eyebrow">Independent work</p>
-          <h2 id="independent-work" className="mt-3 text-[clamp(2rem,4vw,3rem)]">
-            Built end to end, on my own.
+          <p className="eyebrow">Client work</p>
+          <h2 id="client-work" className="mt-3 text-[clamp(2rem,4vw,3rem)]">
+            Built for the businesses that hired me.
           </h2>
           <p className="mt-4 text-lg text-ink-muted">
-            Apps live in the stores for real communities and businesses, native Apple TV and Watch apps, and hardware
-            I designed, printed and programmed.
+            Apps and websites for San Diego businesses and community groups — live in the stores and on the web, and
+            still getting updates.
           </p>
         </div>
         <div className="grid gap-x-8 gap-y-14 md:grid-cols-2">
-          {LEAD_INDEPENDENT && (
+          {LEAD_CLIENT && (
             <div className="md:col-span-2">
-              <ProjectTileWide project={LEAD_INDEPENDENT} />
+              <ProjectTileWide project={LEAD_CLIENT} />
             </div>
           )}
-          {REST_INDEPENDENT.map((project) => (
+          {REST_CLIENT.map((project) => (
+            <ProjectTile key={project.slug} project={project} />
+          ))}
+        </div>
+      </section>
+
+      {/* Personal projects ------------------------------------------------- */}
+      <section aria-labelledby="personal-work" className="shell pt-28 md:pt-36">
+        <div className="mb-12 max-w-2xl">
+          <p className="eyebrow">Personal projects</p>
+          <h2 id="personal-work" className="mt-3 text-[clamp(2rem,4vw,3rem)]">
+            Built for myself, end to end.
+          </h2>
+          <p className="mt-4 text-lg text-ink-muted">
+            Native Apple TV, iPhone and Watch apps I use every day, and hardware I designed, printed and programmed.
+          </p>
+        </div>
+        <div className="grid gap-x-8 gap-y-14 md:grid-cols-2">
+          {PERSONAL.map((project) => (
             <ProjectTile key={project.slug} project={project} />
           ))}
         </div>
@@ -216,7 +235,7 @@ export default function Home() {
   )
 }
 
-/** Full-width variant of the tile for the lead independent project. */
+/** Full-width variant of the tile for the lead client project. */
 function ProjectTileWide({ project }: { project: Project }) {
   return (
     <article className="reveal group">
@@ -225,7 +244,9 @@ function ProjectTileWide({ project }: { project: Project }) {
           <ProjectStage project={project} size="hero" />
         </div>
         <div className="lg:col-span-4">
-          <p className="font-mono text-xs text-ink-faint">Independent · {project.year}</p>
+          <p className="font-mono text-xs text-ink-faint">
+            {project.client} · {project.year}
+          </p>
           <h3 className="mt-2 text-[clamp(1.5rem,2.5vw,2rem)] transition-colors group-hover:text-accent">{project.title}</h3>
           <p className="mt-3 text-lg leading-relaxed text-ink-muted">{project.description}</p>
           <span className="link-arrow mt-6">

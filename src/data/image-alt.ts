@@ -6,13 +6,19 @@
 export const IMAGE_ALT: Readonly<Record<string, string>> = {
   // StreamNest — Apple TV
   "/images/streamnest/tv-home.jpg":
-    "StreamNest on Apple TV: home screen with the featured film Spring, a short synopsis and Play and More Info buttons.",
+    "StreamNest on Apple TV: an inset billboard for the show Ember Valley with its title art, genre, year, a one-line synopsis and Play and More Info buttons, above a row of genre tiles.",
   "/images/streamnest/tv-browse-row.jpg":
-    "Apple TV My List row with one tile expanded into a wide scene, and the selected show's genre, year, season count and synopsis below.",
+    "Apple TV My List row with the focused tile expanded into a wide still for The Lantern Keepers, and its genre, year, season count and synopsis below.",
+  "/images/streamnest/tv-continue-watching.jpg":
+    "The Continue Watching row on Apple TV, with the focused tile pinned at the leading edge and red progress bars under each title, and the episode and time left below.",
+  "/images/streamnest/tv-profiles.jpg":
+    "StreamNest's Apple TV profile picker: Demo, Guest and Kids profiles, with Guest focused, and a Manage Profiles button.",
+  "/images/streamnest/tv-paused.jpg":
+    "After the player sits paused, Apple TV dims to a \"You're watching\" screen showing the show Ember Valley, season 1 episode 5, and a Paused label.",
   "/images/streamnest/tv-title-detail.jpg":
     "Apple TV detail page for Spring over full-screen artwork, with Resume (with progress), Play from beginning and Add to My List.",
   "/images/streamnest/tv-player.jpg":
-    "Full-screen video playback on Apple TV with the title in the corner and a progress bar with elapsed and remaining time.",
+    "Scrubbing through the film Spring on Apple TV: a thumbnail preview floats above the red progress bar, with elapsed and remaining time.",
   // StreamNest — iPhone
   "/images/streamnest/iphone-home.jpg":
     "iPhone home screen with a featured film, a Continue Watching row with progress bars, and a My List row of posters.",
@@ -66,6 +72,18 @@ export const IMAGE_ALT: Readonly<Record<string, string>> = {
     "Render of the stand on a black backdrop: a black 3D-printed base and tower holding a silver can, a servo arm over the nozzle, and a small camera board on a tilting mast at the front right.",
   "/images/cat-countermeasure/cad-render-three-quarter.jpg":
     "The same stand from the front left and slightly above: the tower and its slotted servo carriage behind the silver can, and the camera mast beside it.",
+  "/images/dmaasd/android-home.jpg":
+    "The native Android home screen welcomes a member and lists obituaries as cards with an illustrated portrait, name, years and age, above Home, Notifications and Settings tabs.",
+  "/images/dmaasd/android-obituary.jpg":
+    "An obituary on Android: an illustrated portrait, the name, years and age, then the memorial service date and hall with a Get Directions button.",
+  "/images/dmaasd/android-services.jpg":
+    "Further down the Android obituary: memorial and funeral service times and addresses, each with Get Directions, and the start of the printed flyer.",
+  "/images/dmaasd/android-notifications.jpg":
+    "The Android notifications list, with a new Annual Remembrance Gathering announcement above older notices about meal-train volunteers and a monthly meeting.",
+  "/images/dmaasd/android-notification.jpg":
+    "An announcement opened on Android: the gathering's details, a candle photo that opens full screen, and a voice message with a Play button.",
+  "/images/dmaasd/android-settings.jpg":
+    "Android settings for a member: edit information, preferences for notifications, sign-in and dark mode, sign out, delete account, and the app version 3.0.0.",
   "/images/dmaasd/home.jpg":
     "A list of obituary cards with illustrated portraits, names, years and ages, under a welcome heading.",
   "/images/dmaasd/obituary.jpg":
@@ -90,6 +108,18 @@ export const IMAGE_ALT: Readonly<Record<string, string>> = {
     "Obituary wizard step 3 of 4: the memorial service is on, with a date and location; the funeral service is off.",
   "/images/dmaasd/wizard-4.jpg":
     "Obituary wizard step 4 of 4: a review of personal information, photos and services, with a Submit button.",
+  "/images/addis_tab/android-dashboard.jpg":
+    "The native Android merchant dashboard: a daily debt chart, then cards for total debt, open tabs, the owner's own debt, customer count, amount loaned and amount paid, with week-over-week changes.",
+  "/images/addis_tab/android-customers.jpg":
+    "The Android customer list with a search field, each customer's name, phone number and balance, and a button to add a customer.",
+  "/images/addis_tab/android-customer-details.jpg":
+    "A customer's tab on Android: their photo, phone number and $86.25 balance, above a list of recent credits and payments.",
+  "/images/addis_tab/android-add-transaction.jpg":
+    "Recording a $24.50 credit on Android with a note, Credit and Payment options, and buttons to attach a receipt photo.",
+  "/images/addis_tab/android-transaction-details.jpg":
+    "A transaction's details on Android: business, owner, customer, amount, type, date and a note.",
+  "/images/addis_tab/android-customer-dashboard.jpg":
+    "The customer's own view on Android: their total debt, number of transactions and how long they've had the account.",
   "/images/addis_tab/dashboard.jpg":
     "Merchant dashboard with a seven-day debt bar chart and cards: total debt $1,798.75, open tabs 12, customers 14.",
   "/images/addis_tab/customers.jpg":
@@ -147,6 +177,8 @@ export const IMAGE_ALT: Readonly<Record<string, string>> = {
   "/images/time_tracker/widget-home.jpg":
     "iPhone home screen with a medium Addis Time widget: on the clock for 2:58:22 since 9:46 AM, with today, this week and until-overtime totals.",
   // Addis Market Time — website
+  "/images/time_tracker/web-clock.jpg":
+    "The website's Today page with an employee on the clock: a running shift timer, Break and Clock out buttons, today, this week and pay-period totals, a weekly hours chart and recent shifts.",
   "/images/time_tracker/web-team.jpg":
     "Website Team page: three of six people working now, 29 shifts and corrections to review, the weekly close-out with a Close now button, and each person's hours this pay period.",
   "/images/time_tracker/web-tour.jpg":
