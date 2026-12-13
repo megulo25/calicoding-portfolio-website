@@ -5,7 +5,8 @@ import { ExperienceTimeline } from "@/components/sections/experience-timeline"
 import { responsiveImage } from "@/lib/utils/images"
 
 export const metadata: Metadata = {
-  title: "About",
+  alternates: { canonical: "/about" },
+  title: { absolute: `About ${COMPANY.name} — ${COMPANY.tagline}` },
   description:
     "Software engineer with 8 years of shipping — from deep learning research to apps for NBC Sports Next, Credit Acceptance and Solar Turbines, and now AI-native, agent-driven development.",
 }

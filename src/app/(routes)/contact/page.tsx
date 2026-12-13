@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { COMPANY, SOCIAL_LINKS } from "@/data/company"
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/contact" },
   title: "Contact",
   description: `Get in touch with ${COMPANY.name} about roles, contract work, or a codebase review.`,
 }

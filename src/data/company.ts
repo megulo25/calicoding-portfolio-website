@@ -10,7 +10,7 @@ import type { CompanyInfo, SocialLink } from "@/types"
 
 export const COMPANY: CompanyInfo = {
   name: "Megulo Abebe",
-  url: "https://meguloabebe.com/",
+  url: "https://meguloabebe.com",
   email: "contact@meguloabebe.com",
   location: "San Diego, CA",
   tagline: "Software Engineer",
@@ -18,6 +18,11 @@ export const COMPANY: CompanyInfo = {
   foundedYear: 2019,
   twitter: "@megulo25",
 } as const
+
+/** Absolute URL on the live site for a root-relative path, e.g. "/work". */
+export function absoluteUrl(path = "/"): string {
+  return path === "/" ? `${COMPANY.url}/` : `${COMPANY.url}${path}`
+}
 
 export const SOCIAL_LINKS: readonly SocialLink[] = [
   {

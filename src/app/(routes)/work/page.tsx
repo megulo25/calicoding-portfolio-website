@@ -3,6 +3,7 @@ import { PROJECTS } from "@/data/projects"
 import { WorkGallery } from "@/components/sections/work-gallery"
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/work" },
   title: "Work",
   description:
     "Apps shipped for NBC Sports Next, Credit Acceptance and Solar Turbines, plus independent iOS, Android, TV, web and hardware projects.",

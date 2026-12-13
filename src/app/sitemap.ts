@@ -1,33 +1,21 @@
 import type { MetadataRoute } from "next"
-import { COMPANY } from "@/data/company"
+import { absoluteUrl } from "@/data/company"
+import { PROJECTS } from "@/data/projects"
 
 export const dynamic = "force-static"
 
 export default function sitemap(): MetadataRoute.Sitemap {
+  const lastModified = new Date()
   return [
-    {
-      url: COMPANY.url,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 1,
-    },
-    {
-      url: `${COMPANY.url}/work`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.9,
-    },
-    {
-      url: `${COMPANY.url}/about`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${COMPANY.url}/contact`,
-      lastModified: new Date(),
-      changeFrequency: "yearly",
-      priority: 0.7,
-    },
+    { url: absoluteUrl("/"), lastModified, changeFrequency: "monthly", priority: 1 },
+    { url: absoluteUrl("/about"), lastModified, changeFrequency: "monthly", priority: 0.9 },
+    { url: absoluteUrl("/work"), lastModified, changeFrequency: "monthly", priority: 0.9 },
+    { url: absoluteUrl("/contact"), lastModified, changeFrequency: "yearly", priority: 0.7 },
+    ...PROJECTS.map((project) => ({
+      url: absoluteUrl(`/work/${project.slug}`),
+      lastModified,
+      changeFrequency: "yearly" as const,
+      priority: 0.6,
+    })),
   ]
 }

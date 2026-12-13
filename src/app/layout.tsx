@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next"
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google"
-import { COMPANY } from "@/data/company"
+import { absoluteUrl, COMPANY } from "@/data/company"
 import { personJsonLd, websiteJsonLd } from "@/lib/seo/json-ld"
 import { Header } from "@/components/layout/header"
 import { Footer } from "@/components/layout/footer"
@@ -42,8 +42,11 @@ export const metadata: Metadata = {
     template: `%s — ${COMPANY.name}`,
   },
   description: COMPANY.description,
+  applicationName: COMPANY.name,
+  alternates: { canonical: "/" },
   keywords: [
     COMPANY.name,
+    "Megulo",
     "software engineer",
     "mobile engineer",
     "React Native",
@@ -54,12 +57,11 @@ export const metadata: Metadata = {
     "AI-native engineering",
     "San Diego",
   ],
-  authors: [{ name: COMPANY.name, url: COMPANY.url }],
+  authors: [{ name: COMPANY.name, url: absoluteUrl("/") }],
   creator: COMPANY.name,
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: COMPANY.url,
     siteName: COMPANY.name,
     title: TITLE,
     description: COMPANY.description,
