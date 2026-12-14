@@ -39,7 +39,7 @@
     "TERMS_CONSENT": "",
     // Client ID (not the secret) of the Access service token used by the
     // `pulse` command on Megulo's Mac. Empty keeps the command switched off.
-    "PULSE_TOKEN_ID": ""
+    "PULSE_TOKEN_ID": "464e5e43e07f5c8dd847ff472191c637.access"
   }
   // Secrets (wrangler secret put): STRIPE_SECRET_KEY, GITHUB_TOKEN.
 }
