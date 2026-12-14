@@ -1,11 +1,8 @@
 name: Deploy
 
 # Every push to main (including pricing saved from /admin) builds the static
-# site once, then ships it to:
-#   - Cloudflare Workers (the "meguloabebe" Worker: site + admin), and
-#   - GitHub Pages, which still serves meguloabebe.com until the DNS cutover.
-# After meguloabebe.com points at the Worker, delete the pages-deploy job,
-# the pages/id-token permissions and public/CNAME.
+# site and deploys it to the "meguloabebe" Cloudflare Worker, which serves
+# meguloabebe.com (site + admin). wrangler.jsonc holds the custom domain.
 
 on:
   push:
@@ -14,8 +11,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: deploy
@@ -49,11 +44,6 @@ jobs:
           path: out
           retention-days: 1
 
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: out
-
   cloudflare-deploy:
     needs: build
     runs-on: ubuntu-latest
@@ -80,14 +70,3 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-
-  pages-deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4

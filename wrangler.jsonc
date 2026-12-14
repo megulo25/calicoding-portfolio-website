@@ -6,9 +6,9 @@
   "main": "worker/index.ts",
   "compatibility_date": "2026-11-01",
   "workers_dev": true,
-  // Cutover: add { "pattern": "meguloabebe.com", "custom_domain": true } here
-  // once GitHub Pages' DNS records are removed. Not yet.
-  "routes": [],
+  // meguloabebe.com is served by this Worker (custom domain). www redirects to
+  // it with a Cloudflare redirect rule on the zone.
+  "routes": [{ "pattern": "meguloabebe.com", "custom_domain": true }],
   "assets": {
     "directory": "./out",
     "binding": "ASSETS",
@@ -22,10 +22,12 @@
   "observability": { "enabled": true },
   "vars": {
     "ADMIN_EMAIL": "meguloabebe@gmail.com",
-    // Cloudflare Access app "meguloabebe.com admin" (team: megulo). Covers /admin and
-    // /api/admin on meguloabebe.com and workers.dev; allows only ADMIN_EMAIL.
+    // Cloudflare Access (team: megulo), one app per host, both allowing only
+    // ADMIN_EMAIL on /admin and /api/admin: "meguloabebe.com admin" (workers.dev)
+    // and "meguloabebe.com admin (live domain)". One app spanning both hosts
+    // finishes sign-in on the wrong one, so each gets its own AUD here.
     "ACCESS_TEAM_DOMAIN": "https://megulo.cloudflareaccess.com",
-    "ACCESS_AUD": "093e8796a8c4cc2b5f09f913bf2d6cb532d4bdd608a39601f134c91453577558",
+    "ACCESS_AUD": "093e8796a8c4cc2b5f09f913bf2d6cb532d4bdd608a39601f134c91453577558,45531f99c990f65a008f290539e297015ea3b8c3d0e8418e5e82dbe7d737f5c4",
     "GITHUB_REPO": "megulo25/calicoding-portfolio-website",
     "GITHUB_BRANCH": "main",
     "SITE_URL": "https://meguloabebe.com",
