@@ -16,7 +16,8 @@ import {
 // Pulse: what every client project needs, at a glance. Agents keep it up to
 // date with the `pulse` command on the Mac; this page only reads it, plus three
 // things that are yours to do here: tick off something an agent asked of you,
-// and add or archive a task for all projects.
+// and add or archive a task for all projects. You can also load the whole
+// board from a pulse.json file.
 
 const LIVE_MS = 10 * 60 * 1000 // "working now" = updated in the last 10 minutes
 const QUIET_MS = 3 * 60 * 60 * 1000 // active but silent for 3 hours
@@ -318,7 +319,7 @@ export function PulseTab() {
         </div>
 
         {views.length === 0 ? (
-          <EmptyBoard />
+          <EmptyBoard onUploaded={fetchBoard} />
         ) : shown.length === 0 ? (
           <p className="mt-6 text-sm text-ink-muted">No projects match.</p>
         ) : (
@@ -352,6 +353,15 @@ export function PulseTab() {
             ))}
         </ul>
       </section>
+
+      {views.length > 0 && (
+        <details className="rounded-[var(--radius-lg)] border border-line bg-surface p-4 text-sm">
+          <summary className="cursor-pointer font-medium">Replace the board from a file</summary>
+          <div className="mt-3">
+            <UploadBoard hasProjects onUploaded={fetchBoard} />
+          </div>
+        </details>
+      )}
 
       <TerminalSetup />
     </div>
@@ -610,14 +620,96 @@ function TasksSection({
   )
 }
 
-function EmptyBoard() {
+function EmptyBoard({ onUploaded }: { onUploaded: () => Promise<void> }) {
   return (
     <div className="mt-6 rounded-[var(--radius-lg)] border border-dashed border-line p-6 text-sm text-ink-muted">
-      <p>No projects yet.</p>
+      <p className="font-medium text-ink">No projects yet.</p>
       <p className="mt-2">
-        Projects show up here once you move your local Pulse board over, or the first time an agent runs{" "}
-        <code className="font-mono">pulse new-project</code>. The steps are under Terminal setup below.
+        Bring your projects over by uploading your local Pulse file. On your Mac it&rsquo;s{" "}
+        <code className="font-mono">~/Projects/pulse/data/pulse.json</code>. In the file picker, press{" "}
+        <kbd className="font-mono">Cmd+Shift+G</kbd> and paste that path to jump to it.
       </p>
+      <div className="mt-4">
+        <UploadBoard hasProjects={false} onUploaded={onUploaded} />
+      </div>
+    </div>
+  )
+}
+
+/**
+ * Loads a whole board from a pulse.json file picked in the browser. The file is
+ * read here and sent as JSON; the worker refuses anything that looks like a key
+ * or password, and keeps the board it replaces as a backup.
+ */
+function UploadBoard({ hasProjects, onUploaded }: { hasProjects: boolean; onUploaded: () => Promise<void> }) {
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState<{ tone: "ok" | "error"; text: string } | null>(null)
+
+  async function upload(file: File) {
+    setMessage(null)
+    if (file.size > 5 * 1024 * 1024) {
+      setMessage({ tone: "error", text: "That file is over 5 MB, which is too big for a Pulse board." })
+      return
+    }
+    let data: unknown
+    try {
+      data = JSON.parse(await file.text())
+    } catch {
+      setMessage({ tone: "error", text: `${file.name} isn't a JSON file. Pick pulse.json from your Pulse folder.` })
+      return
+    }
+    if (!data || typeof data !== "object" || !Array.isArray((data as { projects?: unknown }).projects)) {
+      setMessage({ tone: "error", text: `${file.name} doesn't look like a Pulse board. Pick pulse.json from your Pulse folder.` })
+      return
+    }
+    const count = (data as { projects: unknown[] }).projects.length
+    if (hasProjects && !window.confirm(`Replace the whole board with the ${count} projects in ${file.name}? The current board is kept as a backup.`)) {
+      return
+    }
+    setBusy(true)
+    try {
+      const res = await api<{ projects: number; warnings: number }>("/pulse/import", {
+        method: "POST",
+        body: { data, replace: hasProjects },
+      })
+      await onUploaded()
+      const fixed = res.warnings ? ` ${res.warnings} entries needed tidying and were fixed on the way in.` : ""
+      setMessage({ tone: "ok", text: `Brought over ${res.projects} ${res.projects === 1 ? "project" : "projects"}.${fixed}` })
+    } catch (e) {
+      const text = e instanceof Error ? e.message : "That upload didn't go through."
+      setMessage({
+        tone: "error",
+        text: text.includes("--replace") ? "The board already has projects. Reload the page and use Replace the board from a file." : text,
+      })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div>
+      <label className={`btn ${hasProjects ? "btn-ghost" : "btn-primary"} inline-flex cursor-pointer ${busy ? "pointer-events-none opacity-60" : ""}`}>
+        {busy ? "Uploading…" : hasProjects ? "Choose a file to replace the board" : "Upload pulse.json"}
+        <input
+          type="file"
+          accept=".json,application/json"
+          className="sr-only"
+          disabled={busy}
+          onChange={(e) => {
+            const file = e.target.files?.[0]
+            e.target.value = ""
+            if (file) void upload(file)
+          }}
+        />
+      </label>
+      {message && (
+        <p
+          role={message.tone === "error" ? "alert" : "status"}
+          className={`mt-3 text-sm ${message.tone === "error" ? "text-red-600 dark:text-red-400" : "text-positive"}`}
+        >
+          {message.text}
+        </p>
+      )}
     </div>
   )
 }
