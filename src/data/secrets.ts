@@ -6,6 +6,27 @@
 interface SecretKind {
   label: string
   pattern: RegExp
+  /** For a labelled value: whether what follows the label looks like a real secret. */
+  value?: (raw: string) => boolean
+}
+
+// Words that often follow "password:" in a note about where a secret lives.
+const NOT_SECRETS = new Set(["1password", "keychain", "bitwarden", "lastpass", "dashlane", "n/a", "none", "tbd"])
+
+/**
+ * Whether the word after "password:" (or "api key:", "secret:") looks like a
+ * real value rather than a note. Notes use ordinary words ("set from the
+ * terminal", "lives in Keychain") or name a variable ("SITE_PASSWORD"); a real
+ * value is a single run of 6 or more characters with a digit or a symbol in it.
+ */
+function looksLikeValue(raw: string): boolean {
+  const word = raw.replace(/^[("'`[<]+/, "").replace(/[)"'`\].,;:!?>]+$/, "")
+  if (word.length < 6) return false
+  if (NOT_SECRETS.has(word.toLowerCase())) return false
+  if (/^[A-Z][A-Z0-9]*(_[A-Z0-9]+)+$/.test(word)) return false // an env variable's name
+  if (/^[A-Za-z]+(-[A-Za-z]+)+$/.test(word)) return false // a hyphenated phrase
+  if (/^https?:\/\//i.test(word)) return false // a link to where it's kept
+  return /[0-9]/.test(word) || /[^A-Za-z0-9]/.test(word)
 }
 
 const KINDS: SecretKind[] = [
@@ -19,14 +40,22 @@ const KINDS: SecretKind[] = [
   { label: "a private key", pattern: /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(-----END [A-Z ]*PRIVATE KEY-----|$)/ },
   { label: "a sign-in token (JWT)", pattern: /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/ },
   {
-    label: 'a line like "password: …" or "api key: …"',
-    pattern: /\b(password|passwd|pwd|passcode|api[ _-]?key|secret)\s*[:=]\s*\S+/i,
+    label: 'a line like "password: …" or "api key: …" with a value after it',
+    pattern: /\b(password|passwd|pwd|passcode|api[ _-]?key|secret)\s*[:=]\s*(\S+)/i,
+    value: looksLikeValue,
   },
 ]
 
+function matches(kind: SecretKind, text: string): boolean {
+  if (!kind.value) return kind.pattern.test(text)
+  const all = new RegExp(kind.pattern.source, `${kind.pattern.flags}g`)
+  for (const m of text.matchAll(all)) if (kind.value(m[2] ?? "")) return true
+  return false
+}
+
 /** What kind of secret the text seems to hold, or null. */
 export function secretKind(value: string): string | null {
-  return KINDS.find((k) => k.pattern.test(value))?.label ?? null
+  return KINDS.find((k) => matches(k, value))?.label ?? null
 }
 
 /** True when text looks like a password, API key or token. */
@@ -36,7 +65,12 @@ export function looksSecret(value: string): boolean {
 
 /** Replaces each secret-looking part of the text, keeping the rest. */
 export function stripSecrets(value: string): string {
-  return KINDS.reduce((text, k) => text.replace(new RegExp(k.pattern.source, `${k.pattern.flags}g`), "[removed]"), value)
+  return KINDS.reduce((text, k) => {
+    const all = new RegExp(k.pattern.source, `${k.pattern.flags}g`)
+    if (!k.value) return text.replace(all, "[removed]")
+    const check = k.value
+    return text.replace(all, (whole: string, _label: string, raw: string) => (check(raw) ? "[removed]" : whole))
+  }, value)
 }
 
 export interface SecretHit {
