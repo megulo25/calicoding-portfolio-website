@@ -6,11 +6,9 @@
 // output and their exit codes are the same as the local Pulse app's.
 // Run `pulse help` for usage.
 //
-// Setup on the Mac (once): copy this file over ~/Projects/pulse/bin/pulse.js,
-// so every agent keeps running the same path, and put the Access service
-// token in ~/.config/pulse/token.json:
-//   { "clientId": "....access", "clientSecret": "..." }
-// then `chmod 600 ~/.config/pulse/token.json`. The token stays on the Mac.
+// Setup on the Mac (once): run `node tools/pulse/setup.mjs` from the repo. It
+// installs this file at ~/.config/pulse/pulse.mjs and puts the Access service
+// token in ~/.config/pulse/token.json (chmod 600). The token stays on the Mac.
 // Environment overrides: PULSE_URL, PULSE_ACCESS_CLIENT_ID,
 // PULSE_ACCESS_CLIENT_SECRET, PULSE_AGENT.
 //
