@@ -1,0 +1,43 @@
+/** Bindings, vars and secrets for the meguloabebe Worker (see wrangler.jsonc). */
+export interface Env {
+  /** The static Next.js export in ./out. */
+  ASSETS: Fetcher
+  /** Payment links and prices waiting to be turned off after a redeploy. */
+  ADMIN_KV: KVNamespace
+
+  /** The one account allowed into /admin. */
+  ADMIN_EMAIL: string
+  /** Cloudflare Access team URL, e.g. https://meguloabebe.cloudflareaccess.com */
+  ACCESS_TEAM_DOMAIN: string
+  /** Audience (AUD) tags of the Access applications that guard /admin, comma-separated. */
+  ACCESS_AUD: string
+  /** owner/name of the site's GitHub repo. */
+  GITHUB_REPO: string
+  GITHUB_BRANCH: string
+  SITE_URL: string
+  /** "required" once the live Stripe account has a Terms of Service URL. */
+  TERMS_CONSENT?: string
+
+  // Secrets: set with `wrangler secret put`, or in .dev.vars for local dev.
+  STRIPE_SECRET_KEY?: string
+  /** Fine-grained token with Contents: read and write on GITHUB_REPO only. */
+  GITHUB_TOKEN?: string
+  /** Local dev only: lets this email in on localhost without Access. */
+  DEV_ADMIN_EMAIL?: string
+}
+
+export class HttpError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
+    super(message)
+  }
+}
+
+export function json(data: unknown, status = 200): Response {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+  })
+}

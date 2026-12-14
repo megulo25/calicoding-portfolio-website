@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { COMPANY } from "@/data/company"
-import { CARE_PLANS, HOURLY_RATE, PROMO_OFFER, formatUsd } from "@/data/pricing"
+import { CARE_PLANS, HOSTING_ONLY, HOURLY_RATE, PROMO_OFFER, formatUsd } from "@/data/pricing"
 import { LegalPage, type LegalSection } from "@/components/sections/legal-page"
 
 export const metadata: Metadata = {
@@ -61,7 +61,7 @@ const SECTIONS: LegalSection[] = [
         </p>
         <p>
           After the minimum term, your plan continues month to month at the same price until you cancel. You can also
-          switch to a hosting-only plan ({formatUsd(49)} a month for a website, {formatUsd(149)} for an app), which
+          switch to a hosting-only plan ({formatUsd(HOSTING_ONLY.website)} a month for a website, {formatUsd(HOSTING_ONLY.app)} for an app), which
           keeps your project online and secure without included changes.
         </p>
       </>

@@ -1,0 +1,36 @@
+// meguloabebe.com on Cloudflare Workers: the static site from ./out plus the
+// admin at /admin (guarded by Cloudflare Access). Modeled on split-bill.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "meguloabebe",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  // Cutover: add { "pattern": "meguloabebe.com", "custom_domain": true } here
+  // once GitHub Pages' DNS records are removed. Not yet.
+  "routes": [],
+  "assets": {
+    "directory": "./out",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash",
+    "run_worker_first": ["/admin", "/admin/*", "/api/*"]
+  },
+  "kv_namespaces": [{ "binding": "ADMIN_KV", "id": "9627bf29b79846b49c28dd2549827de1" }],
+  // Turns off replaced payment links and prices once the new site is live.
+  "triggers": { "crons": ["*/15 * * * *"] },
+  "observability": { "enabled": true },
+  "vars": {
+    "ADMIN_EMAIL": "meguloabebe@gmail.com",
+    // Cloudflare Access app "meguloabebe.com admin" (team: megulo). Covers /admin and
+    // /api/admin on meguloabebe.com and workers.dev; allows only ADMIN_EMAIL.
+    "ACCESS_TEAM_DOMAIN": "https://megulo.cloudflareaccess.com",
+    "ACCESS_AUD": "093e8796a8c4cc2b5f09f913bf2d6cb532d4bdd608a39601f134c91453577558",
+    "GITHUB_REPO": "megulo25/calicoding-portfolio-website",
+    "GITHUB_BRANCH": "main",
+    "SITE_URL": "https://meguloabebe.com",
+    // Set to "required" once the live Stripe account has a Terms of Service URL.
+    "TERMS_CONSENT": ""
+  }
+  // Secrets (wrangler secret put): STRIPE_SECRET_KEY, GITHUB_TOKEN.
+}

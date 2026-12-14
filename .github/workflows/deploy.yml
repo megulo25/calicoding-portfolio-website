@@ -1,4 +1,11 @@
-name: Deploy to GitHub Pages
+name: Deploy
+
+# Every push to main (including pricing saved from /admin) builds the static
+# site once, then ships it to:
+#   - Cloudflare Workers (the "meguloabebe" Worker: site + admin), and
+#   - GitHub Pages, which still serves meguloabebe.com until the DNS cutover.
+# After meguloabebe.com points at the Worker, delete the pages-deploy job,
+# the pages/id-token permissions and public/CNAME.
 
 on:
   push:
@@ -11,7 +18,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: deploy
   cancel-in-progress: false
 
 jobs:
@@ -32,15 +39,49 @@ jobs:
       - name: Build
         run: bun run build
         env:
-          # Served from the custom domain root (meguloabebe.com), so no subpath.
+          # Served from the domain root (meguloabebe.com), so no subpath.
           NEXT_PUBLIC_BASE_PATH: ""
 
-      - name: Upload artifact
+      - name: Keep the build for the Worker deploy
+        uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: out
+          retention-days: 1
+
+      - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: out
 
-  deploy:
+  cloudflare-deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Download the build
+        uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: out
+
+      - name: Deploy the Worker
+        run: bunx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+  pages-deploy:
     needs: build
     runs-on: ubuntu-latest
     environment:

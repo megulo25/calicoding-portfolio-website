@@ -7,10 +7,12 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint . --max-warnings 0",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p worker --noEmit",
     "images": "bun scripts/optimize-images.mjs",
     "sync": "bun scripts/project-sync.mjs",
     "promo": "bun scripts/create-promo-code.mjs",
+    "worker:dev": "bun run build && wrangler dev --port 8787",
+    "worker:deploy": "bun run build && wrangler deploy",
     "check": "bun run typecheck && bun run lint",
     "prebuild": "bun run check"
   },
@@ -20,6 +22,7 @@
     "react-dom": "19.2.3"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261211.1",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
@@ -27,7 +30,8 @@
     "eslint": "^9",
     "eslint-config-next": "16.1.6",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wrangler": "^4.173.1"
   },
   "ignoreScripts": [
     "sharp",

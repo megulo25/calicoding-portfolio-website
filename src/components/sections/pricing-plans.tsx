@@ -19,7 +19,7 @@ function normalizePromo(raw: string): string {
 
 /** The plan's Stripe checkout, with the client's promo code filled in. */
 function checkoutHref(plan: CarePlan, promo: string | null): string {
-  return promo ? `${plan.paymentLink}?prefilled_promo_code=${encodeURIComponent(promo)}` : plan.paymentLink
+  return promo ? `${plan.stripe.paymentLinkUrl}?prefilled_promo_code=${encodeURIComponent(promo)}` : plan.stripe.paymentLinkUrl
 }
 
 function quoteHref(plan: CarePlan | null, promo: string | null): string {

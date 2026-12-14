@@ -1,0 +1,133 @@
+{
+  "_comment": "Edited by the admin at /admin/pricing, which commits this file and triggers a deploy. Stripe IDs are kept in sync by the admin; don't change them by hand.",
+  "stripeMode": "test",
+  "plans": [
+    {
+      "id": "website",
+      "name": "Website",
+      "summary": "A fast, custom site for a local business or nonprofit.",
+      "monthly": 199,
+      "minimumMonths": 12,
+      "setupFee": 0,
+      "includedHours": 1,
+      "featured": false,
+      "features": [
+        "Custom design, up to 8 pages",
+        "Hosting, SSL and domain setup",
+        "Contact form and Google Maps",
+        "Google Business Profile and SEO setup",
+        "Security updates and monitoring"
+      ],
+      "stripe": {
+        "productId": "prod_Vnz9QhM33Ha6k4",
+        "priceId": "price_1UmNB9Lg7GrWn3bV6bR1w8oy",
+        "setupProductId": null,
+        "setupPriceId": null,
+        "paymentLinkId": "plink_1UmNE7Lg7GrWn3bVO4MrFw65",
+        "paymentLinkUrl": "https://buy.stripe.com/test_6oU9AU95gh2D42Z7I97Vm00"
+      }
+    },
+    {
+      "id": "store",
+      "name": "Online Store",
+      "summary": "Sell online with your own store, not a marketplace.",
+      "monthly": 399,
+      "minimumMonths": 12,
+      "setupFee": 500,
+      "includedHours": 2,
+      "featured": true,
+      "features": [
+        "Everything in Website",
+        "Product catalog with variants",
+        "Secure Stripe checkout",
+        "Order emails and an owner dashboard",
+        "Pickup, delivery or shipping options"
+      ],
+      "stripe": {
+        "productId": "prod_Vnz9Khq27pe6iO",
+        "priceId": "price_1UmNBZLg7GrWn3bV4nGLxdrl",
+        "setupProductId": "prod_VnzAzJ2Rb4dKRV",
+        "setupPriceId": "price_1UmNC0Lg7GrWn3bVy5u2IXbc",
+        "paymentLinkId": "plink_1UmNEGLg7GrWn3bV0Vk83a8M",
+        "paymentLinkUrl": "https://buy.stripe.com/test_bJeaEYa9k5jV7fb1jL7Vm01"
+      }
+    },
+    {
+      "id": "app",
+      "name": "Mobile App",
+      "summary": "Your own app on the App Store and Google Play.",
+      "monthly": 799,
+      "minimumMonths": 24,
+      "setupFee": 2000,
+      "includedHours": 4,
+      "featured": false,
+      "features": [
+        "iPhone and Android from one codebase",
+        "Login, push notifications and a backend",
+        "App Store and Google Play publishing",
+        "Yearly iOS and Android updates",
+        "Crash monitoring and bug fixes"
+      ],
+      "stripe": {
+        "productId": "prod_VnzAqsr92tQECX",
+        "priceId": "price_1UmNBiLg7GrWn3bV0nKunD15",
+        "setupProductId": "prod_VnzAkAAYARr02T",
+        "setupPriceId": "price_1UmNC8Lg7GrWn3bV4SfRGSwD",
+        "paymentLinkId": "plink_1UmNEPLg7GrWn3bVlRxAxYzF",
+        "paymentLinkUrl": "https://buy.stripe.com/test_6oU8wQ4P05jVdDze6x7Vm02"
+      }
+    },
+    {
+      "id": "app-website",
+      "name": "App + Website",
+      "summary": "An app and a matching website, managed together.",
+      "monthly": 999,
+      "minimumMonths": 24,
+      "setupFee": 2000,
+      "includedHours": 5,
+      "featured": false,
+      "features": [
+        "Everything in Mobile App",
+        "Everything in Website",
+        "App Store links and app landing page",
+        "One shared design across both"
+      ],
+      "stripe": {
+        "productId": "prod_VnzAuliCDeP6rB",
+        "priceId": "price_1UmNBrLg7GrWn3bVPHSf17rX",
+        "setupProductId": "prod_VnzAkAAYARr02T",
+        "setupPriceId": "price_1UmNC8Lg7GrWn3bV4SfRGSwD",
+        "paymentLinkId": "plink_1UmNEaLg7GrWn3bVLUUhEQwE",
+        "paymentLinkUrl": "https://buy.stripe.com/test_3cI3cw95g5jV42ZbYp7Vm03"
+      }
+    }
+  ],
+  "oneTimeBuilds": [
+    {
+      "name": "Website",
+      "from": 3500,
+      "carePlan": 99
+    },
+    {
+      "name": "Online Store",
+      "from": 8000,
+      "carePlan": 199
+    },
+    {
+      "name": "Mobile App",
+      "from": 20000,
+      "carePlan": 499
+    }
+  ],
+  "hourlyRate": 125,
+  "hostingOnly": {
+    "website": 49,
+    "app": 149
+  },
+  "promo": {
+    "couponId": "care-plan-first-month-free",
+    "headline": "First month free",
+    "detail": "Your first month of any Care Plan is on me. Setup fees aren't included.",
+    "validDays": 30
+  }
+}
