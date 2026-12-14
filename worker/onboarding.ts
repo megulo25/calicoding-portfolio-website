@@ -9,6 +9,7 @@ import {
   type ProjectKind,
   type SectionId,
 } from "../src/data/onboarding"
+import { looksSecret } from "../src/data/secrets"
 import { HttpError, type Env } from "./env"
 
 /**
@@ -25,18 +26,6 @@ const KINDS: ProjectKind[] = ["website", "mobile", "both"]
 const SECTIONS: SectionId[] = ["basics", "website", "mobile", "both"]
 const STATUSES: ItemStatus[] = ["needed", "asked", "received", "na"]
 
-const SECRET_PATTERNS: RegExp[] = [
-  /\b(sk|rk|pk)_(live|test)_[A-Za-z0-9]{8,}/, // Stripe keys
-  /\bwhsec_[A-Za-z0-9]{8,}/, // Stripe webhook secrets
-  /\bgh[pousr]_[A-Za-z0-9]{20,}/, // GitHub tokens
-  /\bgithub_pat_[A-Za-z0-9_]{20,}/,
-  /\bAKIA[0-9A-Z]{16}\b/, // AWS access keys
-  /\bAIza[0-9A-Za-z_-]{30,}/, // Google API keys
-  /\bxox[abprs]-[A-Za-z0-9-]{10,}/, // Slack tokens
-  /-----BEGIN [A-Z ]*PRIVATE KEY-----/,
-  /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/, // JWTs
-  /\b(password|passwd|pwd|passcode|api[ _-]?key|secret)\s*[:=]\s*\S+/i,
-]
 
 const now = () => Math.floor(Date.now() / 1000)
 
@@ -45,12 +34,9 @@ function newId(prefix: string): string {
   return prefix + Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("")
 }
 
-/** Trims and length-checks free text, and refuses anything that looks like a credential. */
-/** True when text looks like a password, API key or token. Shared with Pulse. */
-export function looksSecret(value: string): boolean {
-  return SECRET_PATTERNS.some((p) => p.test(value))
-}
+export { looksSecret }
 
+/** Trims and length-checks free text, and refuses anything that looks like a credential. */
 function text(value: unknown, field: string, max: number, required = false): string {
   if (value === undefined || value === null) {
     if (required) throw new HttpError(400, `${field} is required.`)
@@ -60,7 +46,7 @@ function text(value: unknown, field: string, max: number, required = false): str
   const trimmed = value.trim()
   if (required && !trimmed) throw new HttpError(400, `${field} is required.`)
   if (trimmed.length > max) throw new HttpError(400, `${field} can be at most ${max} characters.`)
-  if (SECRET_PATTERNS.some((p) => p.test(trimmed))) {
+  if (looksSecret(trimmed)) {
     throw new HttpError(
       400,
       `${field} looks like it contains a password or key. Keep those on your own computer; here, only note that access was given.`,

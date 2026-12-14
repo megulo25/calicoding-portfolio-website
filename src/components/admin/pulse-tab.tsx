@@ -1,6 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useState } from "react"
+import { findSecrets, stripBoard, type SecretHit } from "@/data/secrets"
 import { api } from "./api"
 import {
   STAGE_LABEL,
@@ -638,15 +639,18 @@ function EmptyBoard({ onUploaded }: { onUploaded: () => Promise<void> }) {
 
 /**
  * Loads a whole board from a pulse.json file picked in the browser. The file is
- * read here and sent as JSON; the worker refuses anything that looks like a key
- * or password, and keeps the board it replaces as a backup.
+ * checked here for anything that looks like a key or password, which can be
+ * left behind; the worker checks again, and keeps the board it replaces as a
+ * backup.
  */
 function UploadBoard({ hasProjects, onUploaded }: { hasProjects: boolean; onUploaded: () => Promise<void> }) {
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<{ tone: "ok" | "error"; text: string } | null>(null)
+  const [held, setHeld] = useState<{ name: string; data: PulseBoardFile; hits: SecretHit[] } | null>(null)
 
-  async function upload(file: File) {
+  async function pick(file: File) {
     setMessage(null)
+    setHeld(null)
     if (file.size > 5 * 1024 * 1024) {
       setMessage({ tone: "error", text: "That file is over 5 MB, which is too big for a Pulse board." })
       return
@@ -662,10 +666,24 @@ function UploadBoard({ hasProjects, onUploaded }: { hasProjects: boolean; onUplo
       setMessage({ tone: "error", text: `${file.name} doesn't look like a Pulse board. Pick pulse.json from your Pulse folder.` })
       return
     }
-    const count = (data as { projects: unknown[] }).projects.length
-    if (hasProjects && !window.confirm(`Replace the whole board with the ${count} projects in ${file.name}? The current board is kept as a backup.`)) {
+    const board = data as PulseBoardFile
+    // Checked here first, so a key in the file never leaves this computer.
+    const hits = findSecrets(board)
+    if (hits.length) {
+      setHeld({ name: file.name, data: board, hits })
       return
     }
+    await send(file.name, board)
+  }
+
+  async function send(name: string, data: PulseBoardFile) {
+    if (
+      hasProjects &&
+      !window.confirm(`Replace the whole board with the ${data.projects.length} projects in ${name}? The current board is kept as a backup.`)
+    ) {
+      return
+    }
+    setHeld(null)
     setBusy(true)
     try {
       const res = await api<{ projects: number; warnings: number }>("/pulse/import", {
@@ -698,10 +716,40 @@ function UploadBoard({ hasProjects, onUploaded }: { hasProjects: boolean; onUplo
           onChange={(e) => {
             const file = e.target.files?.[0]
             e.target.value = ""
-            if (file) void upload(file)
+            if (file) void pick(file)
           }}
         />
       </label>
+
+      {held && (
+        <div role="alert" className="mt-4 rounded-[var(--radius-md)] border border-line bg-surface-2 p-4 text-sm text-ink">
+          <p className="font-medium">
+            {held.name} has {held.hits.length} {held.hits.length === 1 ? "spot" : "spots"} that look like a password or key, so
+            nothing was uploaded.
+          </p>
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-ink-muted">
+            {held.hits.slice(0, 8).map((h, i) => (
+              <li key={i}>
+                {h.where}: {h.kind}
+              </li>
+            ))}
+            {held.hits.length > 8 && <li>and {held.hits.length - 8} more</li>}
+          </ul>
+          <p className="mt-3 text-ink-muted">
+            You can upload everything else, with just those parts swapped for &ldquo;[removed]&rdquo;. Your file on the Mac stays
+            as it is.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button" className="btn btn-primary" onClick={() => void send(held.name, stripBoard(held.data))}>
+              Upload without those parts
+            </button>
+            <button type="button" className="btn btn-ghost" onClick={() => setHeld(null)}>
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
+
       {message && (
         <p
           role={message.tone === "error" ? "alert" : "status"}
@@ -713,6 +761,8 @@ function UploadBoard({ hasProjects, onUploaded }: { hasProjects: boolean; onUplo
     </div>
   )
 }
+
+type PulseBoardFile = { projects: unknown[] } & Record<string, unknown>
 
 function TerminalSetup() {
   return (

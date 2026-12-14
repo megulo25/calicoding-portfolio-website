@@ -18,5 +18,5 @@
     "exactOptionalPropertyTypes": true,
     "noImplicitReturns": true
   },
-  "include": ["./**/*.ts", "../src/data/pricing-types.ts", "../src/data/onboarding.ts", "../src/data/pricing.json"]
+  "include": ["./**/*.ts", "../src/data/pricing-types.ts", "../src/data/onboarding.ts", "../src/data/secrets.ts", "../src/data/pricing.json"]
 }

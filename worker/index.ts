@@ -13,6 +13,7 @@ import {
   updateOnboarding,
 } from "./onboarding"
 import type { PulseStore } from "./pulse/store"
+import { findSecrets } from "../src/data/secrets"
 import { loadPricing, pendingRetirements, savePricing, sweepRetired } from "./pricing"
 import { createPromoCode, deactivatePromoCode, listPromoCodes } from "./promo"
 import { isTestKey } from "./stripe"
@@ -89,7 +90,12 @@ async function handlePulseTerminal(request: Request, env: Env, path: string): Pr
   if (path === "/api/admin/pulse/import") {
     const body = await readJson(request)
     if (!body.data || typeof body.data !== "object") throw new HttpError(400, "Send the board as data.")
-    if (looksSecret(JSON.stringify(body.data))) throw new HttpError(400, SECRET_REFUSAL)
+    const hits = findSecrets(body.data)
+    if (hits.length) {
+      const list = hits.slice(0, 5).map((h) => `${h.where}, ${h.kind}`).join("; ")
+      const more = hits.length > 5 ? `; and ${hits.length - 5} more` : ""
+      throw new HttpError(400, `${SECRET_REFUSAL} Found in ${hits.length} ${hits.length === 1 ? "place" : "places"}: ${list}${more}.`)
+    }
     const result = await pulseBoard(env).import(body.data, body.replace === true)
     if (!("result" in result)) throw new HttpError(409, result.error)
     return json(result.result)
