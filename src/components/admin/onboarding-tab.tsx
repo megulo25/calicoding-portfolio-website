@@ -216,7 +216,7 @@ function NewClient({ onCreated, onError }: { onCreated: (c: OnboardingClient) =>
           />
         </label>
         <fieldset>
-          <legend className="text-sm font-medium">What you're building</legend>
+          <legend className="text-sm font-medium">What you&rsquo;re building</legend>
           <div className="mt-1.5 flex flex-wrap gap-2">
             {(Object.keys(KIND_LABEL) as ProjectKind[]).map((k) => (
               <label
