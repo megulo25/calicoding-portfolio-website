@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "images": "bun scripts/optimize-images.mjs",
     "sync": "bun scripts/project-sync.mjs",
+    "promo": "bun scripts/create-promo-code.mjs",
     "check": "bun run typecheck && bun run lint",
     "prebuild": "bun run check"
   },
