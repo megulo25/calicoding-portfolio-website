@@ -1,5 +1,6 @@
 import Link from "next/link"
 import { COMPANY, SOCIAL_LINKS } from "@/data/company"
+import { LogoMark } from "@/components/ui/logo-mark"
 
 /**
  * Footer — a closing call to action, then contact links and copyright.
@@ -33,8 +34,9 @@ export function Footer() {
       <div className="border-t border-line">
         <div className="shell flex flex-col gap-4 py-6 text-sm text-ink-faint sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-col gap-1">
-            <p>
-              &copy; {year} {COMPANY.name} · {COMPANY.location}
+            <p className="flex items-center gap-2">
+              <LogoMark className="h-4 w-auto shrink-0 text-ink" />
+              <span>&copy; {year} {COMPANY.name} · {COMPANY.location}</span>
             </p>
             <p className="serif-accent text-base text-ink-muted">
               &ldquo;As long as you&apos;re curious, you&apos;ll never be bored.&rdquo;
