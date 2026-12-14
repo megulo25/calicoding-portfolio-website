@@ -55,6 +55,8 @@ const eslintConfig = defineConfig([
     ".next/**",
     "out/**",
     ".wrangler/**",
+    // Ported as-is from the local Pulse app (see worker/pulse/README.md).
+    "worker/pulse/lib/**",
     "build/**",
     "next-env.d.ts",
     ".pnp.cjs",

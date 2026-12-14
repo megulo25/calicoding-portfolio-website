@@ -1,4 +1,4 @@
-import { authorize } from "./access"
+import { authorize, verifyPulseToken } from "./access"
 import { listClients } from "./clients"
 import { HttpError, json, type Env } from "./env"
 import {
@@ -8,14 +8,18 @@ import {
   deleteOnboarding,
   getOnboarding,
   listOnboarding,
+  looksSecret,
   updateItem,
   updateOnboarding,
 } from "./onboarding"
+import type { PulseStore } from "./pulse/store"
 import { loadPricing, pendingRetirements, savePricing, sweepRetired } from "./pricing"
 import { createPromoCode, deactivatePromoCode, listPromoCodes } from "./promo"
 import { isTestKey } from "./stripe"
 import bundledPricing from "../src/data/pricing.json"
 import type { PricingData } from "../src/data/pricing-types"
+
+export { PulseStore } from "./pulse/store"
 
 /**
  * meguloabebe.com: serves the static Next.js export from ./out, and runs the
@@ -49,6 +53,65 @@ function checkOrigin(request: Request, url: URL): void {
   if (origin && origin !== url.origin) throw new HttpError(403, "Requests must come from the admin page.")
 }
 
+// ---------------------------------------------------------------- Pulse
+
+const SECRET_REFUSAL =
+  "That looks like it contains a password or key. Keep those on your own computer; Pulse only needs to know that access was given."
+
+function pulseBoard(env: Env): DurableObjectStub<PulseStore> {
+  return env.PULSE.get(env.PULSE.idFromName("board"))
+}
+
+/** The `pulse` command's arguments, as sent by tools/pulse/pulse.mjs. */
+function cliArgs(body: Record<string, unknown>): { pos: string[]; flags: Record<string, string | boolean>; agent: string } {
+  const pos = Array.isArray(body.pos) ? body.pos : []
+  if (pos.length > 20 || !pos.every((p): p is string => typeof p === "string" && p.length <= 4000)) {
+    throw new HttpError(400, "Bad arguments.")
+  }
+  const flags: Record<string, string | boolean> = {}
+  const rawFlags = body.flags && typeof body.flags === "object" ? (body.flags as Record<string, unknown>) : {}
+  for (const [key, value] of Object.entries(rawFlags).slice(0, 30)) {
+    if (typeof value === "boolean" || (typeof value === "string" && value.length <= 4000)) flags[key] = value
+  }
+  const agent = typeof body.agent === "string" ? body.agent.slice(0, 60) : ""
+  return { pos, flags, agent }
+}
+
+/** Routes the `pulse` command can reach, with the admin's sign-in or the Pulse service token. */
+async function handlePulseTerminal(request: Request, env: Env, path: string): Promise<Response | null> {
+  if (request.method !== "POST") return null
+  if (path === "/api/admin/pulse/cli") {
+    const { pos, flags, agent } = cliArgs(await readJson(request))
+    const typed = [...pos, ...Object.values(flags).filter((v): v is string => typeof v === "string"), agent]
+    if (typed.some(looksSecret)) return json({ output: `pulse: ${SECRET_REFUSAL}`, code: 2 })
+    return json(await pulseBoard(env).command(pos, flags, agent))
+  }
+  if (path === "/api/admin/pulse/import") {
+    const body = await readJson(request)
+    if (!body.data || typeof body.data !== "object") throw new HttpError(400, "Send the board as data.")
+    if (looksSecret(JSON.stringify(body.data))) throw new HttpError(400, SECRET_REFUSAL)
+    const result = await pulseBoard(env).import(body.data, body.replace === true)
+    if (!("result" in result)) throw new HttpError(409, result.error)
+    return json(result.result)
+  }
+  return null
+}
+
+async function handlePulse(request: Request, env: Env, path: string): Promise<Response | null> {
+  const method = request.method
+  if (path === "/api/admin/pulse" && method === "GET") return json(await pulseBoard(env).read())
+  if (path === "/api/admin/pulse/version" && method === "GET") return json({ version: await pulseBoard(env).version() })
+  if (path === "/api/admin/pulse/action" && method === "POST") {
+    const body = await readJson(request)
+    const fields = [body.title, body.details, body.note].filter((v): v is string => typeof v === "string")
+    if (fields.some(looksSecret)) throw new HttpError(400, SECRET_REFUSAL)
+    const result = await pulseBoard(env).action(typeof body.action === "string" ? body.action : "", body)
+    if (!("result" in result)) throw new HttpError(400, result.error)
+    return json({ result: result.result })
+  }
+  return handlePulseTerminal(request, env, path)
+}
+
 async function handleApi(request: Request, env: Env, url: URL, email: string): Promise<Response> {
   const path = url.pathname.replace(/\/+$/, "")
   const method = request.method
@@ -77,6 +140,11 @@ async function handleApi(request: Request, env: Env, url: URL, email: string): P
   if (path === "/api/admin/clients" && method === "GET") {
     // The deployed pricing is enough to match subscriptions to plans.
     return json({ clients: await listClients(env, bundledPricing as PricingData) })
+  }
+
+  if (path === "/api/admin/pulse" || path.startsWith("/api/admin/pulse/")) {
+    const response = await handlePulse(request, env, path)
+    if (response) return response
   }
 
   if (path === "/api/admin/onboarding") {
@@ -125,6 +193,17 @@ export default {
     if (isApi && !url.pathname.startsWith("/api/admin/")) return json({ error: "Not found." }, 404)
 
     const email = await authorize(request, env)
+    if (!email && isApi && (await verifyPulseToken(request, env))) {
+      // The `pulse` command on Megulo's Mac: only its own routes, nothing else in the admin.
+      try {
+        const response = await handlePulseTerminal(request, env, url.pathname.replace(/\/+$/, ""))
+        return response ?? json({ error: "Not found." }, 404)
+      } catch (err) {
+        if (err instanceof HttpError) return json({ error: err.message }, err.status)
+        console.error(err)
+        return json({ error: "Something went wrong. Check the Worker logs." }, 500)
+      }
+    }
     if (!email) {
       return isApi
         ? json({ error: "Sign in required." }, 401)

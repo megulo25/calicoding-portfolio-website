@@ -6,8 +6,10 @@ import { ClientsTab } from "./clients-tab"
 import { OnboardingTab } from "./onboarding-tab"
 import { PricingTab } from "./pricing-tab"
 import { PromoTab } from "./promo-tab"
+import { PulseTab } from "./pulse-tab"
 
 const TABS = [
+  { id: "pulse", label: "Pulse" },
   { id: "promo", label: "Promo codes" },
   { id: "clients", label: "Clients" },
   { id: "onboarding", label: "Onboarding" },
@@ -17,15 +19,15 @@ const TABS = [
 type TabId = (typeof TABS)[number]["id"]
 
 function tabFromHash(): TabId {
-  if (typeof window === "undefined") return "promo"
+  if (typeof window === "undefined") return "pulse"
   const hash = window.location.hash.slice(1)
-  return TABS.some((t) => t.id === hash) ? (hash as TabId) : "promo"
+  return TABS.some((t) => t.id === hash) ? (hash as TabId) : "pulse"
 }
 
 export function AdminApp() {
   const [me, setMe] = useState<Me | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [tab, setTab] = useState<TabId>("promo")
+  const [tab, setTab] = useState<TabId>("pulse")
 
   useEffect(() => {
     let alive = true
@@ -102,6 +104,7 @@ export function AdminApp() {
           </div>
 
           <div className="mt-8">
+            {tab === "pulse" && <PulseTab />}
             {tab === "promo" && <PromoTab />}
             {tab === "clients" && <ClientsTab />}
             {tab === "onboarding" && <OnboardingTab />}

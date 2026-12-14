@@ -46,6 +46,11 @@ function newId(prefix: string): string {
 }
 
 /** Trims and length-checks free text, and refuses anything that looks like a credential. */
+/** True when text looks like a password, API key or token. Shared with Pulse. */
+export function looksSecret(value: string): boolean {
+  return SECRET_PATTERNS.some((p) => p.test(value))
+}
+
 function text(value: unknown, field: string, max: number, required = false): string {
   if (value === undefined || value === null) {
     if (required) throw new HttpError(400, `${field} is required.`)
