@@ -128,6 +128,6 @@
     "couponId": "care-plan-first-month-free",
     "headline": "First month free",
     "detail": "Your first month of any Care Plan is on me. Setup fees aren't included.",
-    "validDays": 30
+    "validDays": 31
   }
 }
