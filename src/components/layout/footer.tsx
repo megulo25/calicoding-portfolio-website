@@ -47,8 +47,18 @@ export function Footer() {
               </Link>
             </li>
             <li>
+              <Link href="/pricing" className="hover:text-ink">
+                Pricing
+              </Link>
+            </li>
+            <li>
               <Link href="/about" className="hover:text-ink">
                 About
+              </Link>
+            </li>
+            <li>
+              <Link href="/terms" className="hover:text-ink">
+                Terms
               </Link>
             </li>
             {SOCIAL_LINKS.map((link) => (

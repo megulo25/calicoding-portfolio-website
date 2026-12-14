@@ -11,6 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: absoluteUrl("/about"), lastModified, changeFrequency: "monthly", priority: 0.9 },
     { url: absoluteUrl("/work"), lastModified, changeFrequency: "monthly", priority: 0.9 },
     { url: absoluteUrl("/pricing"), lastModified, changeFrequency: "monthly", priority: 0.8 },
+    { url: absoluteUrl("/terms"), lastModified, changeFrequency: "yearly", priority: 0.3 },
     { url: absoluteUrl("/contact"), lastModified, changeFrequency: "yearly", priority: 0.7 },
     ...PROJECTS.map((project) => ({
       url: absoluteUrl(`/work/${project.slug}`),

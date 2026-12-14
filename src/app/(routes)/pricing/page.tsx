@@ -37,7 +37,11 @@ export default function PricingPage() {
 
         <p className="mt-6 text-sm text-ink-muted">
           Prices in USD. Extra work beyond your included hours is {formatUsd(HOURLY_RATE)}/hour, and bigger projects get a
-          custom quote.
+          custom quote. Starting a plan means you agree to the{" "}
+          <Link href="/terms" className="underline underline-offset-4 hover:text-ink">
+            Terms of Service
+          </Link>
+          .
         </p>
       </section>
 
