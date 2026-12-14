@@ -1,6 +1,16 @@
 import { authorize } from "./access"
 import { listClients } from "./clients"
 import { HttpError, json, type Env } from "./env"
+import {
+  addItem,
+  createOnboarding,
+  deleteItem,
+  deleteOnboarding,
+  getOnboarding,
+  listOnboarding,
+  updateItem,
+  updateOnboarding,
+} from "./onboarding"
 import { loadPricing, pendingRetirements, savePricing, sweepRetired } from "./pricing"
 import { createPromoCode, deactivatePromoCode, listPromoCodes } from "./promo"
 import { isTestKey } from "./stripe"
@@ -67,6 +77,31 @@ async function handleApi(request: Request, env: Env, url: URL, email: string): P
   if (path === "/api/admin/clients" && method === "GET") {
     // The deployed pricing is enough to match subscriptions to plans.
     return json({ clients: await listClients(env, bundledPricing as PricingData) })
+  }
+
+  if (path === "/api/admin/onboarding") {
+    if (method === "GET") return json({ clients: await listOnboarding(env) })
+    if (method === "POST") return json({ client: await createOnboarding(env, await readJson(request)) }, 201)
+  }
+
+  const onboardingItem = /^\/api\/admin\/onboarding\/([^/]+)\/items(?:\/([^/]+))?$/.exec(path)
+  if (onboardingItem?.[1]) {
+    const id = decodeURIComponent(onboardingItem[1])
+    const itemId = onboardingItem[2] ? decodeURIComponent(onboardingItem[2]) : null
+    if (!itemId && method === "POST") return json({ client: await addItem(env, id, await readJson(request)) }, 201)
+    if (itemId && method === "PATCH") return json({ client: await updateItem(env, id, itemId, await readJson(request)) })
+    if (itemId && method === "DELETE") return json({ client: await deleteItem(env, id, itemId) })
+  }
+
+  const onboardingClient = /^\/api\/admin\/onboarding\/([^/]+)$/.exec(path)
+  if (onboardingClient?.[1]) {
+    const id = decodeURIComponent(onboardingClient[1])
+    if (method === "GET") return json({ client: await getOnboarding(env, id) })
+    if (method === "PATCH") return json({ client: await updateOnboarding(env, id, await readJson(request)) })
+    if (method === "DELETE") {
+      await deleteOnboarding(env, id)
+      return json({ deleted: true })
+    }
   }
 
   if (path === "/api/admin/pricing") {

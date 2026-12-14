@@ -3,12 +3,14 @@
 import { useEffect, useState } from "react"
 import { api, ApiError, type Me } from "./api"
 import { ClientsTab } from "./clients-tab"
+import { OnboardingTab } from "./onboarding-tab"
 import { PricingTab } from "./pricing-tab"
 import { PromoTab } from "./promo-tab"
 
 const TABS = [
   { id: "promo", label: "Promo codes" },
   { id: "clients", label: "Clients" },
+  { id: "onboarding", label: "Onboarding" },
   { id: "pricing", label: "Pricing" },
 ] as const
 
@@ -102,6 +104,7 @@ export function AdminApp() {
           <div className="mt-8">
             {tab === "promo" && <PromoTab />}
             {tab === "clients" && <ClientsTab />}
+            {tab === "onboarding" && <OnboardingTab />}
             {tab === "pricing" && <PricingTab />}
           </div>
         </>

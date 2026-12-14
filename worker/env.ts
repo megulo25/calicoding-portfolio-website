@@ -2,7 +2,7 @@
 export interface Env {
   /** The static Next.js export in ./out. */
   ASSETS: Fetcher
-  /** Payment links and prices waiting to be turned off after a redeploy. */
+  /** Payment links and prices waiting to be turned off after a redeploy, and client onboarding checklists. */
   ADMIN_KV: KVNamespace
 
   /** The one account allowed into /admin. */
