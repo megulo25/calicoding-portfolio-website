@@ -6,7 +6,7 @@
     "addis-market-time": { "repos": ["~/Projects/time-tracker"], "syncedAt": "2026-12-13" },
     "addis-restaurant-website": { "repos": ["~/Projects/addis_restaurant_website"], "syncedAt": "2026-12-13" },
     "addis-market-store": { "repos": ["~/Projects/addis-market-website"], "syncedAt": "2026-12-13" },
-    "renascence-project-website": { "repos": ["~/Projects/rp-reconnect"], "syncedAt": "2026-12-13" },
+    "renascence-project-website": { "repos": ["~/Projects/rp-reconnect"], "syncedAt": "2026-12-13", "note": "Proposed rebuild; GitHub Pages preview retired 2026-12-13. Live site is WordPress at rp-reconnect.org." },
     "streamnest": { "repos": ["~/Projects/anime_scraper"], "syncedAt": "2026-12-13" },
     "nexus": { "repos": ["~/Projects/nexus_music_player", "~/Projects/nexus_tv_player"], "syncedAt": "2026-12-13" },
     "cat-countermeasure": { "repos": ["~/Projects/cat_counter_measure"], "syncedAt": "2026-12-13" },

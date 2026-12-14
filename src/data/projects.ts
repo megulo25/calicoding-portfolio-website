@@ -730,8 +730,8 @@ export const PROJECTS: readonly Project[] = [
     slug: "renascence-project-website",
     platforms: ["Web"],
     origin: "Client",
-    description: "A static Astro rebuild of the WordPress site for Renascence Project, a Kumeyaay-founded and -led ethnoecology organization in San Diego — every page at the same URL, a home page 79% lighter that scores 98 on Lighthouse mobile, and free hosting on GitHub Pages.",
-    tagline: "A Kumeyaay-led nonprofit's WordPress site, rebuilt in Astro and hosted for $0",
+    description: "A proposed static Astro rebuild of the WordPress site for Renascence Project, a Kumeyaay-founded and -led ethnoecology organization in San Diego — every page at the same URL, a home page 79% lighter that scored 98 on Lighthouse mobile, and free hosting. The organization's live site at rp-reconnect.org remains on WordPress.",
+    tagline: "A proposed Astro rebuild of a Kumeyaay-led nonprofit's WordPress site",
     accent: "#1b8a94",
     metrics: [
       { value: "56 → 98", label: "Lighthouse mobile performance" },
@@ -749,10 +749,10 @@ export const PROJECTS: readonly Project[] = [
     techStack: ["Astro", "TypeScript", "HTML", "CSS", "iCalendar (.ics)", "Formspree", "GitHub Actions", "GitHub Pages", "Lighthouse"],
     year: 2026,
     featured: false,
-    overview: "Renascence Project is a Kumeyaay-founded and -led ethnoecology community organization advancing Indigenous land stewardship, cultural revitalization and awareness through collaboration and Traditional Ecological Knowledge. Its website tells that story — mission, founders, programs and partners — and is how volunteers, partners and the community get involved.\n\nI rebuilt the site from WordPress as a static Astro site: the same pages at the same URLs, a redesigned look built on the organization's landscapes and imagery, and content that's easy to update from a few data files.",
-    challenge: "A small nonprofit shouldn't have to pay for, patch and secure a WordPress server — here with a page builder and an events plugin — to publish a dozen pages. The new site had to keep every existing page URL working, handle forms without a server, make events easy for staff to add and the community to follow, and be faster and more accessible than what it replaced.",
-    solution: "Each of the 12 WordPress pages maps to an Astro page at the same path, built to plain HTML and deployed by a GitHub Actions workflow to GitHub Pages; the build reads its address from Pages, so moving to the custom domain needs no code change. The old events plugin's calendar-view URLs redirect to the new events page. Menus, partners and events live in small TypeScript data files, and events power a searchable list, a month view and a generated /events.ics feed for any calendar app. The forms are built to post to a hosted form service (Formspree), so no server is needed; until an endpoint is added, each form says it isn't connected yet instead of failing silently. Colors, fonts and spacing are design tokens in one stylesheet, and the home page ships zero scripts and two stylesheets, where the WordPress version loaded 16 scripts and 12 stylesheets. The hero video, which was over 90% of the page's weight on both sites, is re-encoded to 720p without audio (19.7 MB → 3.0 MB) and uses its own first frame as a 90 KB poster.",
-    results: "Measured with Lighthouse's mobile test (median of three runs on each live site), the home page's performance score went from 56 to 98, its weight from 20.2 MB to 4.2 MB, its requests from 48 to 14, and its largest contentful paint from 5.5 to 1.9 seconds. Accessibility went from 93 to 100, and layout shift from as much as 0.32 to effectively none. The new site costs nothing to host and is live as a preview on GitHub Pages; rp-reconnect.org still serves the WordPress site, and switching it over is a DNS change. Updates are an edit to a data file and a push.",
+    overview: "Renascence Project is a Kumeyaay-founded and -led ethnoecology community organization advancing Indigenous land stewardship, cultural revitalization and awareness through collaboration and Traditional Ecological Knowledge. Its website, rp-reconnect.org, tells that story — mission, founders, programs and partners — and is how volunteers, partners and the community get involved.\n\nI proposed and built a rebuild of the site as a static Astro site: the same pages at the same URLs, a redesigned look built on the organization's landscapes and imagery, and content that's easy to update from a few data files. The rebuild ran as a preview for the organization to review; the live site at rp-reconnect.org stayed on WordPress, and the preview has since been retired.",
+    challenge: "A small nonprofit shouldn't have to pay for, patch and secure a WordPress server — here with a page builder and an events plugin — to publish a dozen pages. The rebuild had to keep every existing page URL working, handle forms without a server, make events easy for staff to add and the community to follow, and be faster and more accessible than the site it would replace.",
+    solution: "Each of the 12 WordPress pages maps to an Astro page at the same path, built to plain HTML and deployed by a GitHub Actions workflow, so moving it onto the organization's domain would need no code change. The old events plugin's calendar-view URLs redirect to the new events page. Menus, partners and events live in small TypeScript data files, and events power a searchable list, a month view and a generated /events.ics feed for any calendar app. The forms are built to post to a hosted form service (Formspree), so no server is needed; until an endpoint is added, each form says it isn't connected yet instead of failing silently. Colors, fonts and spacing are design tokens in one stylesheet, and the home page ships zero scripts and two stylesheets, where the WordPress version loaded 16 scripts and 12 stylesheets. The hero video, which was over 90% of the page's weight on both sites, is re-encoded to 720p without audio (19.7 MB → 3.0 MB) and uses its own first frame as a 90 KB poster.",
+    results: "Measured with Lighthouse's mobile test (median of three runs on each site), the rebuilt home page scored 98 on performance against the WordPress site's 56, weighed 4.2 MB against 20.2 MB, made 14 requests against 48, and reached its largest contentful paint in 1.9 seconds against 5.5. Accessibility went from 93 to 100, and layout shift from as much as 0.32 to effectively none. The rebuild would have cost nothing to host. The organization kept its WordPress site at rp-reconnect.org, so the preview was taken down.",
     gallery: [
       "/images/rp_reconnect/desktop-home.jpg",
       "/images/rp_reconnect/desktop-mission.jpg",
@@ -763,7 +763,7 @@ export const PROJECTS: readonly Project[] = [
     ],
     extraGalleries: [
       {
-        label: "Mobile",
+        label: "The rebuild on mobile",
         frame: "phone",
         images: [
           "/images/rp_reconnect/mobile-home.jpg",
@@ -772,7 +772,7 @@ export const PROJECTS: readonly Project[] = [
         ],
       },
       {
-        label: "Before: the WordPress site",
+        label: "The live WordPress site",
         frame: "browser",
         images: ["/images/rp_reconnect/before-desktop-home.jpg"],
       },
@@ -787,20 +787,20 @@ export const PROJECTS: readonly Project[] = [
       },
     ],
     links: {
-      liveUrl: "https://megulo25.github.io/rp-reconnect/",
+      liveUrl: "https://rp-reconnect.org/",
     },
     client: "Renascence Project",
     role: "Design & Development",
     showcase: "browser",
     highlights: [
-      "All 12 WordPress pages kept at the same URL",
+      "All 12 WordPress pages mapped to the same URLs",
       "Lighthouse mobile performance 56 → 98, accessibility 93 → 100",
       "Home page 79% lighter; 48 → 14 requests, no plugins",
       "Events list, month view and subscribable .ics feed",
       "Forms built for a hosted form service, no server needed",
-      "Auto-deploys to GitHub Pages; $0 hosting",
+      "Static build for free hosting",
     ],
-    status: "Preview live on GitHub Pages; rp-reconnect.org still on WordPress",
+    status: "Proposed rebuild; client site live at rp-reconnect.org (WordPress)",
   },
 
   // ── Personal: TV ──────────────────────────────────────────────────────────────────
