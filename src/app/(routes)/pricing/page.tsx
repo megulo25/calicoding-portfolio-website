@@ -1,7 +1,8 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { COMPANY } from "@/data/company"
-import { HOURLY_RATE, ONE_TIME_BUILDS, PRICING_FAQ, formatUsd } from "@/data/pricing"
+import { HOURLY_RATE, INCLUDED_IN_EVERY_PLAN, ONE_TIME_BUILDS, PRICING_FAQ, formatUsd } from "@/data/pricing"
+import { PricingIncluded } from "@/components/sections/pricing-included"
 import { PricingPlans } from "@/components/sections/pricing-plans"
 
 export const metadata: Metadata = {
@@ -47,6 +48,18 @@ export default function PricingPage() {
           </Link>
           .
         </p>
+      </section>
+
+      {/* Everything included ---------------------------------------------- */}
+      <section id="included" className="shell mt-24 scroll-mt-24">
+        <p className="eyebrow">What&apos;s included</p>
+        <h2 className="mt-4 text-3xl md:text-4xl">Everything that comes with your plan</h2>
+        <p className="mt-4 max-w-2xl leading-relaxed text-ink-muted">
+          The details that usually go unsaid, spelled out. {INCLUDED_IN_EVERY_PLAN} This is the work I do and look after
+          for you, not a promise of rankings or traffic. Fees you pay to other companies, like your domain renewal, are
+          in the questions below.
+        </p>
+        <PricingIncluded />
       </section>
 
       {/* One-time option -------------------------------------------------- */}

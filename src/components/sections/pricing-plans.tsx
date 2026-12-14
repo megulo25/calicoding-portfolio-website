@@ -179,6 +179,9 @@ function PlansWithPromo({ urlPromo }: { urlPromo: string | null }) {
                 </span>
               </li>
             </ul>
+            <a href="#included" className="mt-4 text-sm text-ink-muted underline underline-offset-4 hover:text-ink">
+              See everything included
+            </a>
 
             <a
               href={checkoutHref(plan, promo)}
