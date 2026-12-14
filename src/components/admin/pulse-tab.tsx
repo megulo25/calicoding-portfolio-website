@@ -1,0 +1,641 @@
+"use client"
+
+import { useCallback, useEffect, useMemo, useState } from "react"
+import { api } from "./api"
+import {
+  STAGE_LABEL,
+  TYPE_LABEL,
+  type PulseAsk,
+  type PulseBlocker,
+  type PulseData,
+  type PulseProject,
+  type PulseTask,
+  type PulseWork,
+} from "./pulse-types"
+
+// Pulse: what every client project needs, at a glance. Agents keep it up to
+// date with the `pulse` command on the Mac; this page only reads it, plus three
+// things that are yours to do here: tick off something an agent asked of you,
+// and add or archive a task for all projects.
+
+const LIVE_MS = 10 * 60 * 1000 // "working now" = updated in the last 10 minutes
+const QUIET_MS = 3 * 60 * 60 * 1000 // active but silent for 3 hours
+const POLL_MS = 15 * 1000
+
+const OPEN_WORK = new Set(["active", "waiting", "paused"])
+
+function ago(iso: string, now: number): string {
+  const s = Math.max(0, (now - Date.parse(iso)) / 1000)
+  if (!Number.isFinite(s)) return ""
+  if (s < 90) return "just now"
+  if (s < 3600) return `${Math.round(s / 60)}m ago`
+  if (s < 86400) return `${Math.round(s / 3600)}h ago`
+  return `${Math.round(s / 86400)}d ago`
+}
+
+function todayISO(now: number): string {
+  const d = new Date(now)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
+}
+
+function daysWaiting(b: PulseBlocker, now: number): number {
+  const from = (b.sentAt || b.createdAt).slice(0, 10)
+  const days = Math.round((Date.parse(todayISO(now)) - Date.parse(from)) / 86400000)
+  return Number.isFinite(days) ? Math.max(0, days) : 0
+}
+
+function plural(n: number, word: string): string {
+  return `${n} ${word}${n === 1 ? "" : "s"}`
+}
+
+function taskApplies(t: PulseTask, p: PulseProject): boolean {
+  return t.status === "open" && (t.kind === "all" || t.kind === p.type) && (t.includeNew || t.appliesTo.includes(p.id))
+}
+
+type Tone = "you" | "waiting" | "live" | "calm"
+
+interface ProjectView {
+  project: PulseProject
+  asks: PulseAsk[]
+  work: PulseWork[]
+  live: PulseWork[]
+  blockers: PulseBlocker[]
+  due: PulseBlocker[]
+  tasks: PulseTask[]
+  lastAt: string
+  score: number
+  tone: Tone
+  headline: string
+  next: string
+}
+
+function contactName(p: PulseProject, b: PulseBlocker): string {
+  return p.contacts.find((c) => c.id === b.contactId)?.name ?? "the client"
+}
+
+function buildView(d: PulseData, p: PulseProject, now: number): ProjectView {
+  const asks = d.asks.filter((a) => a.status === "open" && a.projectId === p.id)
+  const work = d.work
+    .filter((w) => OPEN_WORK.has(w.status) && w.projectId === p.id)
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+  const live = work.filter((w) => w.status === "active" && now - Date.parse(w.updatedAt) < LIVE_MS)
+  const blockers = p.blockers.filter((b) => b.status === "open").sort((a, b) => daysWaiting(b, now) - daysWaiting(a, now))
+  const due = blockers.filter((b) => daysWaiting(b, now) >= (d.settings.followUpAfterDays || 3))
+  const tasks = d.tasks.filter((t) => taskApplies(t, p) && !t.results[p.id])
+  const lastAt =
+    d.activity.filter((a) => a.projectId === p.id).reduce((m, a) => (a.at > m ? a.at : m), "") || p.updatedAt || ""
+  const ageDays = lastAt ? (now - Date.parse(lastAt)) / 86400000 : 99
+  const active = work.filter((w) => w.status === "active").length
+  const paused = work.filter((w) => w.status === "paused" || w.leftOff).length
+  const score =
+    asks.length * 100 +
+    due.length * 40 +
+    live.length * 30 +
+    active * 10 +
+    blockers.length * 15 +
+    paused * 5 +
+    Math.min(tasks.length, 3) * 2 +
+    Math.max(0, 20 - ageDays * 3)
+
+  // One plain sentence for the most important thing, then what comes next.
+  let tone: Tone = "calm"
+  let headline: string
+  const firstBlocker = blockers[0]
+  const firstWork = work[0]
+  if (asks[0]) {
+    tone = "you"
+    headline = `Needs you: ${asks[0].text}`
+  } else if (firstBlocker) {
+    tone = "waiting"
+    const days = daysWaiting(firstBlocker, now)
+    headline = `${due.length ? "Follow up with" : "Waiting on"} ${contactName(p, firstBlocker)}: ${firstBlocker.need} (${plural(days, "day")})`
+  } else if (live[0]) {
+    tone = "live"
+    headline = `An agent is working on it now: ${live[0].title}`
+  } else if (firstWork?.status === "paused" || firstWork?.leftOff) {
+    headline = `Left off: ${firstWork.leftOff || firstWork.title}`
+  } else if (firstWork) {
+    headline = `In progress: ${firstWork.title}`
+  } else if (tasks[0]) {
+    headline = `To do: ${tasks[0].title}`
+  } else {
+    headline = p.statusNote || "Nothing open right now."
+  }
+
+  let next = ""
+  if (firstWork?.nextStep) next = `Next: ${firstWork.nextStep}`
+  else if (firstWork?.latest) next = `Latest: ${firstWork.latest}`
+  else if (p.statusNote && headline !== p.statusNote) next = p.statusNote
+
+  return { project: p, asks, work, live, blockers, due, tasks, lastAt, score, tone, headline, next }
+}
+
+const TONE_BORDER: Record<Tone, string> = {
+  you: "border-l-accent",
+  waiting: "border-l-amber-500",
+  live: "border-l-positive",
+  calm: "border-l-line",
+}
+
+const TONE_TEXT: Record<Tone, string> = {
+  you: "text-accent",
+  waiting: "text-amber-700 dark:text-amber-400",
+  live: "text-positive",
+  calm: "",
+}
+
+type Filter = "all" | "you" | "waiting" | "working" | "quiet"
+const FILTERS: Array<{ id: Filter; label: string; test: (v: ProjectView) => boolean }> = [
+  { id: "all", label: "All", test: () => true },
+  { id: "you", label: "Needs you", test: (v) => v.asks.length > 0 },
+  { id: "waiting", label: "Waiting on client", test: (v) => v.blockers.length > 0 },
+  { id: "working", label: "Being worked on", test: (v) => v.work.length > 0 },
+  { id: "quiet", label: "Nothing open", test: (v) => !v.asks.length && !v.blockers.length && !v.work.length },
+]
+
+export function PulseTab() {
+  const [data, setData] = useState<PulseData | null>(null)
+  const [version, setVersion] = useState<number | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [filter, setFilter] = useState<Filter>("all")
+  const [query, setQuery] = useState("")
+  const [open, setOpen] = useState<string | null>(null)
+
+  const [now, setNow] = useState(() => Date.now())
+
+  const fetchBoard = useCallback(
+    () =>
+      api<{ data: PulseData; version: number }>("/pulse").then(
+        (res) => {
+          setData(res.data)
+          setVersion(res.version)
+          setNow(Date.now())
+          setError(null)
+        },
+        (e: unknown) => setError(e instanceof Error ? e.message : "Couldn't load Pulse."),
+      ),
+    [],
+  )
+
+  useEffect(() => {
+    let alive = true
+    api<{ data: PulseData; version: number }>("/pulse").then(
+      (res) => {
+        if (!alive) return
+        setData(res.data)
+        setVersion(res.version)
+      },
+      (e: unknown) => alive && setError(e instanceof Error ? e.message : "Couldn't load Pulse."),
+    )
+    return () => {
+      alive = false
+    }
+  }, [])
+
+  // Agents write all day: check for changes while the tab is open, and keep
+  // "3m ago" and "working now" current.
+  useEffect(() => {
+    const timer = setInterval(async () => {
+      if (document.hidden) return
+      setNow(Date.now())
+      try {
+        const res = await api<{ version: number }>("/pulse/version")
+        if (res.version !== version) await fetchBoard()
+      } catch {
+        // The next tick tries again.
+      }
+    }, POLL_MS)
+    return () => clearInterval(timer)
+  }, [version, fetchBoard])
+
+  async function act(action: string, args: Record<string, unknown>): Promise<boolean> {
+    try {
+      await api("/pulse/action", { method: "POST", body: { action, ...args } })
+      await fetchBoard()
+      return true
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "That didn't save.")
+      return false
+    }
+  }
+
+  const views = useMemo(
+    () => (data ? data.projects.map((p) => buildView(data, p, now)).sort((a, b) => b.score - a.score || b.lastAt.localeCompare(a.lastAt)) : []),
+    [data, now],
+  )
+
+  if (!data) {
+    return error ? (
+      <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+        {error}
+      </p>
+    ) : (
+      <p className="text-sm text-ink-muted">Loading…</p>
+    )
+  }
+
+  const asks = views.flatMap((v) => v.asks.map((a) => ({ ask: a, project: v.project })))
+  const waiting = views.reduce((n, v) => n + v.blockers.length, 0)
+  const due = views.reduce((n, v) => n + v.due.length, 0)
+  const working = views.reduce((n, v) => n + v.live.length, 0)
+  const openTasks = data.tasks.filter((t) => t.status === "open")
+  const q = query.trim().toLowerCase()
+  const shown = views.filter(
+    (v) =>
+      FILTERS.find((f) => f.id === filter)?.test(v) !== false &&
+      (!q || v.project.name.toLowerCase().includes(q) || v.project.client.toLowerCase().includes(q)),
+  )
+
+  return (
+    <div className="space-y-12">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <Count label="Need you" value={asks.length} tone={asks.length ? "you" : "calm"} />
+        <Count
+          label={due ? `Waiting on clients, ${due} due for a follow-up` : "Waiting on clients"}
+          value={waiting}
+          tone={waiting ? "waiting" : "calm"}
+        />
+        <Count label="Agents working now" value={working} tone={working ? "live" : "calm"} />
+        <Count label="Client projects" value={views.length} tone="calm" />
+      </div>
+
+      {error && (
+        <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+          {error}
+        </p>
+      )}
+
+      {asks.length > 0 && (
+        <section>
+          <h2 className="text-xl">Needs you</h2>
+          <p className="mt-1 text-sm text-ink-muted">Things agents can&rsquo;t do for you: approvals, sign-ins, decisions.</p>
+          <ul className="mt-4 divide-y divide-line rounded-[var(--radius-lg)] border border-line bg-surface">
+            {asks.map(({ ask, project }) => (
+              <li key={ask.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+                <div className="min-w-0">
+                  <p className="text-sm font-medium">{ask.text}</p>
+                  <p className="text-xs text-ink-muted">
+                    {project.name} · asked by {ask.agent} {ago(ask.createdAt, now)}
+                  </p>
+                </div>
+                <button type="button" className="btn btn-ghost shrink-0" onClick={() => act("ask-done", { id: ask.id })}>
+                  I did this
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <h2 className="text-xl">Clients</h2>
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search projects or clients"
+            aria-label="Search projects or clients"
+            className="w-full max-w-xs rounded-[var(--radius-md)] border border-line bg-bg px-3 py-2 text-sm focus:border-accent focus:outline-none"
+          />
+        </div>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {FILTERS.map((f) => {
+            const n = views.filter(f.test).length
+            return (
+              <button
+                key={f.id}
+                type="button"
+                aria-pressed={filter === f.id}
+                onClick={() => setFilter(f.id)}
+                className={`rounded-full border px-3 py-1 text-sm ${
+                  filter === f.id ? "border-ink bg-ink text-bg" : "border-line text-ink-muted hover:text-ink"
+                }`}
+              >
+                {f.label} <span className="opacity-70">{n}</span>
+              </button>
+            )
+          })}
+        </div>
+
+        {views.length === 0 ? (
+          <EmptyBoard />
+        ) : shown.length === 0 ? (
+          <p className="mt-6 text-sm text-ink-muted">No projects match.</p>
+        ) : (
+          <ul className="mt-6 grid gap-4 md:grid-cols-2">
+            {shown.map((v) => (
+              <li key={v.project.id} className={open === v.project.id ? "md:col-span-2" : ""}>
+                <ProjectCard view={v} data={data} now={now} expanded={open === v.project.id} onToggle={() => setOpen(open === v.project.id ? null : v.project.id)} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <TasksSection data={data} tasks={openTasks} onAct={act} />
+
+      <section>
+        <h2 className="text-xl">Latest activity</h2>
+        <ul className="mt-4 space-y-2">
+          {[...data.activity]
+            .sort((a, b) => b.at.localeCompare(a.at))
+            .slice(0, 12)
+            .map((a) => (
+              <li key={a.id} className="flex gap-3 text-sm">
+                <span className="w-16 shrink-0 text-ink-faint">{ago(a.at, now)}</span>
+                <span className="min-w-0">
+                  <span className="text-ink-muted">{data.projects.find((p) => p.id === a.projectId)?.name ?? "All projects"} · </span>
+                  {a.text}
+                  <span className="text-ink-faint"> · {a.agent}</span>
+                </span>
+              </li>
+            ))}
+        </ul>
+      </section>
+
+      <TerminalSetup />
+    </div>
+  )
+}
+
+function Count({ label, value, tone }: { label: string; value: number; tone: Tone }) {
+  return (
+    <div className="rounded-[var(--radius-lg)] border border-line bg-surface px-4 py-3">
+      <p className={`text-2xl font-semibold ${value > 0 ? TONE_TEXT[tone] : ""}`}>{value}</p>
+      <p className="text-sm text-ink-muted">{label}</p>
+    </div>
+  )
+}
+
+function ProjectCard({
+  view: v,
+  data,
+  now,
+  expanded,
+  onToggle,
+}: {
+  view: ProjectView
+  data: PulseData
+  now: number
+  expanded: boolean
+  onToggle: () => void
+}) {
+  const p = v.project
+  return (
+    <div className={`rounded-[var(--radius-lg)] border border-l-4 border-line bg-surface ${TONE_BORDER[v.tone]}`}>
+      <button type="button" onClick={onToggle} aria-expanded={expanded} className="block w-full p-5 text-left">
+        <div className="flex items-baseline justify-between gap-3">
+          <span className="text-lg font-medium">{p.name}</span>
+          <span className="shrink-0 rounded-full bg-surface-2 px-2.5 py-0.5 text-xs text-ink-muted">{STAGE_LABEL[p.stage]}</span>
+        </div>
+        <p className="mt-0.5 text-sm text-ink-muted">
+          {[p.client, TYPE_LABEL[p.type]].filter(Boolean).join(" · ")}
+          {v.lastAt && ` · updated ${ago(v.lastAt, now)}`}
+        </p>
+        <p className={`mt-3 text-sm font-medium ${TONE_TEXT[v.tone]}`}>{v.headline}</p>
+        {v.next && <p className="mt-1 text-sm text-ink-muted">{v.next}</p>}
+        <div className="mt-3 flex flex-wrap gap-2 text-xs text-ink-muted">
+          {v.work.length > 0 && <Chip>{plural(v.work.length, "thing")} in progress</Chip>}
+          {v.blockers.length > 1 && <Chip>Waiting on {v.blockers.length} items</Chip>}
+          {v.asks.length > 1 && <Chip>{v.asks.length} things need you</Chip>}
+          {v.tasks.length > 0 && <Chip>{plural(v.tasks.length, "task")} to do</Chip>}
+        </div>
+      </button>
+
+      {expanded && (
+        <div className="space-y-6 border-t border-line px-5 py-5 text-sm">
+          {v.work.length > 0 && (
+            <Detail title="In progress">
+              {v.work.map((w) => {
+                const live = w.status === "active" && now - Date.parse(w.updatedAt) < LIVE_MS
+                const quiet = w.status === "active" && now - Date.parse(w.updatedAt) > QUIET_MS
+                return (
+                  <li key={w.id}>
+                    <p className="font-medium">
+                      {live && <span className="mr-1.5 inline-block size-2 rounded-full bg-positive align-middle" aria-label="Working now" />}
+                      {w.title}
+                    </p>
+                    <p className="text-ink-muted">
+                      {w.agent} · {w.status === "paused" ? "paused" : w.status === "waiting" ? "waiting on the client" : "updated"} {ago(w.updatedAt, now)}
+                      {quiet && <span className="text-amber-700 dark:text-amber-400"> · no update for a while</span>}
+                    </p>
+                    {w.latest && <p className="mt-1">Latest: {w.latest}</p>}
+                    {w.leftOff && <p className="mt-1">Left off: {w.leftOff}</p>}
+                    {w.nextStep && <p className="mt-1">Next: {w.nextStep}</p>}
+                    {w.context && <p className="mt-1 text-ink-muted">Background: {w.context}</p>}
+                  </li>
+                )
+              })}
+            </Detail>
+          )}
+          {v.blockers.length > 0 && (
+            <Detail title="Waiting on the client">
+              {v.blockers.map((b) => (
+                <li key={b.id}>
+                  {b.need} <span className="text-ink-muted">· {contactName(p, b)}, {plural(daysWaiting(b, now), "day")}</span>
+                  {v.due.includes(b) && <span className="text-amber-700 dark:text-amber-400"> · time to follow up</span>}
+                </li>
+              ))}
+            </Detail>
+          )}
+          {v.tasks.length > 0 && (
+            <Detail title="Tasks for all projects, still to do here">
+              {v.tasks.map((t) => (
+                <li key={t.id}>{t.title}</li>
+              ))}
+            </Detail>
+          )}
+          <Detail title="History">
+            {data.activity
+              .filter((a) => a.projectId === p.id)
+              .sort((a, b) => b.at.localeCompare(a.at))
+              .slice(0, 8)
+              .map((a) => (
+                <li key={a.id} className="text-ink-muted">
+                  <span className="text-ink-faint">{ago(a.at, now)}</span> · {a.text} · {a.agent}
+                </li>
+              ))}
+          </Detail>
+          {p.url && (
+            <p>
+              <a href={p.url} target="_blank" rel="noreferrer" className="text-accent underline underline-offset-4">
+                Open {p.url.replace(/^https?:\/\//, "")}
+              </a>
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
+function Chip({ children }: { children: React.ReactNode }) {
+  return <span className="rounded-full border border-line px-2.5 py-0.5">{children}</span>
+}
+
+function Detail({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <h3 className="eyebrow">{title}</h3>
+      <ul className="mt-2 space-y-3">{children}</ul>
+    </div>
+  )
+}
+
+function TasksSection({
+  data,
+  tasks,
+  onAct,
+}: {
+  data: PulseData
+  tasks: PulseTask[]
+  onAct: (action: string, args: Record<string, unknown>) => Promise<boolean>
+}) {
+  const [adding, setAdding] = useState(false)
+  const [title, setTitle] = useState("")
+  const [details, setDetails] = useState("")
+  const [kind, setKind] = useState<PulseTask["kind"]>("all")
+  const [includeNew, setIncludeNew] = useState(true)
+
+  async function add(event: React.FormEvent) {
+    event.preventDefault()
+    if (await onAct("task-add", { title, details, kind, includeNew })) {
+      setTitle("")
+      setDetails("")
+      setAdding(false)
+    }
+  }
+
+  return (
+    <section>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 className="text-xl">Tasks for all projects</h2>
+          <p className="mt-1 text-sm text-ink-muted">Agents pick these up the next time they work on each project.</p>
+        </div>
+        {!adding && (
+          <button type="button" className="btn btn-ghost" onClick={() => setAdding(true)}>
+            New task
+          </button>
+        )}
+      </div>
+
+      {adding && (
+        <form onSubmit={add} className="mt-4 space-y-3 rounded-[var(--radius-lg)] border border-line bg-surface p-4">
+          <input
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="What every project needs, e.g. a 'Built by Megulo' footer"
+            aria-label="Task"
+            maxLength={200}
+            required
+            className="w-full rounded-[var(--radius-md)] border border-line bg-bg px-3 py-2 text-sm focus:border-accent focus:outline-none"
+          />
+          <input
+            value={details}
+            onChange={(e) => setDetails(e.target.value)}
+            placeholder="Details (optional)"
+            aria-label="Details"
+            maxLength={1000}
+            className="w-full rounded-[var(--radius-md)] border border-line bg-bg px-3 py-2 text-sm focus:border-accent focus:outline-none"
+          />
+          <div className="flex flex-wrap items-center gap-4 text-sm">
+            <select
+              value={kind}
+              onChange={(e) => setKind(e.target.value as PulseTask["kind"])}
+              aria-label="Which projects"
+              className="rounded-[var(--radius-md)] border border-line bg-bg px-3 py-2"
+            >
+              <option value="all">Websites and apps</option>
+              <option value="website">Websites only</option>
+              <option value="mobile_app">Mobile apps only</option>
+            </select>
+            <label className="flex items-center gap-2">
+              <input type="checkbox" checked={includeNew} onChange={(e) => setIncludeNew(e.target.checked)} />
+              Also for projects added later
+            </label>
+          </div>
+          <div className="flex gap-3">
+            <button type="submit" className="btn btn-primary" disabled={!title.trim()}>
+              Add task
+            </button>
+            <button type="button" className="btn btn-ghost" onClick={() => setAdding(false)}>
+              Cancel
+            </button>
+          </div>
+        </form>
+      )}
+
+      {tasks.length === 0 && !adding && <p className="mt-4 text-sm text-ink-muted">No tasks for all projects.</p>}
+      <ul className="mt-4 space-y-3">
+        {tasks.map((t) => {
+          const applies = data.projects.filter((p) => taskApplies(t, p))
+          const handled = applies.filter((p) => t.results[p.id])
+          const left = applies.filter((p) => !t.results[p.id])
+          const pct = applies.length ? Math.round((handled.length / applies.length) * 100) : 0
+          return (
+            <li key={t.id} className="rounded-[var(--radius-lg)] border border-line bg-surface p-4">
+              <div className="flex flex-wrap items-baseline justify-between gap-3">
+                <p className="font-medium">{t.title}</p>
+                <span className="text-sm text-ink-muted">
+                  {handled.length} of {applies.length} projects
+                </span>
+              </div>
+              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
+                <div className="h-full rounded-full bg-positive" style={{ width: `${pct}%` }} />
+              </div>
+              {t.details && <p className="mt-2 text-sm text-ink-muted">{t.details}</p>}
+              {left.length > 0 && <p className="mt-2 text-sm">Still to do: {left.map((p) => p.name).join(", ")}</p>}
+              {handled.map((p) => {
+                const r = t.results[p.id]
+                return r ? (
+                  <p key={p.id} className="mt-1 text-sm text-ink-muted">
+                    {p.name}: {r.state === "done" ? "done" : "skipped"} by {r.agent}
+                    {r.note ? `, ${r.note}` : ""}
+                  </p>
+                ) : null
+              })}
+              <button
+                type="button"
+                className="mt-3 text-sm text-ink-muted underline underline-offset-4 hover:text-ink"
+                onClick={() => window.confirm(`Archive "${t.title}"? Agents stop picking it up.`) && onAct("task-archive", { id: t.id })}
+              >
+                Archive task
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+    </section>
+  )
+}
+
+function EmptyBoard() {
+  return (
+    <div className="mt-6 rounded-[var(--radius-lg)] border border-dashed border-line p-6 text-sm text-ink-muted">
+      <p>No projects yet.</p>
+      <p className="mt-2">
+        Projects show up here once you move your local Pulse board over, or the first time an agent runs{" "}
+        <code className="font-mono">pulse new-project</code>. The steps are under Terminal setup below.
+      </p>
+    </div>
+  )
+}
+
+function TerminalSetup() {
+  return (
+    <details className="rounded-[var(--radius-lg)] border border-line bg-surface p-4 text-sm">
+      <summary className="cursor-pointer font-medium">Terminal setup</summary>
+      <div className="mt-3 space-y-2 text-ink-muted">
+        <p>
+          Agents update this board with the same <code className="font-mono">pulse</code> command as before. It now sends each
+          change here, signed with a Cloudflare Access service token that stays on your Mac. Keys and passwords are refused:
+          the board only notes that access was given.
+        </p>
+        <p>
+          The full steps are in <code className="font-mono">tools/pulse/README.md</code> in the site&rsquo;s repo.
+        </p>
+      </div>
+    </details>
+  )
+}

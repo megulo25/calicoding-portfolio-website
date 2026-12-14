@@ -44,8 +44,8 @@ function readCookie(request: Request, name: string): string | null {
   return null
 }
 
-/** Returns the signed-in admin's email, or null if the request isn't from them. */
-export async function verifyAccess(request: Request, env: Env): Promise<string | null> {
+/** Checks the Access JWT on a request and returns its claims, or null if it isn't valid. */
+async function verifiedClaims(request: Request, env: Env): Promise<Record<string, unknown> | null> {
   const token = request.headers.get("cf-access-jwt-assertion") ?? readCookie(request, "CF_Authorization")
   if (!token || !env.ACCESS_TEAM_DOMAIN || !env.ACCESS_AUD) return null
 
@@ -82,11 +82,30 @@ export async function verifyAccess(request: Request, env: Env): Promise<string |
     if (typeof payload.exp !== "number" || payload.exp < now) return null
     if (typeof payload.nbf === "number" && payload.nbf > now + 60) return null
 
-    const email = typeof payload.email === "string" ? payload.email.toLowerCase() : ""
-    return email && email === env.ADMIN_EMAIL.toLowerCase() ? email : null
+    return payload
   } catch {
     return null
   }
+}
+
+/** Returns the signed-in admin's email, or null if the request isn't from them. */
+export async function verifyAccess(request: Request, env: Env): Promise<string | null> {
+  const claims = await verifiedClaims(request, env)
+  const email = typeof claims?.email === "string" ? claims.email.toLowerCase() : ""
+  return email && email === env.ADMIN_EMAIL.toLowerCase() ? email : null
+}
+
+/**
+ * True when the request comes through the Access service token that the
+ * `pulse` command on Megulo's Mac uses (its Client ID is PULSE_TOKEN_ID).
+ * Access checks the token's secret at the edge and signs a JWT naming the
+ * token; the secret itself never reaches this Worker. Off until PULSE_TOKEN_ID
+ * is set.
+ */
+export async function verifyPulseToken(request: Request, env: Env): Promise<boolean> {
+  if (!env.PULSE_TOKEN_ID) return false
+  const claims = await verifiedClaims(request, env)
+  return typeof claims?.common_name === "string" && claims.common_name === env.PULSE_TOKEN_ID
 }
 
 /** Access check, plus a local-only shortcut for `wrangler dev`. */

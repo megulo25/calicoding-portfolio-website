@@ -1,7 +1,11 @@
+import type { PulseStore } from "./pulse/store"
+
 /** Bindings, vars and secrets for the meguloabebe Worker (see wrangler.jsonc). */
 export interface Env {
   /** The static Next.js export in ./out. */
   ASSETS: Fetcher
+  /** The Pulse board (see worker/pulse/store.ts). */
+  PULSE: DurableObjectNamespace<PulseStore>
   /** Payment links and prices waiting to be turned off after a redeploy, and client onboarding checklists. */
   ADMIN_KV: KVNamespace
 
@@ -15,6 +19,8 @@ export interface Env {
   GITHUB_REPO: string
   GITHUB_BRANCH: string
   SITE_URL: string
+  /** Client ID of the Access service token the `pulse` command uses. Empty turns the command off. */
+  PULSE_TOKEN_ID?: string
   /** "required" once the live Stripe account has a Terms of Service URL. */
   TERMS_CONSENT?: string
 

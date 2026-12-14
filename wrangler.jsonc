@@ -17,6 +17,10 @@
     "run_worker_first": ["/admin", "/admin/*", "/api/*"]
   },
   "kv_namespaces": [{ "binding": "ADMIN_KV", "id": "9627bf29b79846b49c28dd2549827de1" }],
+  // The Pulse board (worker/pulse/store.ts): one Durable Object holds it, so
+  // agents writing at the same time can't overwrite each other.
+  "durable_objects": { "bindings": [{ "name": "PULSE", "class_name": "PulseStore" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PulseStore"] }],
   // Turns off replaced payment links and prices once the new site is live.
   "triggers": { "crons": ["*/15 * * * *"] },
   "observability": { "enabled": true },
@@ -32,7 +36,10 @@
     "GITHUB_BRANCH": "main",
     "SITE_URL": "https://meguloabebe.com",
     // Set to "required" once the live Stripe account has a Terms of Service URL.
-    "TERMS_CONSENT": ""
+    "TERMS_CONSENT": "",
+    // Client ID (not the secret) of the Access service token used by the
+    // `pulse` command on Megulo's Mac. Empty keeps the command switched off.
+    "PULSE_TOKEN_ID": ""
   }
   // Secrets (wrangler secret put): STRIPE_SECRET_KEY, GITHUB_TOKEN.
 }
