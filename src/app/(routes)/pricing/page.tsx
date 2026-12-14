@@ -40,6 +40,10 @@ export default function PricingPage() {
           custom quote. Starting a plan means you agree to the{" "}
           <Link href="/terms" className="underline underline-offset-4 hover:text-ink">
             Terms of Service
+          </Link>{" "}
+          and{" "}
+          <Link href="/privacy" className="underline underline-offset-4 hover:text-ink">
+            Privacy Policy
           </Link>
           .
         </p>

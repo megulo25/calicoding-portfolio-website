@@ -61,6 +61,11 @@ export function Footer() {
                 Terms
               </Link>
             </li>
+            <li>
+              <Link href="/privacy" className="hover:text-ink">
+                Privacy
+              </Link>
+            </li>
             {SOCIAL_LINKS.map((link) => (
               <li key={link.url}>
                 <a href={link.url} target="_blank" rel="noopener noreferrer" className="hover:text-ink">

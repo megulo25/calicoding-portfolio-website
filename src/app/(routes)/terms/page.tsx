@@ -1,8 +1,8 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import type { ReactNode } from "react"
 import { COMPANY } from "@/data/company"
 import { CARE_PLANS, HOURLY_RATE, PROMO_OFFER, formatUsd } from "@/data/pricing"
+import { LegalPage, type LegalSection } from "@/components/sections/legal-page"
 
 export const metadata: Metadata = {
   alternates: { canonical: "/terms" },
@@ -15,7 +15,7 @@ const EFFECTIVE_DATE = "December 14, 2026"
 
 const planTerms = CARE_PLANS.map((p) => `${p.name} (${p.minimumMonths} months)`).join(", ")
 
-const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
+const SECTIONS: LegalSection[] = [
   {
     id: "agreement",
     title: "1. Agreement",
@@ -216,7 +216,8 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
     body: (
       <p>
         Questions about these terms, or want to cancel? Email{" "}
-        <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>.
+        <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>. How I handle your information is covered in the{" "}
+        <Link href="/privacy">Privacy Policy</Link>.
       </p>
     ),
   },
@@ -225,44 +226,11 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
 /** /terms — Terms of Service for Care Plans and one-time projects. */
 export default function TermsPage() {
   return (
-    <section className="shell pt-12 md:pt-20">
-      <div className="grid gap-12 lg:grid-cols-12">
-        <div className="lg:col-span-4">
-          <p className="enter eyebrow">Legal</p>
-          <h1 className="enter mt-4 text-[clamp(2.25rem,5vw,3.5rem)]" style={{ ["--delay" as string]: "60ms" }}>
-            Terms of Service
-          </h1>
-          <p className="enter mt-4 text-ink-muted" style={{ ["--delay" as string]: "120ms" }}>
-            Effective {EFFECTIVE_DATE}
-          </p>
-          <nav aria-label="On this page" className="mt-8 hidden lg:block">
-            <ol className="space-y-2 text-sm text-ink-muted">
-              {SECTIONS.map((s) => (
-                <li key={s.id}>
-                  <a href={`#${s.id}`} className="hover:text-ink">
-                    {s.title}
-                  </a>
-                </li>
-              ))}
-            </ol>
-          </nav>
-        </div>
-
-        <div className="max-w-2xl lg:col-span-8">
-          <p className="text-lg leading-relaxed text-ink-muted">
-            Plain-language terms for working with me. The short version: the build is free, you pay monthly for a
-            minimum term, you own your accounts from day one, and the code becomes yours when the term ends.
-          </p>
-          {SECTIONS.map((s) => (
-            <div key={s.id} id={s.id} className="mt-12 scroll-mt-24">
-              <h2 className="text-2xl">{s.title}</h2>
-              <div className="mt-4 space-y-4 leading-relaxed text-ink-muted [&_a]:text-ink [&_a]:underline [&_a]:underline-offset-4 [&_strong]:font-semibold [&_strong]:text-ink">
-                {s.body}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
+    <LegalPage
+      title="Terms of Service"
+      effectiveDate={EFFECTIVE_DATE}
+      summary="Plain-language terms for working with me. The short version: the build is free, you pay monthly for a minimum term, you own your accounts from day one, and the code becomes yours when the term ends."
+      sections={SECTIONS}
+    />
   )
 }
