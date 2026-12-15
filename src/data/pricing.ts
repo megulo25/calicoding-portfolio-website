@@ -116,6 +116,11 @@ export const INCLUDED: readonly IncludedGroup[] = [
       { label: "A page for your app", detail: "With download links, on your website.", plans: on("app-website") },
       { label: "One look across your app and website", plans: on("app-website") },
       {
+        label: "Brand video",
+        detail: "A short video of your business, filmed and edited by me, for the top of your homepage or your app.",
+        plans: ALL,
+      },
+      {
         label: "Accessibility basics",
         detail: "Easy-to-read text, image descriptions and support for screen readers, so more people can use it.",
         plans: ALL,

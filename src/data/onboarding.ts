@@ -85,6 +85,7 @@ export const TEMPLATE: Record<SectionId, string[]> = {
     "Photos of products, storefront or team, and who owns the rights",
     "Page text: about, services or menu, hours, FAQs (or OK for me to draft it)",
     "Two or three sites or apps they like",
+    "Brand video: do they want one? If so, shoot date, locations, the property owner's OK for drone footage, and signed releases for anyone on camera",
     "Social media links",
     "Online payments: Stripe account in the business's name, with me invited as a team member",
     "Which email address receives orders and contact form messages",
