@@ -1,12 +1,14 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { COMPANY } from "@/data/company"
-import { HOURLY_RATE, INCLUDED_IN_EVERY_PLAN, ONE_TIME_BUILDS, PRICING_FAQ, formatUsd } from "@/data/pricing"
+import { HOURLY_RATE, INCLUDED_IN_EVERY_PLAN, PRICING_PUBLISHED, ONE_TIME_BUILDS, PRICING_FAQ, formatUsd } from "@/data/pricing"
 import { PricingIncluded } from "@/components/sections/pricing-included"
 import { PricingPlans } from "@/components/sections/pricing-plans"
 
 export const metadata: Metadata = {
   alternates: { canonical: "/pricing" },
+  // Hidden while prices are being worked out; the Worker also 404s the page.
+  ...(PRICING_PUBLISHED ? {} : { robots: { index: false, follow: false } }),
   title: "Pricing for websites, online stores and apps",
   description:
     "Custom websites, online stores and iOS and Android apps for San Diego small businesses and nonprofits. $0-down Care Plans from $199 a month, or one-time builds.",

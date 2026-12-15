@@ -1,6 +1,7 @@
 {
   "_comment": "Edited by the admin at /admin/pricing, which commits this file and triggers a deploy. Stripe IDs are kept in sync by the admin; don't change them by hand.",
   "stripeMode": "test",
+  "published": false,
   "plans": [
     {
       "id": "website",

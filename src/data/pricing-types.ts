@@ -41,6 +41,11 @@ export interface PricingData {
   _comment?: string
   /** "test" while the payment links are Stripe sandbox links, "live" after. */
   stripeMode: "test" | "live"
+  /**
+   * Whether /pricing is public. While false the page 404s on the live site
+   * (the Worker blocks it) and nothing links to it or lists it in the sitemap.
+   */
+  published: boolean
   plans: CarePlan[]
   oneTimeBuilds: OneTimeBuild[]
   hourlyRate: number

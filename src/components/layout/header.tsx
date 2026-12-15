@@ -4,12 +4,13 @@ import Link from "next/link"
 import { LogoMark } from "@/components/ui/logo-mark"
 import { usePathname } from "next/navigation"
 import { COMPANY } from "@/data/company"
+import { PRICING_PUBLISHED } from "@/data/pricing"
 import { ThemeToggle } from "@/components/ui/theme-toggle"
 import type { NavItem } from "@/types"
 
 const NAV_ITEMS: NavItem[] = [
   { label: "Work", href: "/work" },
-  { label: "Pricing", href: "/pricing" },
+  ...(PRICING_PUBLISHED ? [{ label: "Pricing", href: "/pricing" }] : []),
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
 ]

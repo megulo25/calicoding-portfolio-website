@@ -189,12 +189,28 @@ async function handleApi(request: Request, env: Env, url: URL, email: string): P
   throw new HttpError(404, "Not found.")
 }
 
+// ---------------------------------------------------------------- Hidden pricing
+
+const PRICING = bundledPricing as PricingData
+/** /pricing and its files (HTML, trailing slash, Next's .txt payloads). */
+const PRICING_PATHS = /^\/pricing(\/.*|\.html|\.txt)?$/
+
+/** The site's own 404 page, with a real 404 status. */
+async function notFoundPage(request: Request, env: Env): Promise<Response> {
+  const page = await env.ASSETS.fetch(new Request(new URL("/404.html", request.url)))
+  const headers = new Headers(page.headers)
+  headers.set("cache-control", "no-store")
+  headers.set("x-robots-tag", "noindex")
+  return new Response(page.body, { status: 404, headers })
+}
+
 export default {
   async fetch(request, env, ctx): Promise<Response> {
     const url = new URL(request.url)
     const isApi = url.pathname.startsWith("/api/")
     const isAdmin = url.pathname === "/admin" || url.pathname.startsWith("/admin/")
 
+    if (!PRICING.published && PRICING_PATHS.test(url.pathname)) return notFoundPage(request, env)
     if (!isApi && !isAdmin) return env.ASSETS.fetch(request)
     if (isApi && !url.pathname.startsWith("/api/admin/")) return json({ error: "Not found." }, 404)
 

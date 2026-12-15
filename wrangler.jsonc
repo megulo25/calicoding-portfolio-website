@@ -14,7 +14,7 @@
     "binding": "ASSETS",
     "not_found_handling": "404-page",
     "html_handling": "auto-trailing-slash",
-    "run_worker_first": ["/admin", "/admin/*", "/api/*"]
+    "run_worker_first": ["/admin", "/admin/*", "/api/*", "/pricing", "/pricing/*", "/pricing.html", "/pricing.txt"]
   },
   "kv_namespaces": [{ "binding": "ADMIN_KV", "id": "9627bf29b79846b49c28dd2549827de1" }],
   // The Pulse board (worker/pulse/store.ts): one Durable Object holds it, so

@@ -14,6 +14,9 @@ export type { CarePlan, OneTimeBuild, PlanId, PricingData } from "./pricing-type
 
 export const PRICING = pricingJson as PricingData
 
+/** Whether /pricing is public. Flip `published` in pricing.json to show it again. */
+export const PRICING_PUBLISHED = PRICING.published
+
 export const CARE_PLANS: readonly CarePlan[] = PRICING.plans
 
 /** "Own it outright" alternative: one-time build plus an optional lighter plan. */

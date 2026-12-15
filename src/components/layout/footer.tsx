@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { COMPANY, SOCIAL_LINKS } from "@/data/company"
 import { LogoMark } from "@/components/ui/logo-mark"
+import { PRICING_PUBLISHED } from "@/data/pricing"
 
 /**
  * Footer — a closing call to action, then contact links and copyright.
@@ -48,11 +49,13 @@ export function Footer() {
                 Work
               </Link>
             </li>
-            <li>
-              <Link href="/pricing" className="hover:text-ink">
-                Pricing
-              </Link>
-            </li>
+            {PRICING_PUBLISHED && (
+              <li>
+                <Link href="/pricing" className="hover:text-ink">
+                  Pricing
+                </Link>
+              </li>
+            )}
             <li>
               <Link href="/about" className="hover:text-ink">
                 About

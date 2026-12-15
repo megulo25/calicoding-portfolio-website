@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { COMPANY } from "@/data/company"
-import { CARE_PLANS, HOSTING_ONLY, HOURLY_RATE, PROMO_OFFER, formatUsd } from "@/data/pricing"
+import { CARE_PLANS, HOSTING_ONLY, PRICING_PUBLISHED, HOURLY_RATE, PROMO_OFFER, formatUsd } from "@/data/pricing"
 import { LegalPage, type LegalSection } from "@/components/sections/legal-page"
 
 export const metadata: Metadata = {
@@ -39,7 +39,7 @@ const SECTIONS: LegalSection[] = [
       <>
         <p>
           A Care Plan covers the design and build of the project described on the{" "}
-          <Link href="/pricing">pricing page</Link> and in our kickoff notes, plus ongoing hosting, security updates,
+          {PRICING_PUBLISHED ? <Link href="/pricing">pricing page</Link> : "pricing page"} and in our kickoff notes, plus ongoing hosting, security updates,
           monitoring and the number of hours of changes each month listed for your plan.
         </p>
         <p>
