@@ -16,6 +16,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       : []),
     { url: absoluteUrl("/terms"), lastModified, changeFrequency: "yearly", priority: 0.3 },
     { url: absoluteUrl("/privacy"), lastModified, changeFrequency: "yearly", priority: 0.3 },
+    { url: absoluteUrl("/tabata/privacy"), lastModified, changeFrequency: "yearly", priority: 0.2 },
     { url: absoluteUrl("/contact"), lastModified, changeFrequency: "yearly", priority: 0.7 },
     ...PROJECTS.map((project) => ({
       url: absoluteUrl(`/work/${project.slug}`),
