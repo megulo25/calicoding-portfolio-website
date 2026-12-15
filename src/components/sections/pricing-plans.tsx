@@ -136,7 +136,7 @@ function PlansWithPromo({ urlPromo }: { urlPromo: string | null }) {
       </div>
 
       {/* Plans ------------------------------------------------------------ */}
-      <div className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
         {CARE_PLANS.map((plan) => (
           <article
             key={plan.id}
@@ -156,9 +156,16 @@ function PlansWithPromo({ urlPromo }: { urlPromo: string | null }) {
               <span className="text-4xl font-semibold tracking-tight">{formatUsd(plan.monthly)}</span>
               <span className="text-ink-muted">/month</span>
             </p>
-            {promo && <p className="mt-1 text-sm font-medium text-positive">First month {formatUsd(0)} with your code</p>}
+            {plan.freeMonths > 0 ? (
+              <p className="mt-1 text-sm font-medium text-positive">
+                First {plan.freeMonths} {plan.freeMonths === 1 ? "month" : "months"} free
+              </p>
+            ) : (
+              promo && <p className="mt-1 text-sm font-medium text-positive">First month {formatUsd(0)} with your code</p>
+            )}
             <p className="mt-2 text-sm text-ink-muted">
-              {plan.setupFee > 0 ? `${formatUsd(plan.setupFee)} setup` : "$0 upfront"} · {plan.minimumMonths}-month minimum
+              {plan.setupFee > 0 ? `${formatUsd(plan.setupFee)} setup` : "$0 upfront"} ·{" "}
+              {plan.freeMonths > 0 ? `then a ${plan.minimumMonths}-month minimum` : `${plan.minimumMonths}-month minimum`}
             </p>
 
             <ul className="mt-6 flex-1 space-y-2.5 text-sm">
@@ -183,18 +190,27 @@ function PlansWithPromo({ urlPromo }: { urlPromo: string | null }) {
               See everything included
             </a>
 
-            <a
-              href={checkoutHref(plan, promo)}
-              className={`btn mt-8 justify-center ${plan.featured ? "btn-primary" : "btn-ghost"}`}
-            >
-              Start your plan
-            </a>
-            <a
-              href={quoteHref(plan, promo)}
-              className="mt-3 text-center text-sm text-ink-muted underline-offset-4 hover:text-ink hover:underline"
-            >
-              Questions first? Get a quote
-            </a>
+            {plan.stripe.paymentLinkUrl ? (
+              <>
+                <a
+                  href={checkoutHref(plan, promo)}
+                  className={`btn mt-8 justify-center ${plan.featured ? "btn-primary" : "btn-ghost"}`}
+                >
+                  Start your plan
+                </a>
+                <a
+                  href={quoteHref(plan, promo)}
+                  className="mt-3 text-center text-sm text-ink-muted underline-offset-4 hover:text-ink hover:underline"
+                >
+                  Questions first? Get a quote
+                </a>
+              </>
+            ) : (
+              // A new plan has no checkout link until the admin saves it to Stripe.
+              <a href={quoteHref(plan, promo)} className="btn btn-ghost mt-8 justify-center">
+                Get a quote
+              </a>
+            )}
           </article>
         ))}
       </div>

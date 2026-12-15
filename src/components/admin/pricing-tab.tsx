@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import type { CarePlan, PricingData } from "@/data/pricing-types"
+import { stripeOutOfSync, type CarePlan, type PricingData } from "@/data/pricing-types"
 import { api, type PricingResponse, type SaveResponse } from "./api"
 
 const INPUT =
@@ -40,6 +40,7 @@ export function PricingTab() {
   }
 
   const dirty = JSON.stringify(draft) !== JSON.stringify(loaded.data)
+  const unsynced = loaded.data.plans.filter(stripeOutOfSync).map((p) => p.name)
 
   function update(fn: (d: PricingData) => void) {
     setDraft((d) => {
@@ -62,9 +63,11 @@ export function PricingTab() {
     if (!draft || !loaded) return
     const priceChange = draft.plans.some((p) => {
       const before = loaded.data.plans.find((b) => b.id === p.id)
-      return before && (before.monthly !== p.monthly || before.setupFee !== p.setupFee)
+      return before && (before.monthly !== p.monthly || before.setupFee !== p.setupFee || before.freeMonths !== p.freeMonths)
     })
-    const msg = priceChange
+    const msg = unsynced.length
+      ? `Save and publish? ${unsynced.join(", ")} get new Stripe prices and checkout links to match this page. Old links stop working about 15 minutes after the site redeploys. Existing clients keep what they pay now.`
+      : priceChange
       ? "Save and publish? Changed prices get new Stripe checkout links. The old links stop working about 15 minutes after the site redeploys. Existing clients keep what they pay now."
       : "Save and publish these changes? The site redeploys in a few minutes."
     if (!window.confirm(msg)) return
@@ -87,9 +90,16 @@ export function PricingTab() {
       <section>
         <h2 className="text-xl">Care Plans</h2>
         <p className="mt-2 text-sm text-ink-muted">
-          Changing a monthly price or setup fee creates a new Stripe price and checkout link. Clients already
-          subscribed keep their current price.
+          Changing a monthly price, setup fee or free months creates a new Stripe price and checkout link. Clients
+          already subscribed keep their current price. Free months are a Stripe trial: the card is saved at checkout
+          and first charged when they end.
         </p>
+        {unsynced.length > 0 && (
+          <p role="status" className="mt-3 rounded-[var(--radius-md)] border border-accent bg-surface p-3 text-sm">
+            Stripe doesn&apos;t match {unsynced.join(", ")} yet. Press Save and publish to create the Stripe prices and
+            checkout links for these plans.
+          </p>
+        )}
         <div className="mt-5 grid gap-5 md:grid-cols-2">
           {draft.plans.map((plan) => (
             <fieldset key={plan.id} className="rounded-[var(--radius-lg)] border border-line bg-surface p-5">
@@ -106,6 +116,7 @@ export function PricingTab() {
                 <NumberField label="Monthly ($)" value={plan.monthly} onChange={(v) => updatePlan(plan.id, (p) => (p.monthly = v))} />
                 <NumberField label="Setup fee ($)" value={plan.setupFee} onChange={(v) => updatePlan(plan.id, (p) => (p.setupFee = v))} />
                 <NumberField label="Minimum term (months)" value={plan.minimumMonths} onChange={(v) => updatePlan(plan.id, (p) => (p.minimumMonths = v))} />
+                <NumberField label="Free months at the start" value={plan.freeMonths} onChange={(v) => updatePlan(plan.id, (p) => (p.freeMonths = v))} />
                 <NumberField label="Included hours" value={plan.includedHours} onChange={(v) => updatePlan(plan.id, (p) => (p.includedHours = v))} />
                 <label className="col-span-2 block text-sm font-medium">
                   Features (one per line)
@@ -171,7 +182,7 @@ export function PricingTab() {
       </section>
 
       <div className="sticky bottom-0 -mx-4 flex flex-wrap items-center gap-4 border-t border-line bg-bg/95 px-4 py-4 backdrop-blur">
-        <button type="button" className="btn btn-primary" disabled={!dirty || busy} onClick={save}>
+        <button type="button" className="btn btn-primary" disabled={(!dirty && unsynced.length === 0) || busy} onClick={save}>
           {busy ? "Saving…" : "Save and publish"}
         </button>
         <button type="button" className="btn btn-ghost" disabled={!dirty || busy} onClick={() => update((d) => Object.assign(d, structuredClone(loaded.data)))}>

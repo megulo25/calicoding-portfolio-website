@@ -31,6 +31,24 @@ export const HOSTING_ONLY = PRICING.hostingOnly
 /** What a valid promo code gets the client. Must match the Stripe coupon. */
 export const PROMO_OFFER = PRICING.promo
 
+/**
+ * Hosting costs each plan covers a month. Above it two months running, free
+ * months can end early (with 30 days' notice); on a paid plan the extra is
+ * billed at cost. Quoted in the terms and the FAQ.
+ */
+export const HOSTING_ALLOWANCE = 15
+
+/** "6 months free for websites and stores, 3 for apps": plans grouped by their free months. */
+export function freeMonthsSummary(): string {
+  const groups = new Map<number, string[]>()
+  for (const p of CARE_PLANS) {
+    if (p.freeMonths > 0) groups.set(p.freeMonths, [...(groups.get(p.freeMonths) ?? []), p.name])
+  }
+  return [...groups.entries()]
+    .map(([months, names]) => `${names.join(", ")}: ${months} ${months === 1 ? "month" : "months"}`)
+    .join("; ")
+}
+
 /** "$1,234" */
 export function formatUsd(amount: number): string {
   return `$${amount.toLocaleString("en-US")}`
@@ -62,8 +80,9 @@ function on(...ids: PlanId[]): Partial<Record<PlanId, IncludedValue>> {
   return Object.fromEntries(ids.map((id) => [id, true]))
 }
 
-const ALL = on("website", "store", "app", "app-website")
-const SITE = on("website", "store", "app-website")
+const ALL = on("website", "website-local", "store", "app", "app-website")
+const SITE = on("website", "website-local", "store", "app-website")
+const LOCAL = on("website-local", "store")
 const STORE = on("store")
 const APP = on("app", "app-website")
 
@@ -76,9 +95,18 @@ export const INCLUDED: readonly IncludedGroup[] = [
     title: "Your website or app",
     rows: [
       { label: "Custom design", detail: "Made for your business, not a template.", plans: ALL },
-      { label: "Website of up to 8 pages", plans: SITE },
+      {
+        label: "Website pages",
+        plans: { website: "Up to 5", "website-local": "Up to 10", store: "Up to 10", "app-website": "Up to 5" },
+      },
       { label: "Mobile-friendly design", detail: "Looks right and works well on phones, tablets and computers.", plans: SITE },
-      { label: "Contact form and map", detail: "Visitors can reach you and find your location.", plans: SITE },
+      { label: "Quote or contact form and map", detail: "Visitors can ask for a quote, reach you and find your location.", plans: SITE },
+      { label: "Online booking", detail: "Customers book appointments or calls on your site.", plans: LOCAL },
+      {
+        label: "Page text and stock photos",
+        detail: "I draft your page text for you to edit, and add licensed stock photos where you don't have your own.",
+        plans: SITE,
+      },
       { label: "App for iPhone and Android", detail: "One app, built for both kinds of phone.", plans: APP },
       {
         label: "Customer accounts and notifications",
@@ -131,12 +159,29 @@ export const INCLUDED: readonly IncludedGroup[] = [
         detail: "Page titles, descriptions and link previews, so search results and shared links show your business clearly.",
         plans: SITE,
       },
-      { label: "Site submitted to search engines", detail: "So they know your site exists and can list it.", plans: SITE },
       {
-        label: "Business listing on maps and search",
-        detail: "Your hours, address and phone number, where local customers look.",
+        label: "Site submitted to search engines",
+        detail: "Set up in Google Search Console, so Google knows your site exists and you can see what people search to find it.",
         plans: SITE,
       },
+      {
+        label: "Business details for search engines and AI assistants",
+        detail: "Your hours, services and location marked up in the format Google and AI search tools read.",
+        plans: SITE,
+      },
+      {
+        label: "Google Business Profile setup",
+        detail: "Your hours, address and phone number, where local customers look on Google Search and Maps.",
+        plans: SITE,
+      },
+      {
+        label: "Local SEO",
+        detail: "Pages and wording for the neighborhoods you serve and the services people search for.",
+        plans: LOCAL,
+      },
+      { label: "A Google Business Profile post every month", plans: LOCAL },
+      { label: "Review requests", detail: "A simple way to ask happy customers for a Google review.", plans: LOCAL },
+      { label: "Monthly report", detail: "Visits, searches, calls and bookings, in plain words.", plans: LOCAL },
       { label: "Visitor analytics", detail: "See how many people visit, what they read and where they come from.", plans: SITE },
       {
         label: "App store listings",
@@ -181,6 +226,10 @@ export const PRICING_FAQ = [
     a: "Yes. On a Care Plan you pay nothing for design and development. The monthly plan covers the build over the minimum term, plus hosting, updates and support for as long as you stay.",
   },
   {
+    q: "How do the free months work?",
+    a: `Every plan starts free (${freeMonthsSummary()}). You add a card at checkout and nothing is charged until the free months end. Your first payment starts the minimum term. Each plan covers up to ${formatUsd(HOSTING_ALLOWANCE)} a month of hosting; if your hosting costs go over that two months in a row, I'll give you 30 days' notice before the free months end early.`,
+  },
+  {
     q: "What happens after the minimum term?",
     a: `Your plan continues month to month at the same price, and you can cancel with 30 days' notice. You can also switch to hosting only (${formatUsd(HOSTING_ONLY.website)} a month for a website, ${formatUsd(HOSTING_ONLY.app)} for an app).`,
   },
@@ -198,6 +247,6 @@ export const PRICING_FAQ = [
   },
   {
     q: "How do I pay?",
-    a: "Click Start your plan to check out securely with Stripe. Your card is charged monthly, and you get a link to update your card or download invoices any time. Prefer to talk first? Get a quote and we'll set it up together.",
+    a: "Click Start your plan to check out securely with Stripe. Your card is saved there and charged monthly once your free months end, and you get a link to update your card or download invoices any time. Prefer to talk first? Get a quote and we'll set it up together.",
   },
 ] as const

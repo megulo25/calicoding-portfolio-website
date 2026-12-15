@@ -1,9 +1,13 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { COMPANY } from "@/data/company"
-import { HOURLY_RATE, INCLUDED_IN_EVERY_PLAN, PRICING_PUBLISHED, ONE_TIME_BUILDS, PRICING_FAQ, formatUsd } from "@/data/pricing"
+import { CARE_PLANS, HOURLY_RATE, INCLUDED_IN_EVERY_PLAN, PRICING_PUBLISHED, ONE_TIME_BUILDS, PRICING_FAQ, formatUsd } from "@/data/pricing"
 import { PricingIncluded } from "@/components/sections/pricing-included"
 import { PricingPlans } from "@/components/sections/pricing-plans"
+
+const FROM = formatUsd(Math.min(...CARE_PLANS.map((p) => p.monthly)))
+const MOST_FREE = Math.max(...CARE_PLANS.map((p) => p.freeMonths))
+const ANY_SETUP_FEE = CARE_PLANS.some((p) => p.setupFee > 0)
 
 export const metadata: Metadata = {
   alternates: { canonical: "/pricing" },
@@ -11,7 +15,7 @@ export const metadata: Metadata = {
   ...(PRICING_PUBLISHED ? {} : { robots: { index: false, follow: false } }),
   title: "Pricing for websites, online stores and apps",
   description:
-    "Custom websites, online stores and iOS and Android apps for San Diego small businesses and nonprofits. $0-down Care Plans from $199 a month, or one-time builds.",
+    `Custom websites, online stores and iOS and Android apps for San Diego small businesses and nonprofits. $0-down Care Plans from ${FROM} a month, or one-time builds.`,
 }
 
 const STEPS = [
@@ -33,7 +37,9 @@ export default function PricingPage() {
         </h1>
         <p className="enter mt-6 max-w-2xl text-lg leading-relaxed text-ink-muted md:text-xl" style={{ ["--delay" as string]: "120ms" }}>
           I design and build it for free. A monthly Care Plan covers hosting, security, updates and changes, so you have
-          one predictable bill and a developer who knows your project. Stores and apps start with a small setup fee.
+          one predictable bill and a developer who knows your project.{" "}
+          {MOST_FREE > 0 && `Plans start with up to ${MOST_FREE} months free: you add a card at checkout and pay nothing until they end.`}
+          {ANY_SETUP_FEE && " Some plans have a small setup fee."}
         </p>
 
         <PricingPlans />

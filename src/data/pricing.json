@@ -7,16 +7,18 @@
       "id": "website",
       "name": "Website",
       "summary": "A fast, custom site for a local business or nonprofit.",
-      "monthly": 199,
+      "monthly": 89,
       "minimumMonths": 12,
       "setupFee": 0,
+      "freeMonths": 6,
       "includedHours": 1,
       "featured": false,
       "features": [
-        "Custom design, up to 8 pages",
+        "Custom design, up to 5 pages",
         "Hosting, SSL and domain setup",
-        "Contact form and Google Maps",
-        "Google Business Profile and SEO setup",
+        "Quote or contact form and Google Maps",
+        "Google Business Profile setup",
+        "SEO setup, Search Console and analytics",
         "Security updates and monitoring"
       ],
       "stripe": {
@@ -25,20 +27,53 @@
         "setupProductId": null,
         "setupPriceId": null,
         "paymentLinkId": "plink_1UmNE7Lg7GrWn3bVO4MrFw65",
-        "paymentLinkUrl": "https://buy.stripe.com/test_6oU9AU95gh2D42Z7I97Vm00"
+        "paymentLinkUrl": "https://buy.stripe.com/test_6oU9AU95gh2D42Z7I97Vm00",
+        "synced": {
+          "monthly": 199,
+          "setupFee": 0,
+          "freeMonths": 0
+        }
+      }
+    },
+    {
+      "id": "website-local",
+      "name": "Website + Local",
+      "summary": "A bigger site that helps local customers find and book you.",
+      "monthly": 249,
+      "minimumMonths": 12,
+      "setupFee": 0,
+      "freeMonths": 6,
+      "includedHours": 1,
+      "featured": false,
+      "features": [
+        "Everything in Website, up to 10 pages",
+        "Online booking",
+        "Local SEO for your area and services",
+        "Monthly Google Business Profile posts",
+        "Review requests to your customers",
+        "A short monthly report"
+      ],
+      "stripe": {
+        "productId": "",
+        "priceId": "",
+        "setupProductId": null,
+        "setupPriceId": null,
+        "paymentLinkId": "",
+        "paymentLinkUrl": ""
       }
     },
     {
       "id": "store",
       "name": "Online Store",
       "summary": "Sell online with your own store, not a marketplace.",
-      "monthly": 399,
+      "monthly": 299,
       "minimumMonths": 12,
-      "setupFee": 500,
+      "setupFee": 0,
+      "freeMonths": 6,
       "includedHours": 2,
       "featured": true,
       "features": [
-        "Everything in Website",
+        "Everything in Website + Local",
         "Product catalog with variants",
         "Secure Stripe checkout",
         "Order emails and an owner dashboard",
@@ -50,17 +85,23 @@
         "setupProductId": "prod_VnzAzJ2Rb4dKRV",
         "setupPriceId": "price_1UmNC0Lg7GrWn3bVy5u2IXbc",
         "paymentLinkId": "plink_1UmNEGLg7GrWn3bV0Vk83a8M",
-        "paymentLinkUrl": "https://buy.stripe.com/test_bJeaEYa9k5jV7fb1jL7Vm01"
+        "paymentLinkUrl": "https://buy.stripe.com/test_bJeaEYa9k5jV7fb1jL7Vm01",
+        "synced": {
+          "monthly": 399,
+          "setupFee": 500,
+          "freeMonths": 0
+        }
       }
     },
     {
       "id": "app",
       "name": "Mobile App",
       "summary": "Your own app on the App Store and Google Play.",
-      "monthly": 799,
-      "minimumMonths": 24,
-      "setupFee": 2000,
-      "includedHours": 4,
+      "monthly": 549,
+      "minimumMonths": 12,
+      "setupFee": 0,
+      "freeMonths": 3,
+      "includedHours": 2,
       "featured": false,
       "features": [
         "iPhone and Android from one codebase",
@@ -75,17 +116,23 @@
         "setupProductId": "prod_VnzAkAAYARr02T",
         "setupPriceId": "price_1UmNC8Lg7GrWn3bV4SfRGSwD",
         "paymentLinkId": "plink_1UmNEPLg7GrWn3bVlRxAxYzF",
-        "paymentLinkUrl": "https://buy.stripe.com/test_6oU8wQ4P05jVdDze6x7Vm02"
+        "paymentLinkUrl": "https://buy.stripe.com/test_6oU8wQ4P05jVdDze6x7Vm02",
+        "synced": {
+          "monthly": 799,
+          "setupFee": 2000,
+          "freeMonths": 0
+        }
       }
     },
     {
       "id": "app-website",
       "name": "App + Website",
       "summary": "An app and a matching website, managed together.",
-      "monthly": 999,
-      "minimumMonths": 24,
-      "setupFee": 2000,
-      "includedHours": 5,
+      "monthly": 629,
+      "minimumMonths": 12,
+      "setupFee": 0,
+      "freeMonths": 3,
+      "includedHours": 3,
       "featured": false,
       "features": [
         "Everything in Mobile App",
@@ -99,31 +146,36 @@
         "setupProductId": "prod_VnzAkAAYARr02T",
         "setupPriceId": "price_1UmNC8Lg7GrWn3bV4SfRGSwD",
         "paymentLinkId": "plink_1UmNEaLg7GrWn3bVLUUhEQwE",
-        "paymentLinkUrl": "https://buy.stripe.com/test_3cI3cw95g5jV42ZbYp7Vm03"
+        "paymentLinkUrl": "https://buy.stripe.com/test_3cI3cw95g5jV42ZbYp7Vm03",
+        "synced": {
+          "monthly": 999,
+          "setupFee": 2000,
+          "freeMonths": 0
+        }
       }
     }
   ],
   "oneTimeBuilds": [
     {
       "name": "Website",
-      "from": 3500,
-      "carePlan": 99
+      "from": 2295,
+      "carePlan": 45
     },
     {
       "name": "Online Store",
-      "from": 8000,
-      "carePlan": 199
+      "from": 3799,
+      "carePlan": 89
     },
     {
       "name": "Mobile App",
-      "from": 20000,
-      "carePlan": 499
+      "from": 4500,
+      "carePlan": 279
     }
   ],
   "hourlyRate": 125,
   "hostingOnly": {
-    "website": 49,
-    "app": 149
+    "website": 24,
+    "app": 79
   },
   "promo": {
     "couponId": "care-plan-first-month-free",

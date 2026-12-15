@@ -6,6 +6,8 @@ interface StripeSubscription {
   id: string
   status: string
   start_date: number
+  /** When free months end; the minimum term counts from here. */
+  trial_end: number | null
   current_period_end: number
   cancel_at_period_end: boolean
   customer: { id: string; name: string | null; email: string | null } | string
@@ -50,7 +52,9 @@ export async function listClients(env: Env, pricing: PricingData): Promise<Clien
       const customer = typeof s.customer === "string" ? { id: s.customer, name: null, email: null } : s.customer
       const item = s.items.data[0]
       const plan = pricing.plans.find((p) => p.stripe.productId === item?.price.product)
-      const monthsIn = monthsBetween(new Date(s.start_date * 1000), new Date())
+      // The minimum term starts with the first payment, after any free months.
+      const termStart = s.trial_end ?? s.start_date
+      const monthsIn = termStart > Date.now() / 1000 ? 0 : monthsBetween(new Date(termStart * 1000), new Date())
       return {
         id: s.id,
         name: customer.name ?? "",

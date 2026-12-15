@@ -1,8 +1,16 @@
 // Shared by the site (src/data/pricing.ts) and the admin Worker (worker/).
 
-export type PlanId = "website" | "store" | "app" | "app-website"
+export type PlanId = "website" | "website-local" | "store" | "app" | "app-website"
+
+/** The plan values the current Stripe price and payment link were made for. */
+export interface StripeSynced {
+  monthly: number
+  setupFee: number
+  freeMonths: number
+}
 
 export interface PlanStripe {
+  /** Empty for a new plan until the admin first saves it to Stripe. */
   productId: string
   /** Monthly recurring price for the plan. */
   priceId: string
@@ -12,6 +20,8 @@ export interface PlanStripe {
   paymentLinkId: string
   /** Stripe Payment Link: plan subscription plus any setup fee, promo codes allowed. */
   paymentLinkUrl: string
+  /** What the price and link above charge. When it differs from the plan, the admin's next save updates Stripe. */
+  synced?: StripeSynced
 }
 
 export interface CarePlan {
@@ -24,6 +34,8 @@ export interface CarePlan {
   minimumMonths: number
   /** One-time setup fee; 0 means none. */
   setupFee: number
+  /** Months free at the start (a Stripe trial: card on file, first charge after). 0 means none. */
+  freeMonths: number
   /** Hours of changes included each month. */
   includedHours: number
   features: string[]
@@ -51,4 +63,17 @@ export interface PricingData {
   hourlyRate: number
   hostingOnly: { website: number; app: number }
   promo: { couponId: string; headline: string; detail: string; validDays: number }
+}
+
+/** Stripe trial length for a plan's free months (Stripe allows up to 730 days). */
+export function trialDays(freeMonths: number): number {
+  return Math.min(730, Math.round((freeMonths * 365) / 12))
+}
+
+/** Whether Stripe still charges something other than what the plan says (or the plan has no Stripe link yet). */
+export function stripeOutOfSync(plan: CarePlan): boolean {
+  const s = plan.stripe
+  if (!s.productId || !s.priceId || !s.paymentLinkId || !s.paymentLinkUrl) return true
+  if (!s.synced) return false
+  return s.synced.monthly !== plan.monthly || s.synced.setupFee !== plan.setupFee || s.synced.freeMonths !== plan.freeMonths
 }

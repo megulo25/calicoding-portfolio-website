@@ -1,7 +1,16 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { COMPANY } from "@/data/company"
-import { CARE_PLANS, HOSTING_ONLY, PRICING_PUBLISHED, HOURLY_RATE, PROMO_OFFER, formatUsd } from "@/data/pricing"
+import {
+  CARE_PLANS,
+  HOSTING_ALLOWANCE,
+  HOSTING_ONLY,
+  PRICING_PUBLISHED,
+  HOURLY_RATE,
+  PROMO_OFFER,
+  formatUsd,
+  freeMonthsSummary,
+} from "@/data/pricing"
 import { LegalPage, type LegalSection } from "@/components/sections/legal-page"
 
 export const metadata: Metadata = {
@@ -11,9 +20,10 @@ export const metadata: Metadata = {
 }
 
 /** Update this whenever the terms change, and tell active clients. */
-const EFFECTIVE_DATE = "December 14, 2026"
+const EFFECTIVE_DATE = "December 15, 2026"
 
 const planTerms = CARE_PLANS.map((p) => `${p.name} (${p.minimumMonths} months)`).join(", ")
+const freeTerms = freeMonthsSummary()
 
 const SECTIONS: LegalSection[] = [
   {
@@ -59,6 +69,13 @@ const SECTIONS: LegalSection[] = [
           Because the build itself is free, each Care Plan has a minimum term that starts on the day of your first
           payment: {planTerms}.
         </p>
+        {freeTerms && (
+          <p>
+            <strong>Free months:</strong> Care Plans start with free months ({freeTerms}). You add a card at checkout,
+            and nothing is charged until the free months end. Your first payment is taken when they end, and your
+            minimum term starts that day.
+          </p>
+        )}
         <p>
           After the minimum term, your plan continues month to month at the same price until you cancel. You can also
           switch to a hosting-only plan ({formatUsd(HOSTING_ONLY.website)} a month for a website, {formatUsd(HOSTING_ONLY.app)} for an app), which
@@ -93,7 +110,8 @@ const SECTIONS: LegalSection[] = [
     body: (
       <>
         <p>
-          Plans are billed monthly in advance through Stripe, starting on the day you check out. Any setup fee is
+          Plans are billed monthly in advance through Stripe, starting when your free months end (or on the day you
+          check out, for a plan without free months). Any setup fee is
           charged with the first payment and is non-refundable once work has started. You can update your card and
           download invoices at any time through the billing portal link in your receipts.
         </p>
@@ -105,6 +123,15 @@ const SECTIONS: LegalSection[] = [
         <p>
           Prices for an active plan won&apos;t change during your minimum term. After that, I&apos;ll give you at
           least 30 days&apos; notice of any price change.
+        </p>
+        <p>
+          <strong>Hosting costs:</strong> each Care Plan covers up to {formatUsd(HOSTING_ALLOWANCE)} a month of hosting
+          costs for your project (servers, storage and data transfer from my hosting provider). If your project&apos;s
+          hosting costs are above that for two months in a row during your free months, I may end the free months
+          early by giving you 30 days&apos; written notice; your first payment and minimum term then start when the
+          notice period ends. On a paid plan, hosting costs above {formatUsd(HOSTING_ALLOWANCE)} a month are either
+          billed at cost with your plan or, if you prefer, your project moves to a hosting account in your name that
+          you pay directly. I&apos;ll tell you before either happens.
         </p>
       </>
     ),
@@ -229,7 +256,7 @@ export default function TermsPage() {
     <LegalPage
       title="Terms of Service"
       effectiveDate={EFFECTIVE_DATE}
-      summary="Plain-language terms for working with me. The short version: the build is free, you pay monthly for a minimum term, you own your accounts from day one, and the code becomes yours when the term ends."
+      summary="Plain-language terms for working with me. The short version: the build is free, your first months are free, then you pay monthly for a minimum term, you own your accounts from day one, and the code becomes yours when the term ends."
       sections={SECTIONS}
     />
   )

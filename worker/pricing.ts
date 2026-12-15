@@ -1,4 +1,4 @@
-import type { CarePlan, OneTimeBuild, PricingData } from "../src/data/pricing-types"
+import { stripeOutOfSync, trialDays, type CarePlan, type OneTimeBuild, type PricingData } from "../src/data/pricing-types"
 import { HttpError, type Env } from "./env"
 import { PRICING_PATH, readRepoFile, writeRepoFile } from "./github"
 import { stripe } from "./stripe"
@@ -6,8 +6,11 @@ import { stripe } from "./stripe"
 /**
  * Saving pricing:
  *  1. Check the edits.
- *  2. In Stripe: rename products, and for a changed monthly price or setup fee
- *     create new prices and a new payment link (Stripe prices can't change).
+ *  2. In Stripe: rename products, and for a changed monthly price, setup fee or
+ *     number of free months create new prices and a new payment link (Stripe
+ *     prices can't change). A plan whose Stripe objects don't match it yet (a
+ *     new plan, or prices changed in pricing.json directly) is brought up to
+ *     date the same way: plan.stripe.synced records what Stripe charges.
  *  3. Commit pricing.json, which redeploys the site in a couple of minutes.
  *  4. Old links and prices stay on until the new site is live, then the cron
  *     sweep turns them off (see RETIRE_AFTER_MS).
@@ -63,6 +66,7 @@ function applyEdits(current: PricingData, input: unknown): PricingData {
       monthly: money(edit.monthly, `${name} monthly price`, 10_000),
       setupFee: money(edit.setupFee, `${name} setup fee`),
       minimumMonths: money(edit.minimumMonths, `${name} minimum term`, 60),
+      freeMonths: money(edit.freeMonths, `${name} free months`, 24),
       includedHours: money(edit.includedHours, `${name} included hours`, 100),
       features: features.map((f, i) => text(f, `${name} feature ${i + 1}`, 80)),
       featured: edit.featured === true,
@@ -100,8 +104,12 @@ function applyEdits(current: PricingData, input: unknown): PricingData {
 // ---------------------------------------------------------------------------
 
 function termsMessage(plan: CarePlan): string {
+  const free =
+    plan.freeMonths > 0
+      ? ` Your first ${plan.freeMonths} ${plan.freeMonths === 1 ? "month is" : "months are"} free: your card is saved now and first charged when they end.`
+      : ""
   const setup = plan.setupFee > 0 ? " The setup fee is non-refundable once work starts." : ""
-  return `By subscribing, you agree to the Terms of Service at meguloabebe.com/terms, including the ${plan.minimumMonths}-month minimum term.${setup} Cancel early by paying the remaining months.`
+  return `By subscribing, you agree to the Terms of Service at meguloabebe.com/terms, including the ${plan.minimumMonths}-month minimum term, which starts with your first payment.${free}${setup} Cancel early by paying the remaining months.`
 }
 
 function linkSettings(env: Env, plan: CarePlan): Record<string, string | boolean> {
@@ -124,16 +132,26 @@ interface Created {
 
 async function syncPlan(env: Env, before: CarePlan, after: CarePlan, created: Created, retire: string[]): Promise<CarePlan> {
   const s = { ...after.stripe }
+  // What Stripe charges now. Without a record, the last saved values are what Stripe has.
+  const was = s.synced ?? { monthly: before.monthly, setupFee: before.setupFee, freeMonths: before.freeMonths ?? 0 }
 
-  if (before.name !== after.name || before.summary !== after.summary || before.minimumMonths !== after.minimumMonths) {
+  if (!s.productId) {
+    const product = await stripe<{ id: string }>(env, "POST", "/products", {
+      name: `${after.name} Care Plan`,
+      description: `${after.summary} ${after.minimumMonths}-month minimum.`,
+      "metadata[plan_id]": after.id,
+    })
+    s.productId = product.id
+  } else if (before.name !== after.name || before.summary !== after.summary || before.minimumMonths !== after.minimumMonths) {
     await stripe(env, "POST", `/products/${s.productId}`, {
       name: `${after.name} Care Plan`,
       description: `${after.summary} ${after.minimumMonths}-month minimum.`,
     })
   }
 
-  const priceChanged = before.monthly !== after.monthly
-  const setupChanged = before.setupFee !== after.setupFee
+  const priceChanged = !s.priceId || was.monthly !== after.monthly
+  const setupChanged = was.setupFee !== after.setupFee
+  const freeChanged = was.freeMonths !== after.freeMonths
 
   if (priceChanged) {
     const price = await stripe<{ id: string }>(env, "POST", "/prices", {
@@ -144,7 +162,7 @@ async function syncPlan(env: Env, before: CarePlan, after: CarePlan, created: Cr
     })
     created.prices.push(price.id)
     await stripe(env, "POST", `/products/${s.productId}`, { default_price: price.id })
-    retire.push(`price:${s.priceId}`)
+    if (s.priceId) retire.push(`price:${s.priceId}`)
     s.priceId = price.id
   }
 
@@ -171,24 +189,29 @@ async function syncPlan(env: Env, before: CarePlan, after: CarePlan, created: Cr
     }
   }
 
-  if (priceChanged || setupChanged) {
+  if (priceChanged || setupChanged || freeChanged || !s.paymentLinkId || !s.paymentLinkUrl) {
     const link = await stripe<{ id: string; url: string }>(env, "POST", "/payment_links", {
       "line_items[0][price]": s.priceId,
       "line_items[0][quantity]": 1,
       ...(s.setupPriceId ? { "line_items[1][price]": s.setupPriceId, "line_items[1][quantity]": 1 } : {}),
+      // Free months are a trial: the card is collected at checkout and first charged when the trial ends.
+      ...(after.freeMonths > 0 ? { "subscription_data[trial_period_days]": trialDays(after.freeMonths) } : {}),
+      "subscription_data[metadata][plan_id]": after.id,
+      payment_method_collection: "always",
       allow_promotion_codes: true,
       "phone_number_collection[enabled]": true,
       "metadata[plan_id]": after.id,
       ...linkSettings(env, after),
     })
     created.links.push(link.id)
-    retire.push(`link:${s.paymentLinkId}`)
+    if (s.paymentLinkId) retire.push(`link:${s.paymentLinkId}`)
     s.paymentLinkId = link.id
     s.paymentLinkUrl = link.url
   } else if (before.minimumMonths !== after.minimumMonths) {
     await stripe(env, "POST", `/payment_links/${s.paymentLinkId}`, linkSettings(env, after))
   }
 
+  s.synced = { monthly: after.monthly, setupFee: after.setupFee, freeMonths: after.freeMonths }
   return { ...after, stripe: s }
 }
 
@@ -215,7 +238,10 @@ export async function savePricing(env: Env, input: unknown, baseSha: unknown, em
     throw new HttpError(409, "Pricing changed somewhere else since you opened it. Reload and try again.")
   }
   const edited = applyEdits(current.data, input)
-  if (JSON.stringify(edited) === JSON.stringify(current.data)) throw new HttpError(400, "Nothing changed.")
+  // A save with no edits still goes ahead when Stripe needs bringing up to date.
+  if (JSON.stringify(edited) === JSON.stringify(current.data) && !edited.plans.some(stripeOutOfSync)) {
+    throw new HttpError(400, "Nothing changed.")
+  }
 
   const created: Created = { links: [], prices: [] }
   const retire: string[] = []
@@ -226,7 +252,9 @@ export async function savePricing(env: Env, input: unknown, baseSha: unknown, em
       const before = current.data.plans.find((p) => p.id === after.id)
       if (!before) throw new HttpError(400, `Unknown plan ${after.id}.`)
       const synced = await syncPlan(env, before, after, created, retire)
-      if (synced.stripe.paymentLinkId !== before.stripe.paymentLinkId) stripeChanges.push(`${synced.name}: new price and payment link`)
+      if (synced.stripe.paymentLinkId !== before.stripe.paymentLinkId) {
+        stripeChanges.push(before.stripe.paymentLinkId ? `${synced.name}: new price and payment link` : `${synced.name}: created in Stripe`)
+      }
       plans.push(synced)
     }
     edited.plans = plans
