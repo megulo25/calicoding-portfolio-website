@@ -70,7 +70,13 @@ export function PricingTab() {
       : priceChange
       ? "Save and publish? Changed prices get new Stripe checkout links. The old links stop working about 15 minutes after the site redeploys. Existing clients keep what they pay now."
       : "Save and publish these changes? The site redeploys in a few minutes."
-    if (!window.confirm(msg)) return
+    const visibilityMsg =
+      draft.published !== loaded.data.published
+        ? draft.published
+          ? " The pricing page will be visible to the public."
+          : " The pricing page will be hidden from the public."
+        : ""
+    if (!window.confirm(msg + visibilityMsg)) return
     setBusy(true)
     setError(null)
     try {
@@ -87,6 +93,31 @@ export function PricingTab() {
 
   return (
     <div className="space-y-12 pb-24">
+      <section className="rounded-[var(--radius-lg)] border border-line bg-surface p-5">
+        <label className="flex items-center justify-between gap-4">
+          <span>
+            <span className="block text-xl">Show the pricing page to the public</span>
+            <span className="mt-1 block text-sm font-normal text-ink-muted">
+              {draft.published
+                ? "On: /pricing is live, linked from the header, footer and terms, and listed in the sitemap."
+                : "Off: /pricing shows the 404 page, nothing links to it and it's left out of the sitemap."}{" "}
+              Takes effect after Save and publish, once the site redeploys.
+            </span>
+          </span>
+          <input
+            type="checkbox"
+            role="switch"
+            className="peer sr-only"
+            checked={draft.published}
+            onChange={(e) => update((d) => (d.published = e.target.checked))}
+          />
+          <span
+            aria-hidden="true"
+            className="relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full border border-line bg-bg transition-colors peer-checked:border-accent peer-checked:bg-accent peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent after:absolute after:left-1 after:h-5 after:w-5 after:rounded-full after:bg-ink-muted after:transition-transform peer-checked:after:translate-x-5 peer-checked:after:bg-bg"
+          />
+        </label>
+      </section>
+
       <section>
         <h2 className="text-xl">Care Plans</h2>
         <p className="mt-2 text-sm text-ink-muted">

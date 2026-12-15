@@ -50,6 +50,10 @@ function applyEdits(current: PricingData, input: unknown): PricingData {
   if (!input || typeof input !== "object") throw new HttpError(400, "Send the pricing to save.")
   const edits = input as Partial<Record<keyof PricingData, unknown>>
   const next: PricingData = structuredClone(current)
+  if (edits.published !== undefined) {
+    if (typeof edits.published !== "boolean") throw new HttpError(400, "Choose whether the pricing page is public.")
+    next.published = edits.published
+  }
 
   const plans = Array.isArray(edits.plans) ? (edits.plans as Partial<CarePlan>[]) : []
   if (plans.length !== current.plans.length) throw new HttpError(400, "Plans can be edited but not added or removed here.")
@@ -260,7 +264,15 @@ export async function savePricing(env: Env, input: unknown, baseSha: unknown, em
     edited.plans = plans
 
     const changed = edited.plans.filter((p, i) => JSON.stringify(p) !== JSON.stringify(current.data.plans[i])).map((p) => p.name)
-    const summary = changed.length ? `Update ${changed.join(", ")} pricing` : "Update pricing details"
+    const visibility =
+      edited.published !== current.data.published
+        ? edited.published
+          ? "Show the pricing page to the public"
+          : "Hide the pricing page from the public"
+        : null
+    const summary = changed.length
+      ? `Update ${changed.join(", ")} pricing${visibility ? ` and ${visibility.charAt(0).toLowerCase()}${visibility.slice(1)}` : ""}`
+      : visibility ?? "Update pricing details"
     const text = `${JSON.stringify(edited, null, 2)}\n`
     const commit = await writeRepoFile(env, PRICING_PATH, text, current.sha, `${summary}\n\nSaved from the admin by ${email}.`)
 
