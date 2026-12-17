@@ -1,0 +1,27 @@
+# Weekly dependency and security update checks (Dependabot).
+# Security fixes open as their own pull requests as soon as an advisory is
+# published, once Dependabot alerts are on in the repository settings.
+version: 2
+updates:
+  - package-ecosystem: bun
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+      time: "08:00"
+      timezone: America/Los_Angeles
+    open-pull-requests-limit: 5
+    groups:
+      bun_minor_and_patch:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+      time: "08:00"
+      timezone: America/Los_Angeles
+    open-pull-requests-limit: 5
+    groups:
+      github_actions_minor_and_patch:
+        update-types: [minor, patch]
