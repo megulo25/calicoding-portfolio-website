@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 }
 
 /** Update this whenever the terms change, and tell active clients. */
-const EFFECTIVE_DATE = "December 15, 2026"
+const EFFECTIVE_DATE = "December 17, 2026"
 
 const planTerms = CARE_PLANS.map((p) => `${p.name} (${p.minimumMonths} months)`).join(", ")
 const freeTerms = freeMonthsSummary()
@@ -49,8 +49,8 @@ const SECTIONS: LegalSection[] = [
       <>
         <p>
           A Care Plan covers the design and build of the project described on the{" "}
-          {PRICING_PUBLISHED ? <Link href="/pricing">pricing page</Link> : "pricing page"} and in our kickoff notes, plus ongoing hosting, security updates,
-          monitoring and the number of hours of changes each month listed for your plan.
+          {PRICING_PUBLISHED ? <Link href="/pricing">pricing page</Link> : "pricing page"} and in our kickoff notes, plus ongoing hosting, ongoing security
+          updates, regular backups, monitoring and the number of hours of changes each month listed for your plan.
         </p>
         <p>
           Unused hours don&apos;t roll over to the next month. Work beyond your included hours is billed at{" "}
