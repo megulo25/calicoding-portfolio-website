@@ -36,7 +36,7 @@ export default function PricingPage() {
           Your website, built for <span className="serif-accent">$0&nbsp;down</span>.
         </h1>
         <p className="enter mt-6 max-w-2xl text-lg leading-relaxed text-ink-muted md:text-xl" style={{ ["--delay" as string]: "120ms" }}>
-          I design and build it for free. A monthly Care Plan covers hosting, security, updates and changes, so you have
+          I design and build it for free. A monthly Care Plan covers hosting, ongoing security updates, regular backups and changes, so you have
           one predictable bill and a developer who knows your project.{" "}
           {MOST_FREE > 0 && `Plans start with up to ${MOST_FREE} months free: you add a card at checkout and pay nothing until they end.`}
           {ANY_SETUP_FEE && " Some plans have a small setup fee."}
