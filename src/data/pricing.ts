@@ -88,7 +88,7 @@ const APP = on("app", "app-website")
 
 /** The one-line summary above the table. */
 export const INCLUDED_IN_EVERY_PLAN =
-  "Every plan includes custom design, secure hosting, security updates, error monitoring, backups, domain and email setup, launch support and help from me by email."
+  "Every plan includes custom design, secure hosting, ongoing security updates, error monitoring, backups, domain and email setup, launch support and help from me by email."
 
 export const INCLUDED: readonly IncludedGroup[] = [
   {
@@ -146,7 +146,7 @@ export const INCLUDED: readonly IncludedGroup[] = [
         plans: SITE,
       },
       { label: "Fast loading", detail: "Images and pages are optimized so they open quickly.", plans: SITE },
-      { label: "Security updates", detail: "I keep everything behind the scenes up to date.", plans: ALL },
+      { label: "Ongoing security updates", detail: "I keep checking everything your site or app runs on and apply security fixes as they come out.", plans: ALL },
       { label: "Error monitoring", detail: "I get an alert when something breaks.", plans: ALL },
       { label: "Regular backups", detail: "Copies of your site and data, so they can be restored if something goes wrong.", plans: ALL },
     ],
