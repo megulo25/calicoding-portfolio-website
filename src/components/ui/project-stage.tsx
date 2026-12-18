@@ -17,6 +17,11 @@ interface ProjectStageProps {
   eager?: boolean
   /** Reels in links can't have a control button; they preview for ≤ 5 s */
   interactive?: boolean
+  /**
+   * For an app that also has a website: show the website in a browser window
+   * with the app's phone in front of it (wide stages only).
+   */
+  pairWeb?: boolean
   className?: string
 }
 
@@ -31,7 +36,19 @@ function sideScreens(project: Project, count: number) {
   return (project.gallery ?? []).filter((src) => src !== project.thumbnail && !src.endsWith(".png")).slice(0, count)
 }
 
-export function ProjectStage({ project, size = "tile", eager = false, interactive = false, className = "" }: ProjectStageProps) {
+/** First screenshot of the project's website gallery, if it has one. */
+function websiteScreen(project: Project) {
+  return project.extraGalleries?.find((g) => g.frame === "browser")?.images[0]
+}
+
+export function ProjectStage({
+  project,
+  size = "tile",
+  eager = false,
+  interactive = false,
+  pairWeb = false,
+  className = "",
+}: ProjectStageProps) {
   const style = { "--tint": project.accent } as CSSProperties
   const reel = project.reel
   const media = {
@@ -43,8 +60,22 @@ export function ProjectStage({ project, size = "tile", eager = false, interactiv
   }
   const wide = size !== "tile"
 
+  const webScreen = pairWeb && size !== "tile" && project.showcase === "phone" ? websiteScreen(project) : undefined
+
   let content
-  switch (project.showcase) {
+  if (webScreen) {
+    // App + website: the site in a browser window, the app's phone in front.
+    content = (
+      <>
+        <div className="absolute left-[6%] top-[10%] w-[74%] sm:left-[7%] sm:w-[72%]">
+          <BrowserFrame src={webScreen} alt="" url={project.links.liveUrl} sizes="(max-width: 1024px) 70vw, 640px" />
+        </div>
+        <div className="absolute right-[6%] top-[20%] z-10 w-[26%] sm:right-[8%] sm:top-[16%] sm:w-[20%]">
+          <PhoneFrame {...media} sizes="(max-width: 640px) 26vw, 220px" />
+        </div>
+      </>
+    )
+  } else switch (project.showcase) {
     case "browser":
       content = (
         <div className="absolute inset-x-[7%] top-[12%] sm:inset-x-[9%]">
