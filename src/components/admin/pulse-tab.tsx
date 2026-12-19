@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { findSecrets, stripBoard, type SecretHit } from "@/data/secrets"
-import { COST_CLIENTS, COST_CLIENT_NOTES, costClientFor } from "@/data/client-costs"
+import { CLIENT_ICONS, COST_CLIENTS, COST_CLIENT_NOTES, costClientFor, initials } from "@/data/client-costs"
+import { withBasePath } from "@/lib/utils"
 import { api, type CostsReport } from "./api"
 import {
   STAGE_LABEL,
@@ -513,6 +514,8 @@ interface ClientView {
   label: string
   /** The AWS Client tag, or null when the client isn't on AWS. */
   awsKey: string | null
+  /** Path of the client's icon, if there is one. */
+  icon: string | undefined
   views: ProjectView[]
   tone: Tone
   score: number
@@ -527,6 +530,7 @@ function groupClients(views: ProjectView[], costs: CostsReport | null): ClientVi
       key,
       awsKey,
       label: (awsKey && COST_CLIENTS[awsKey]?.label) || v.project.name,
+      icon: CLIENT_ICONS[awsKey ?? v.project.id],
       views: [],
       tone: "calm" as Tone,
       score: 0,
@@ -540,7 +544,15 @@ function groupClients(views: ProjectView[], costs: CostsReport | null): ClientVi
   for (const m of costs?.months ?? []) {
     for (const [awsKey, amount] of Object.entries(m.clients)) {
       if (groups.has(awsKey) || amount < 0.005) continue
-      groups.set(awsKey, { key: awsKey, awsKey, label: COST_CLIENTS[awsKey]?.label ?? awsKey, views: [], tone: "calm", score: -1 })
+      groups.set(awsKey, {
+        key: awsKey,
+        awsKey,
+        label: COST_CLIENTS[awsKey]?.label ?? awsKey,
+        icon: CLIENT_ICONS[awsKey],
+        views: [],
+        tone: "calm",
+        score: -1,
+      })
     }
   }
   return [...groups.values()].sort((a, b) => b.score - a.score || a.label.localeCompare(b.label))
@@ -703,8 +715,9 @@ function ClientCard({
 
   return (
     <article className={`overflow-hidden rounded-[var(--radius-lg)] border border-l-4 border-line bg-surface ${TONE_BORDER[c.tone]}`}>
-      <header className="flex items-start justify-between gap-4 p-5">
-        <div className="min-w-0">
+      <header className="flex items-start gap-4 p-5">
+        <ClientAvatar label={c.label} icon={c.icon} />
+        <div className="min-w-0 flex-1">
           <h3 className="text-lg font-medium">{c.label}</h3>
           <p className="mt-0.5 text-sm text-ink-muted">
             {c.views.length ? plural(c.views.length, "project") : "No Pulse project"}
@@ -743,6 +756,24 @@ function ClientCard({
         </div>
       )}
     </article>
+  )
+}
+
+/** The client's own icon, or its initials in a circle when there isn't one. */
+function ClientAvatar({ label, icon }: { label: string; icon: string | undefined }) {
+  if (icon) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- static export: tiny local icons, no image optimizer
+      <img src={withBasePath(icon)} alt="" width={40} height={40} className="size-10 shrink-0 rounded-[10px] object-contain" />
+    )
+  }
+  return (
+    <span
+      aria-hidden="true"
+      className="flex size-10 shrink-0 items-center justify-center rounded-full border border-line bg-surface-2 text-sm font-semibold text-ink-muted"
+    >
+      {initials(label)}
+    </span>
   )
 }
 
