@@ -111,9 +111,9 @@ export function ProjectStage({
       const side = "hidden w-[24%] sm:block lg:w-[25%]"
       content = (
         <div className={`absolute inset-x-0 flex justify-center gap-[4%] ${size === "tile" ? "top-[10%]" : "top-[9%] lg:top-[12%]"}`}>
-          {sides[0] && <PhoneFrame src={sides[0]} alt="" sizes="240px" className={`${side} mt-[6%] opacity-95`} />}
+          {sides[0] && <PhoneFrame src={sides[0]} alt="" sizes="240px" className={`${side} mt-[6%]`} />}
           <PhoneFrame {...media} sizes={wide ? "(max-width: 640px) 40vw, 320px" : "(max-width: 640px) 40vw, 220px"} className={`${main} z-10`} />
-          {sides[1] && <PhoneFrame src={sides[1]} alt="" sizes="240px" className={`${side} mt-[6%] opacity-95`} />}
+          {sides[1] && <PhoneFrame src={sides[1]} alt="" sizes="240px" className={`${side} mt-[6%]`} />}
         </div>
       )
     }
