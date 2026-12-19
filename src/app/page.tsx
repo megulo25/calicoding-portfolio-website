@@ -237,17 +237,32 @@ export default function Home() {
 
 /** Full-width variant of the tile for the lead client project. */
 function ProjectTileWide({ project }: { project: Project }) {
+  const surfaces = [
+    project.links.iosAppStore && "iOS app",
+    project.links.googlePlay && "Android app",
+    project.links.liveUrl && "Website",
+  ].filter((s): s is string => Boolean(s))
+
   return (
     <article className="reveal group">
       <Link href={`/work/${project.slug}`} className="grid gap-6 lg:grid-cols-12 lg:items-center lg:gap-10">
         <div className="overflow-hidden rounded-[var(--radius-xl)] lg:col-span-8">
-          <ProjectStage project={project} size="hero" />
+          <ProjectStage project={project} size="hero" pairWeb />
         </div>
         <div className="lg:col-span-4">
           <p className="font-mono text-xs text-ink-faint">
             {project.client} · {project.year}
           </p>
           <h3 className="mt-2 text-[clamp(1.5rem,2.5vw,2rem)] transition-colors group-hover:text-accent">{project.title}</h3>
+          {surfaces.length > 1 && (
+            <ul className="mt-3 flex flex-wrap gap-2" aria-label="Ships as">
+              {surfaces.map((s) => (
+                <li key={s} className="rounded-full border border-line px-3 py-1 text-sm text-ink-muted">
+                  {s}
+                </li>
+              ))}
+            </ul>
+          )}
           <p className="mt-3 text-lg leading-relaxed text-ink-muted">{project.description}</p>
           <span className="link-arrow mt-6">
             Read the case study <span aria-hidden="true">→</span>
