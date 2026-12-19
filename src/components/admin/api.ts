@@ -71,3 +71,23 @@ export function formatDate(seconds: number | null): string {
   if (seconds === null) return "—"
   return new Date(seconds * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
 }
+
+/** GET /api/admin/costs (worker/costs.ts): AWS costs by Client tag. */
+export interface MonthCosts {
+  start: string
+  end: string
+  total: number
+  untagged: number
+  clients: Record<string, number>
+}
+
+export interface CostsReport {
+  configured: boolean
+  currency: string
+  /** [last month, this month to date]. */
+  months: MonthCosts[]
+  fetchedAt: number | null
+  cached: boolean
+  refreshAfter: number | null
+  error?: string
+}

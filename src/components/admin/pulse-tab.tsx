@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { findSecrets, stripBoard, type SecretHit } from "@/data/secrets"
-import { api } from "./api"
+import { COST_CLIENTS, COST_CLIENT_NOTES, costClientFor } from "@/data/client-costs"
+import { api, type CostsReport } from "./api"
 import {
   STAGE_LABEL,
   TYPE_LABEL,
@@ -14,6 +15,10 @@ import {
   type PulseWork,
 } from "./pulse-types"
 
+// Pulse: what every client needs, at a glance. One card per client: its AWS
+// cost (from Cost Explorer, by the "Client" tag) and, below it, everything
+// open across its projects as a to-do list.
+//
 // Pulse: what every client project needs, at a glance. Agents keep it up to
 // date with the `pulse` command on the Mac; this page only reads it, plus three
 // things that are yours to do here: tick off something an agent asked of you,
@@ -164,6 +169,32 @@ export function PulseTab() {
   const [open, setOpen] = useState<string | null>(null)
 
   const [now, setNow] = useState(() => Date.now())
+  const [costs, setCosts] = useState<CostsReport | null>(null)
+  const [costsBusy, setCostsBusy] = useState(false)
+
+  const loadCosts = useCallback(async (refresh: boolean) => {
+    setCostsBusy(true)
+    try {
+      setCosts(await api<CostsReport>(`/costs${refresh ? "?refresh=1" : ""}`))
+    } catch (e) {
+      setCosts({
+        configured: true,
+        currency: "USD",
+        months: [],
+        fetchedAt: null,
+        cached: false,
+        refreshAfter: null,
+        error: e instanceof Error ? e.message : "Couldn't load AWS costs.",
+      })
+    } finally {
+      setCostsBusy(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    // Served from the Worker's cache for hours, so opening the tab costs nothing extra.
+    void loadCosts(false)
+  }, [loadCosts])
 
   const fetchBoard = useCallback(
     () =>
@@ -225,6 +256,7 @@ export function PulseTab() {
     () => (data ? data.projects.map((p) => buildView(data, p, now)).sort((a, b) => b.score - a.score || b.lastAt.localeCompare(a.lastAt)) : []),
     [data, now],
   )
+  const clients = useMemo(() => groupClients(views, costs), [views, costs])
 
   if (!data) {
     return error ? (
@@ -242,10 +274,13 @@ export function PulseTab() {
   const working = views.reduce((n, v) => n + v.live.length, 0)
   const openTasks = data.tasks.filter((t) => t.status === "open")
   const q = query.trim().toLowerCase()
-  const shown = views.filter(
-    (v) =>
-      FILTERS.find((f) => f.id === filter)?.test(v) !== false &&
-      (!q || v.project.name.toLowerCase().includes(q) || v.project.client.toLowerCase().includes(q)),
+  const activeFilter = FILTERS.find((f) => f.id === filter) ?? FILTERS[0]!
+  const shown = clients.filter(
+    (c) =>
+      clientMatches(c, activeFilter) &&
+      (!q ||
+        c.label.toLowerCase().includes(q) ||
+        c.views.some((v) => v.project.name.toLowerCase().includes(q) || v.project.client.toLowerCase().includes(q))),
   )
 
   return (
@@ -267,42 +302,25 @@ export function PulseTab() {
         </p>
       )}
 
-      {asks.length > 0 && (
-        <section>
-          <h2 className="text-xl">Needs you</h2>
-          <p className="mt-1 text-sm text-ink-muted">Things agents can&rsquo;t do for you: approvals, sign-ins, decisions.</p>
-          <ul className="mt-4 divide-y divide-line rounded-[var(--radius-lg)] border border-line bg-surface">
-            {asks.map(({ ask, project }) => (
-              <li key={ask.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-                <div className="min-w-0">
-                  <p className="text-sm font-medium">{ask.text}</p>
-                  <p className="text-xs text-ink-muted">
-                    {project.name} · asked by {ask.agent} {ago(ask.createdAt, now)}
-                  </p>
-                </div>
-                <button type="button" className="btn btn-ghost shrink-0" onClick={() => act("ask-done", { id: ask.id })}>
-                  I did this
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <AwsSummary costs={costs} busy={costsBusy} now={now} onRefresh={() => loadCosts(true)} />
 
       <section>
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <h2 className="text-xl">Clients</h2>
+          <div>
+            <h2 className="text-xl">Clients</h2>
+            <p className="mt-1 text-sm text-ink-muted">AWS cost on top, then everything open across the client&rsquo;s projects.</p>
+          </div>
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search projects or clients"
-            aria-label="Search projects or clients"
+            placeholder="Search clients or projects"
+            aria-label="Search clients or projects"
             className="w-full max-w-xs rounded-[var(--radius-md)] border border-line bg-bg px-3 py-2 text-sm focus:border-accent focus:outline-none"
           />
         </div>
         <div className="mt-4 flex flex-wrap gap-2">
           {FILTERS.map((f) => {
-            const n = views.filter(f.test).length
+            const n = clients.filter((c) => clientMatches(c, f)).length
             return (
               <button
                 key={f.id}
@@ -322,12 +340,20 @@ export function PulseTab() {
         {views.length === 0 ? (
           <EmptyBoard onUploaded={fetchBoard} />
         ) : shown.length === 0 ? (
-          <p className="mt-6 text-sm text-ink-muted">No projects match.</p>
+          <p className="mt-6 text-sm text-ink-muted">No clients match.</p>
         ) : (
-          <ul className="mt-6 grid gap-4 md:grid-cols-2">
-            {shown.map((v) => (
-              <li key={v.project.id} className={open === v.project.id ? "md:col-span-2" : ""}>
-                <ProjectCard view={v} data={data} now={now} expanded={open === v.project.id} onToggle={() => setOpen(open === v.project.id ? null : v.project.id)} />
+          <ul className="mt-6 grid items-start gap-4 lg:grid-cols-2">
+            {shown.map((c) => (
+              <li key={c.key}>
+                <ClientCard
+                  client={c}
+                  data={data}
+                  costs={costs}
+                  now={now}
+                  open={open}
+                  onToggle={(id) => setOpen(open === id ? null : id)}
+                  onAct={act}
+                />
               </li>
             ))}
           </ul>
@@ -378,7 +404,8 @@ function Count({ label, value, tone }: { label: string; value: number; tone: Ton
   )
 }
 
-function ProjectCard({
+/** One project inside a client card: a line you can open for the full picture. */
+function ProjectRow({
   view: v,
   data,
   now,
@@ -393,24 +420,21 @@ function ProjectCard({
 }) {
   const p = v.project
   return (
-    <div className={`rounded-[var(--radius-lg)] border border-l-4 border-line bg-surface ${TONE_BORDER[v.tone]}`}>
-      <button type="button" onClick={onToggle} aria-expanded={expanded} className="block w-full p-5 text-left">
-        <div className="flex items-baseline justify-between gap-3">
-          <span className="text-lg font-medium">{p.name}</span>
-          <span className="shrink-0 rounded-full bg-surface-2 px-2.5 py-0.5 text-xs text-ink-muted">{STAGE_LABEL[p.stage]}</span>
-        </div>
-        <p className="mt-0.5 text-sm text-ink-muted">
-          {[p.client, TYPE_LABEL[p.type]].filter(Boolean).join(" · ")}
-          {v.lastAt && ` · updated ${ago(v.lastAt, now)}`}
-        </p>
-        <p className={`mt-3 text-sm font-medium ${TONE_TEXT[v.tone]}`}>{v.headline}</p>
-        {v.next && <p className="mt-1 text-sm text-ink-muted">{v.next}</p>}
-        <div className="mt-3 flex flex-wrap gap-2 text-xs text-ink-muted">
-          {v.work.length > 0 && <Chip>{plural(v.work.length, "thing")} in progress</Chip>}
-          {v.blockers.length > 1 && <Chip>Waiting on {v.blockers.length} items</Chip>}
-          {v.asks.length > 1 && <Chip>{v.asks.length} things need you</Chip>}
-          {v.tasks.length > 0 && <Chip>{plural(v.tasks.length, "task")} to do</Chip>}
-        </div>
+    <div>
+      <button type="button" onClick={onToggle} aria-expanded={expanded} className="flex w-full items-start gap-3 px-5 py-3 text-left hover:bg-surface-2/60">
+        <span aria-hidden="true" className={`mt-1 text-xs text-ink-faint transition-transform ${expanded ? "rotate-90" : ""}`}>
+          ▶
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="flex flex-wrap items-baseline gap-x-2">
+            <span className="font-medium">{p.name}</span>
+            <span className="text-xs text-ink-muted">
+              {[STAGE_LABEL[p.stage], TYPE_LABEL[p.type]].filter(Boolean).join(" · ")}
+              {v.lastAt && ` · updated ${ago(v.lastAt, now)}`}
+            </span>
+          </span>
+          <span className={`mt-0.5 block text-sm ${v.tone === "calm" ? "text-ink-muted" : TONE_TEXT[v.tone]}`}>{v.headline}</span>
+        </span>
       </button>
 
       {expanded && (
@@ -480,8 +504,339 @@ function ProjectCard({
   )
 }
 
-function Chip({ children }: { children: React.ReactNode }) {
-  return <span className="rounded-full border border-line px-2.5 py-0.5">{children}</span>
+// ---------------------------------------------------------------- Client cards
+
+const TONE_RANK: Record<Tone, number> = { you: 3, waiting: 2, live: 1, calm: 0 }
+
+interface ClientView {
+  key: string
+  label: string
+  /** The AWS Client tag, or null when the client isn't on AWS. */
+  awsKey: string | null
+  views: ProjectView[]
+  tone: Tone
+  score: number
+}
+
+function groupClients(views: ProjectView[], costs: CostsReport | null): ClientView[] {
+  const groups = new Map<string, ClientView>()
+  for (const v of views) {
+    const awsKey = costClientFor(v.project.id, v.project.name)
+    const key = awsKey ?? `project:${v.project.id}`
+    const g = groups.get(key) ?? {
+      key,
+      awsKey,
+      label: (awsKey && COST_CLIENTS[awsKey]?.label) || v.project.name,
+      views: [],
+      tone: "calm" as Tone,
+      score: 0,
+    }
+    g.views.push(v)
+    g.score += v.score
+    if (TONE_RANK[v.tone] > TONE_RANK[g.tone]) g.tone = v.tone
+    groups.set(key, g)
+  }
+  // AWS spend under a Client tag that no Pulse project points to still gets a card.
+  for (const m of costs?.months ?? []) {
+    for (const [awsKey, amount] of Object.entries(m.clients)) {
+      if (groups.has(awsKey) || amount < 0.005) continue
+      groups.set(awsKey, { key: awsKey, awsKey, label: COST_CLIENTS[awsKey]?.label ?? awsKey, views: [], tone: "calm", score: -1 })
+    }
+  }
+  return [...groups.values()].sort((a, b) => b.score - a.score || a.label.localeCompare(b.label))
+}
+
+function clientMatches(c: ClientView, f: (typeof FILTERS)[number]): boolean {
+  if (f.id === "all") return true
+  if (c.views.length === 0) return false
+  return f.id === "quiet" ? c.views.every(f.test) : c.views.some(f.test)
+}
+
+function money(amount: number, currency: string): string {
+  return new Intl.NumberFormat("en-US", { style: "currency", currency: currency || "USD", minimumFractionDigits: 2 }).format(
+    Math.abs(amount) < 0.005 ? 0 : amount,
+  )
+}
+
+function monthName(start: string, long = false): string {
+  return new Date(`${start}T00:00:00Z`).toLocaleDateString("en-US", { month: long ? "long" : "short", timeZone: "UTC" })
+}
+
+function shortDate(day: string): string {
+  return new Date(`${day}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })
+}
+
+/** [last month, this month], either possibly missing. */
+function lastAndThis(costs: CostsReport | null) {
+  const months = costs?.months ?? []
+  return { last: months.length > 1 ? months[months.length - 2] : undefined, current: months[months.length - 1] }
+}
+
+function AwsSummary({ costs, busy, now, onRefresh }: { costs: CostsReport | null; busy: boolean; now: number; onRefresh: () => void }) {
+  const { last, current } = lastAndThis(costs)
+  const canRefresh = !busy && costs?.configured && (!costs.refreshAfter || now >= costs.refreshAfter)
+
+  return (
+    <section aria-labelledby="aws-costs" className="rounded-[var(--radius-lg)] border border-line bg-surface p-5">
+      <div className="flex flex-wrap items-baseline justify-between gap-3">
+        <h2 id="aws-costs" className="text-xl">
+          AWS costs
+        </h2>
+        {costs?.configured && (
+          <div className="flex items-center gap-3 text-sm text-ink-muted">
+            {costs.fetchedAt && <span>Updated {ago(new Date(costs.fetchedAt).toISOString(), now)}</span>}
+            <button
+              type="button"
+              className="btn btn-ghost"
+              disabled={!canRefresh}
+              title={canRefresh ? "Ask Cost Explorer again ($0.01)" : "Cost Explorer can be asked again an hour after the last check"}
+              onClick={onRefresh}
+            >
+              {busy ? "Checking…" : "Refresh"}
+            </button>
+          </div>
+        )}
+      </div>
+
+      {!costs ? (
+        <p className="mt-3 text-sm text-ink-muted">Loading…</p>
+      ) : !costs.configured ? (
+        <p className="mt-3 text-sm text-ink-muted">
+          Not connected. Set the AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY Worker secrets, for an IAM identity allowed only
+          ce:GetCostAndUsage, to see each client&rsquo;s AWS cost here.
+        </p>
+      ) : (
+        <>
+          {costs.error && (
+            <p role="alert" className="mt-3 text-sm text-red-600 dark:text-red-400">
+              {costs.error}
+            </p>
+          )}
+          {current && (
+            <dl className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
+              <Figure label={`${monthName(current.start, true)} so far`} value={money(current.total, costs.currency)} strong />
+              <Figure label={last ? `All of ${monthName(last.start, true)}` : "Last month"} value={last ? money(last.total, costs.currency) : "—"} />
+              <Figure label={`Untagged, ${monthName(current.start)}`} value={money(current.untagged, costs.currency)} />
+              <Figure label={last ? `Untagged, ${monthName(last.start)}` : "Untagged, last month"} value={last ? money(last.untagged, costs.currency) : "—"} />
+            </dl>
+          )}
+          <p className="mt-4 text-xs text-ink-muted">
+            The whole account, from Cost Explorer. A client&rsquo;s cost only counts from the day its resources got their Client tag
+            (each card says when); anything before that, and anything never tagged, is under Untagged. Cost Explorer runs about a day
+            behind. Numbers are kept for 6 hours; each refresh is a $0.01 Cost Explorer call.
+          </p>
+        </>
+      )}
+    </section>
+  )
+}
+
+function Figure({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
+  return (
+    <div>
+      <dt className="text-xs text-ink-muted">{label}</dt>
+      <dd className={`mt-0.5 tabular-nums ${strong ? "text-2xl font-semibold" : "text-lg"}`}>{value}</dd>
+    </div>
+  )
+}
+
+function ClientCost({ awsKey, costs }: { awsKey: string | null; costs: CostsReport | null }) {
+  if (!awsKey) return <p className="shrink-0 whitespace-nowrap text-sm text-ink-muted">Not on AWS</p>
+  if (!costs?.configured || !costs.months.length) return <p className="shrink-0 whitespace-nowrap text-sm text-ink-muted">AWS: —</p>
+  const { last, current } = lastAndThis(costs)
+  const since = COST_CLIENTS[awsKey]?.taggedSince
+  const countedFrom = since && last && since > last.start ? since : null
+  return (
+    <div className="shrink-0 text-right">
+      <p className="text-xs text-ink-muted">AWS, {current ? `${monthName(current.start)} so far` : "this month"}</p>
+      <p className="text-xl font-semibold tabular-nums">{money(current?.clients[awsKey] ?? 0, costs.currency)}</p>
+      <p className="text-xs text-ink-muted tabular-nums">
+        {last ? `${monthName(last.start)}: ${money(last.clients[awsKey] ?? 0, costs.currency)}` : ""}
+        {countedFrom && ` · counted from ${shortDate(countedFrom)}`}
+      </p>
+    </div>
+  )
+}
+
+type Todo =
+  | { kind: "ask"; id: string; view: ProjectView; ask: PulseAsk }
+  | { kind: "blocker"; id: string; view: ProjectView; blocker: PulseBlocker; due: boolean }
+  | { kind: "work"; id: string; view: ProjectView; work: PulseWork }
+  | { kind: "task"; id: string; view: ProjectView; task: PulseTask }
+
+function todosFor(c: ClientView): Todo[] {
+  const out: Todo[] = []
+  for (const v of c.views) for (const a of v.asks) out.push({ kind: "ask", id: a.id, view: v, ask: a })
+  const blockers = c.views.flatMap((v) => v.blockers.map((b) => ({ v, b, due: v.due.includes(b) })))
+  blockers.sort((x, y) => Number(y.due) - Number(x.due))
+  for (const { v, b, due } of blockers) out.push({ kind: "blocker", id: b.id, view: v, blocker: b, due })
+  for (const v of c.views) for (const w of v.work) out.push({ kind: "work", id: w.id, view: v, work: w })
+  for (const v of c.views) for (const t of v.tasks) out.push({ kind: "task", id: `${t.id}:${v.project.id}`, view: v, task: t })
+  return out
+}
+
+const TODO_SHOWN = 6
+
+function ClientCard({
+  client: c,
+  data,
+  costs,
+  now,
+  open,
+  onToggle,
+  onAct,
+}: {
+  client: ClientView
+  data: PulseData
+  costs: CostsReport | null
+  now: number
+  open: string | null
+  onToggle: (projectId: string) => void
+  onAct: (action: string, args: Record<string, unknown>) => Promise<boolean>
+}) {
+  const [all, setAll] = useState(false)
+  const todos = todosFor(c)
+  const shownTodos = all ? todos : todos.slice(0, TODO_SHOWN)
+  const many = c.views.length > 1
+  const lastAt = c.views.reduce((m, v) => (v.lastAt > m ? v.lastAt : m), "")
+  const note = c.awsKey ? COST_CLIENT_NOTES[c.awsKey] : undefined
+
+  return (
+    <article className={`overflow-hidden rounded-[var(--radius-lg)] border border-l-4 border-line bg-surface ${TONE_BORDER[c.tone]}`}>
+      <header className="flex items-start justify-between gap-4 p-5">
+        <div className="min-w-0">
+          <h3 className="text-lg font-medium">{c.label}</h3>
+          <p className="mt-0.5 text-sm text-ink-muted">
+            {c.views.length ? plural(c.views.length, "project") : "No Pulse project"}
+            {lastAt && ` · updated ${ago(lastAt, now)}`}
+          </p>
+          {note && costs?.configured && <p className="mt-1 text-xs text-ink-faint">{note}</p>}
+        </div>
+        <ClientCost awsKey={c.awsKey} costs={costs} />
+      </header>
+
+      {c.views.length > 0 && (
+        <div className="border-t border-line px-5 py-4">
+          <h4 className="eyebrow">To do{todos.length ? ` · ${todos.length}` : ""}</h4>
+          {todos.length === 0 ? (
+            <p className="mt-2 text-sm text-ink-muted">Nothing open.</p>
+          ) : (
+            <ul className="mt-2 space-y-2.5 text-sm">
+              {shownTodos.map((t) => (
+                <TodoItem key={t.id} todo={t} showProject={many} now={now} onAct={onAct} />
+              ))}
+            </ul>
+          )}
+          {todos.length > TODO_SHOWN && (
+            <button type="button" className="mt-3 text-sm text-accent underline underline-offset-4" onClick={() => setAll(!all)}>
+              {all ? "Show fewer" : `Show all ${todos.length}`}
+            </button>
+          )}
+        </div>
+      )}
+
+      {c.views.length > 0 && (
+        <div className="divide-y divide-line border-t border-line">
+          {c.views.map((v) => (
+            <ProjectRow key={v.project.id} view={v} data={data} now={now} expanded={open === v.project.id} onToggle={() => onToggle(v.project.id)} />
+          ))}
+        </div>
+      )}
+    </article>
+  )
+}
+
+function TodoItem({
+  todo: t,
+  showProject,
+  now,
+  onAct,
+}: {
+  todo: Todo
+  showProject: boolean
+  now: number
+  onAct: (action: string, args: Record<string, unknown>) => Promise<boolean>
+}) {
+  const [busy, setBusy] = useState(false)
+  const where = showProject ? t.view.project.name : ""
+  const meta = (parts: Array<string | false | undefined>) => parts.filter(Boolean).join(" · ")
+
+  if (t.kind === "ask") {
+    return (
+      <li className="flex items-start gap-3">
+        <button
+          type="button"
+          role="checkbox"
+          aria-checked={false}
+          aria-label={`Mark done: ${t.ask.text}`}
+          title="I did this"
+          disabled={busy}
+          onClick={async () => {
+            setBusy(true)
+            if (!(await onAct("ask-done", { id: t.ask.id }))) setBusy(false)
+          }}
+          className="mt-0.5 size-4 shrink-0 rounded-[4px] border-2 border-accent hover:bg-accent/15 disabled:opacity-50"
+        />
+        <span className="min-w-0">
+          <span className="mr-1.5 text-xs font-semibold uppercase tracking-wide text-accent">You</span>
+          {t.ask.text}
+          <span className="block text-xs text-ink-muted">{meta([where, `asked by ${t.ask.agent} ${ago(t.ask.createdAt, now)}`])}</span>
+        </span>
+      </li>
+    )
+  }
+
+  if (t.kind === "blocker") {
+    const days = daysWaiting(t.blocker, now)
+    return (
+      <li className="flex items-start gap-3">
+        <Dot className="bg-amber-500" />
+        <span className="min-w-0">
+          <span className="mr-1.5 text-xs font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-400">
+            Waiting on {contactName(t.view.project, t.blocker)}
+          </span>
+          {t.blocker.need}
+          <span className="block text-xs text-ink-muted">
+            {meta([where, plural(days, "day")])}
+            {t.due && <span className="text-amber-700 dark:text-amber-400"> · time to follow up</span>}
+          </span>
+        </span>
+      </li>
+    )
+  }
+
+  if (t.kind === "work") {
+    const w = t.work
+    const live = w.status === "active" && now - Date.parse(w.updatedAt) < LIVE_MS
+    const label = live ? "Working now" : w.status === "paused" ? "Paused" : w.status === "waiting" ? "Waiting" : "In progress"
+    return (
+      <li className="flex items-start gap-3">
+        <Dot className={live ? "bg-positive" : "bg-line"} />
+        <span className="min-w-0">
+          <span className={`mr-1.5 text-xs font-semibold uppercase tracking-wide ${live ? "text-positive" : "text-ink-muted"}`}>{label}</span>
+          {w.title}
+          <span className="block text-xs text-ink-muted">
+            {meta([where, w.nextStep ? `next: ${w.nextStep}` : w.leftOff ? `left off: ${w.leftOff}` : w.latest, `${w.agent}, ${ago(w.updatedAt, now)}`])}
+          </span>
+        </span>
+      </li>
+    )
+  }
+
+  return (
+    <li className="flex items-start gap-3">
+      <Dot className="border border-ink-faint" />
+      <span className="min-w-0">
+        <span className="mr-1.5 text-xs font-semibold uppercase tracking-wide text-ink-muted">Task</span>
+        {t.task.title}
+        {where && <span className="block text-xs text-ink-muted">{where}</span>}
+      </span>
+    </li>
+  )
+}
+
+function Dot({ className }: { className: string }) {
+  return <span aria-hidden="true" className={`mt-1.5 size-2 shrink-0 rounded-full ${className}`} />
 }
 
 function Detail({ title, children }: { title: string; children: React.ReactNode }) {

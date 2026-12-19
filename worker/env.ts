@@ -28,6 +28,14 @@ export interface Env {
   STRIPE_SECRET_KEY?: string
   /** Fine-grained token with Contents: read and write on GITHUB_REPO only. */
   GITHUB_TOKEN?: string
+  /**
+   * AWS costs on the client cards: keys for an IAM identity allowed only
+   * ce:GetCostAndUsage. Without them the cards show no costs.
+   */
+  AWS_ACCESS_KEY_ID?: string
+  AWS_SECRET_ACCESS_KEY?: string
+  /** Only for temporary credentials. */
+  AWS_SESSION_TOKEN?: string
   /** Local dev only: lets this email in on localhost without Access. */
   DEV_ADMIN_EMAIL?: string
 }

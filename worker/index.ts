@@ -1,5 +1,6 @@
 import { authorize, verifyPulseToken } from "./access"
 import { listClients } from "./clients"
+import { getCosts } from "./costs"
 import { HttpError, json, type Env } from "./env"
 import {
   addItem,
@@ -146,6 +147,10 @@ async function handleApi(request: Request, env: Env, url: URL, email: string): P
   if (path === "/api/admin/clients" && method === "GET") {
     // The deployed pricing is enough to match subscriptions to plans.
     return json({ clients: await listClients(env, bundledPricing as PricingData) })
+  }
+
+  if (path === "/api/admin/costs" && method === "GET") {
+    return json(await getCosts(env, url.searchParams.get("refresh") === "1"))
   }
 
   if (path === "/api/admin/pulse" || path.startsWith("/api/admin/pulse/")) {
