@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react"
 import { findSecrets, stripBoard, type SecretHit } from "@/data/secrets"
 import { CLIENT_ICONS, COST_CLIENTS, COST_CLIENT_NOTES, costClientFor, initials } from "@/data/client-costs"
 import { withBasePath } from "@/lib/utils"
+import type { GapsReport, ProjectGaps } from "./gaps-tab"
 import { api, type CostsReport } from "./api"
 import {
   STAGE_LABEL,
@@ -172,6 +173,12 @@ export function PulseTab() {
   const [now, setNow] = useState(() => Date.now())
   const [costs, setCosts] = useState<CostsReport | null>(null)
   const [costsBusy, setCostsBusy] = useState(false)
+  const [gaps, setGaps] = useState<GapsReport | null>(null)
+
+  useEffect(() => {
+    // Feature gaps per client, for the line on each card. Best effort: the cards work without it.
+    api<GapsReport>("/gaps").then(setGaps, () => setGaps(null))
+  }, [])
 
   const loadCosts = useCallback(async (refresh: boolean) => {
     setCostsBusy(true)
@@ -350,6 +357,7 @@ export function PulseTab() {
                   client={c}
                   data={data}
                   costs={costs}
+                  gaps={gaps?.projects.filter((g) => g.clientTag !== null && g.clientTag === c.awsKey) ?? []}
                   now={now}
                   open={open}
                   onToggle={(id) => setOpen(open === id ? null : id)}
@@ -693,6 +701,7 @@ function ClientCard({
   client: c,
   data,
   costs,
+  gaps,
   now,
   open,
   onToggle,
@@ -701,6 +710,7 @@ function ClientCard({
   client: ClientView
   data: PulseData
   costs: CostsReport | null
+  gaps: ProjectGaps[]
   now: number
   open: string | null
   onToggle: (projectId: string) => void
@@ -727,6 +737,23 @@ function ClientCard({
         </div>
         <ClientCost awsKey={c.awsKey} costs={costs} />
       </header>
+
+      {gaps.some((g) => g.open > 0) && (
+        <p className="border-t border-line px-5 py-3 text-sm text-ink-muted">
+          Feature gaps:{" "}
+          {gaps
+            .filter((g) => g.open > 0)
+            .map((g, i) => (
+              <span key={g.id}>
+                {i > 0 && " · "}
+                <a href={`#gaps/${g.id}`} className="text-accent underline-offset-4 hover:underline">
+                  {gaps.length > 1 ? `${g.name} ${g.open}` : `${g.open} to add`}
+                </a>
+                {g.importantOpen > 0 && <span className="text-red-600 dark:text-red-400"> ({g.importantOpen} important)</span>}
+              </span>
+            ))}
+        </p>
+      )}
 
       {c.views.length > 0 && (
         <div className="border-t border-line px-5 py-4">

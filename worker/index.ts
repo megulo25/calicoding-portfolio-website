@@ -2,6 +2,7 @@ import { authorize, verifyPulseToken } from "./access"
 import { listClients } from "./clients"
 import { getCosts } from "./costs"
 import { HttpError, json, type Env } from "./env"
+import { getGaps, putInventory, setGapState } from "./gaps"
 import {
   addItem,
   createOnboarding,
@@ -151,6 +152,18 @@ async function handleApi(request: Request, env: Env, url: URL, email: string): P
 
   if (path === "/api/admin/costs" && method === "GET") {
     return json(await getCosts(env, url.searchParams.get("refresh") === "1"))
+  }
+
+  if (path === "/api/admin/gaps" && method === "GET") return json(await getGaps(env))
+  if (path === "/api/admin/gaps/inventory" && method === "PUT") {
+    const result = await putInventory(env, await request.text())
+    if ("error" in result) throw new HttpError(400, result.error)
+    return json(result)
+  }
+  if (path === "/api/admin/gaps/state" && method === "POST") {
+    const result = await setGapState(env, await readJson(request))
+    if ("error" in result) throw new HttpError(400, result.error)
+    return json(result)
   }
 
   if (path === "/api/admin/pulse" || path.startsWith("/api/admin/pulse/")) {
