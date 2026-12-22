@@ -30,7 +30,7 @@ export interface Inventory {
   notes?: Record<string, string>
 }
 
-/** done: added since the check. skip: not needed for this project. */
+/** done: added since the check. skip: not for this project, so lists and alerts leave it out for good. */
 export type GapState = "open" | "done" | "skip"
 
 export interface GapRef {
@@ -54,6 +54,10 @@ export interface Gap {
   note: string | null
   refs: GapRef[]
   state: GapState
+  /** The inventory date this gap first showed up, or null before tracking began. */
+  firstSeen: string | null
+  /** First showed up in a recent scan (after the first one), so it's news. */
+  isNew: boolean
 }
 
 export interface ProjectGaps {
@@ -78,6 +82,19 @@ export interface Everywhere {
   priority: Priority
 }
 
+/**
+ * When each gap first showed up (ADMIN_KV "gaps:seen"). baseline is the
+ * inventory date tracking started on: gaps already open then aren't news.
+ */
+export interface Seen {
+  baseline: string
+  checkedOn: string
+  keys: Record<string, string>
+}
+
+/** How long a newly opened gap keeps its "New" mark, in days. */
+export const NEW_FOR_DAYS = 14
+
 export interface GapsReport {
   /** Empty until an inventory has been uploaded. */
   checkedOn: string
@@ -98,7 +115,24 @@ function short(text: string, max = 140): string {
   return t.length > max ? `${t.slice(0, max - 1)}\u2026` : t
 }
 
-export function computeGaps(inventory: Inventory, states: Record<string, GapState>): GapsReport {
+function daysBetween(a: string, b: string): number {
+  return Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000)
+}
+
+/**
+ * Brings the first-seen record up to date with this inventory. Returns null
+ * when nothing changed, so the caller can skip the write.
+ */
+export function updateSeen(report: GapsReport, seen: Seen | null): Seen | null {
+  if (!report.checkedOn) return null
+  if (seen && seen.checkedOn === report.checkedOn) return null
+  const next: Seen = seen ? { ...seen, keys: { ...seen.keys } } : { baseline: report.checkedOn, checkedOn: report.checkedOn, keys: {} }
+  next.checkedOn = report.checkedOn
+  for (const p of report.projects) for (const g of p.gaps) next.keys[g.key] ??= report.checkedOn
+  return next
+}
+
+export function computeGaps(inventory: Inventory, states: Record<string, GapState>, seen: Seen | null = null): GapsReport {
   const projects: ProjectGaps[] = []
   for (const p of inventory.projects) {
     const meta = PROJECT_META[p.id] ?? { group: "client" as const, clientTag: null }
@@ -128,6 +162,8 @@ export function computeGaps(inventory: Inventory, states: Record<string, GapStat
           note: inventory.notes?.[key] ?? null,
           refs,
           state: states[key] ?? "open",
+          firstSeen: seen?.keys[key] ?? null,
+          isNew: false,
         })
       }
     }
@@ -159,6 +195,16 @@ export function computeGaps(inventory: Inventory, states: Record<string, GapStat
     }
   }
   missingEverywhere.sort((a, b) => PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority])
+
+  if (seen) {
+    for (const p of projects) {
+      for (const g of p.gaps) {
+        const first = seen.keys[g.key] ?? inventory.checkedOn
+        g.firstSeen = first
+        g.isNew = first !== seen.baseline && daysBetween(first, inventory.checkedOn) <= NEW_FOR_DAYS
+      }
+    }
+  }
 
   return { checkedOn: inventory.checkedOn, projects, missingEverywhere }
 }

@@ -27,6 +27,8 @@ interface Gap {
   note: string | null
   refs: GapRef[]
   state: GapState
+  firstSeen: string | null
+  isNew: boolean
 }
 
 export interface ProjectGaps {
@@ -69,10 +71,11 @@ const PRIORITY_DOT: Record<Priority, string> = {
   fit: "bg-ink-faint",
 }
 
-type Filter = "all" | "websites" | "apps" | "own" | "important"
+type Filter = "all" | "new" | "websites" | "apps" | "own" | "important"
 
 const FILTERS: Array<{ id: Filter; label: string; test: (p: ProjectGaps) => boolean }> = [
   { id: "all", label: "All", test: () => true },
+  { id: "new", label: "New gaps", test: (p) => p.gaps.some((g) => g.isNew && g.state === "open") },
   { id: "websites", label: "Client websites", test: (p) => p.group === "client" && p.kind === "website" },
   { id: "apps", label: "Client apps", test: (p) => p.group === "client" && p.kind === "app" },
   { id: "own", label: "My own apps", test: (p) => p.group === "own" },
@@ -138,6 +141,7 @@ export function GapsTab() {
       open: ps.reduce((n, p) => n + p.open, 0),
       important: ps.reduce((n, p) => n + p.importantOpen, 0),
       withGaps: ps.filter((p) => p.open > 0).length,
+      fresh: ps.reduce((n, p) => n + p.gaps.filter((g) => g.isNew && g.state === "open").length, 0),
     }
   }, [report])
 
@@ -178,8 +182,9 @@ export function GapsTab() {
         <h2 className="text-xl">Feature gaps</h2>
         <p className="mt-1 max-w-3xl text-sm text-ink-muted">
           Features that at least one project has and another is missing, front end and back end. Each gap names the project
-          that already has it, so you can copy it from there. Checked against each repo&rsquo;s main branch on{" "}
-          {longDate(report.checkedOn)}.
+          that already has it, so you can copy it from there. A gap drops off once its project has the feature, and one
+          you mark &ldquo;Not for this project&rdquo; stays hidden here and in alerts. Checked against each repo&rsquo;s main
+          branch on {longDate(report.checkedOn)}.
         </p>
         <div className="mt-4 flex flex-wrap gap-x-8 gap-y-2 text-sm">
           <p>
@@ -189,6 +194,11 @@ export function GapsTab() {
             <span className="text-2xl font-medium text-red-600 dark:text-red-400">{totals.important}</span>{" "}
             <span className="text-ink-muted">important</span>
           </p>
+          {totals.fresh > 0 && (
+            <p>
+              <span className="text-2xl font-medium text-accent">{totals.fresh}</span> <span className="text-ink-muted">new</span>
+            </p>
+          )}
           <p>
             <span className="text-2xl font-medium">{totals.withGaps}</span>{" "}
             <span className="text-ink-muted">of {report.projects.length} projects</span>
@@ -368,14 +378,14 @@ function ProjectCard({
         {closed.length > 0 && (
           <div className="mt-4 border-t border-line pt-3">
             <button type="button" className="text-sm text-ink-muted underline underline-offset-4 hover:text-ink" onClick={() => setShowClosed(!showClosed)}>
-              {showClosed ? "Hide" : "Show"} {closed.length} done or not needed
+              {showClosed ? "Hide" : "Show"} {closed.length} done or not for this project
             </button>
             {showClosed && (
               <ul className="mt-2 space-y-1.5 text-sm">
                 {closed.map((g) => (
                   <li key={g.key} className="flex items-center justify-between gap-3">
                     <span className="text-ink-muted">
-                      <span className="line-through">{g.label}</span> · {g.state === "done" ? "done" : "not needed"}
+                      <span className="line-through">{g.label}</span> · {g.state === "done" ? "done" : "not for this project"}
                     </span>
                     <button
                       type="button"
@@ -383,7 +393,7 @@ function ProjectCard({
                       onClick={() => onMark(g.key, "open")}
                       className="shrink-0 text-ink-muted underline underline-offset-4 hover:text-ink"
                     >
-                      Reopen
+                      Undo
                     </button>
                   </li>
                 ))}
@@ -405,6 +415,7 @@ function GapItem({ gap: g, busy, onMark }: { gap: Gap; busy: boolean; onMark: (k
         <div className="min-w-0">
           <p>
             {g.label}
+            {g.isNew && <span className="ml-2 rounded-full bg-accent px-1.5 py-0.5 text-xs text-bg">New</span>}
             {g.has === "partial" && <span className="ml-2 rounded-full border border-line px-1.5 py-0.5 text-xs text-ink-muted">partly</span>}
             <span className="text-ink-faint"> · {g.sectionLabel}</span>
           </p>
@@ -440,12 +451,12 @@ function GapItem({ gap: g, busy, onMark }: { gap: Gap; busy: boolean; onMark: (k
             </div>
           )}
         </div>
-        <div className="flex shrink-0 gap-2 text-xs">
+        <div className="flex shrink-0 flex-col items-end gap-1.5 text-xs sm:flex-row">
           <button type="button" disabled={busy} onClick={() => onMark(g.key, "done")} className="rounded-full border border-line px-2.5 py-1 hover:border-ink">
             Done
           </button>
           <button type="button" disabled={busy} onClick={() => onMark(g.key, "skip")} className="rounded-full border border-line px-2.5 py-1 text-ink-muted hover:border-ink hover:text-ink">
-            Not needed
+            Not for this project
           </button>
         </div>
       </div>

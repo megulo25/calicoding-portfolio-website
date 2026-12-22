@@ -2,16 +2,23 @@
 //
 // The inventory (what each project has, from reading its repo) lives in
 // ADMIN_KV, not in this repo: the repo is public, and the inventory lists what
-// each client project is missing, security items included. Upload it from the
-// Gaps tab; the file is kept outside the repo.
+// each client project is missing, security items included. It comes from an
+// upload on the Gaps tab or from the weekly repo scan (tools/gaps/scan.ts),
+// which writes the same KV key.
+//
+// ADMIN_KV keys:
+//   gaps:inventory  what each project has (see compute.ts Inventory)
+//   gaps:state      gaps marked done or not for this project: { "project|section.feature": "done" | "skip" }
+//   gaps:seen       when each gap first showed up, for the "New" mark (compute.ts Seen)
+//   gaps:reported   written by the weekly check: gaps it has already told Megulo about
 
 import { looksSecret } from "../../src/data/secrets"
 import type { Env } from "../env"
-import { computeGaps, parseInventory, validStateChange, type GapState, type GapsReport, type Inventory } from "./compute"
+import { computeGaps, parseInventory, updateSeen, validStateChange, type GapState, type GapsReport, type Inventory, type Seen } from "./compute"
 
 const INVENTORY_KEY = "gaps:inventory"
-/** One KV key holds every gap marked done or not needed: { "project|section.feature": state }. */
 const STATE_KEY = "gaps:state"
+const SEEN_KEY = "gaps:seen"
 const MAX_BYTES = 512 * 1024
 
 async function loadInventory(env: Env): Promise<Inventory | null> {
@@ -22,14 +29,22 @@ async function loadStates(env: Env): Promise<Record<string, GapState>> {
   return ((await env.ADMIN_KV.get(STATE_KEY, "json")) as Record<string, GapState> | null) ?? {}
 }
 
+/** Gaps for this inventory, with first-seen dates kept current. */
+async function report(env: Env, inventory: Inventory, states: Record<string, GapState>): Promise<GapsReport> {
+  const seen = (await env.ADMIN_KV.get(SEEN_KEY, "json")) as Seen | null
+  const next = updateSeen(computeGaps(inventory, states), seen)
+  if (next) await env.ADMIN_KV.put(SEEN_KEY, JSON.stringify(next))
+  return computeGaps(inventory, states, next ?? seen)
+}
+
 const EMPTY: GapsReport = { checkedOn: "", projects: [], missingEverywhere: [] }
 
 export async function getGaps(env: Env): Promise<GapsReport> {
   const inventory = await loadInventory(env)
-  return inventory ? computeGaps(inventory, await loadStates(env)) : EMPTY
+  return inventory ? report(env, inventory, await loadStates(env)) : EMPTY
 }
 
-/** Marks one gap done, not needed, or open again. */
+/** Marks one gap done, not for this project, or open again. */
 export async function setGapState(env: Env, body: Record<string, unknown>): Promise<GapsReport | { error: string }> {
   const inventory = await loadInventory(env)
   if (!inventory) return { error: "Upload the inventory first." }
@@ -39,10 +54,10 @@ export async function setGapState(env: Env, body: Record<string, unknown>): Prom
   if (change.state === "open") delete states[change.key]
   else states[change.key] = change.state
   await env.ADMIN_KV.put(STATE_KEY, JSON.stringify(states))
-  return computeGaps(inventory, states)
+  return report(env, inventory, states)
 }
 
-/** Replaces the inventory. Gaps marked done or not needed stay marked. */
+/** Replaces the inventory. Gaps marked done or not for this project stay marked. */
 export async function putInventory(env: Env, raw: string): Promise<GapsReport | { error: string }> {
   if (raw.length > MAX_BYTES) return { error: "That file is too big for an inventory." }
   let parsed: unknown
@@ -58,5 +73,5 @@ export async function putInventory(env: Env, raw: string): Promise<GapsReport | 
     return { error: "That file looks like it contains a key or password, so it wasn't saved." }
   }
   await env.ADMIN_KV.put(INVENTORY_KEY, JSON.stringify(inventory))
-  return computeGaps(inventory, await loadStates(env))
+  return report(env, inventory, await loadStates(env))
 }
