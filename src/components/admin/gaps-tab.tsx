@@ -84,10 +84,6 @@ const FILTERS: Array<{ id: Filter; label: string; test: (p: ProjectGaps) => bool
 
 const PLATFORM_LABEL: Record<string, string> = { web: "web", ios: "iOS", android: "Android" }
 
-function plural(n: number, word: string): string {
-  return `${n} ${word}${n === 1 ? "" : "s"}`
-}
-
 function longDate(day: string): string {
   return new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })
 }
@@ -356,7 +352,7 @@ function ProjectCard({
             if (priority === "fit" && !showFit) {
               return (
                 <button key={priority} type="button" className="mt-1 text-sm text-accent underline underline-offset-4" onClick={() => setShowFit(true)}>
-                  Show {plural(fitCount, "more")} to check against this client&rsquo;s needs
+                  Show {fitCount} more to check against this client&rsquo;s needs
                 </button>
               )
             }
