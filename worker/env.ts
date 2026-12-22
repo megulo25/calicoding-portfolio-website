@@ -21,6 +21,8 @@ export interface Env {
   SITE_URL: string
   /** Client ID of the Access service token the `pulse` command uses. Empty turns the command off. */
   PULSE_TOKEN_ID?: string
+  /** Client ID of the Access service token the PR agent (tools/pr-agent) uses. Empty turns the agent's routes off. */
+  AGENT_TOKEN_ID?: string
   /** "required" once the live Stripe account has a Terms of Service URL. */
   TERMS_CONSENT?: string
 

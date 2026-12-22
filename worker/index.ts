@@ -1,4 +1,5 @@
-import { authorize, verifyPulseToken } from "./access"
+import { authorize, verifyAgentToken, verifyPulseToken } from "./access"
+import { buildQueue, claimItem, clearClaim, loadClaims, reportItem } from "./agent"
 import { listClients } from "./clients"
 import { getCosts } from "./costs"
 import { HttpError, json, type Env } from "./env"
@@ -120,6 +121,18 @@ async function handlePulse(request: Request, env: Env, path: string): Promise<Re
   return handlePulseTerminal(request, env, path)
 }
 
+// ---------------------------------------------------------------- PR agent
+
+/** Routes the PR agent's service token can reach (and the admin, for checking). */
+async function handleAgentTerminal(request: Request, env: Env, path: string): Promise<Response | null> {
+  if (path === "/api/admin/agent/queue" && request.method === "GET") {
+    return json({ ...(await buildQueue(env)), claims: await loadClaims(env) })
+  }
+  if (path === "/api/admin/agent/claim" && request.method === "POST") return json({ claim: await claimItem(env, await readJson(request)) })
+  if (path === "/api/admin/agent/report" && request.method === "POST") return json({ claim: await reportItem(env, await readJson(request)) })
+  return null
+}
+
 async function handleApi(request: Request, env: Env, url: URL, email: string): Promise<Response> {
   const path = url.pathname.replace(/\/+$/, "")
   const method = request.method
@@ -168,6 +181,13 @@ async function handleApi(request: Request, env: Env, url: URL, email: string): P
 
   if (path === "/api/admin/pulse" || path.startsWith("/api/admin/pulse/")) {
     const response = await handlePulse(request, env, path)
+    if (response) return response
+  }
+
+  if (path === "/api/admin/agent/claims" && method === "GET") return json({ claims: await loadClaims(env) })
+  if (path === "/api/admin/agent/clear" && method === "POST") return json({ claims: await clearClaim(env, await readJson(request)) })
+  if (path.startsWith("/api/admin/agent/")) {
+    const response = await handleAgentTerminal(request, env, path)
     if (response) return response
   }
 
@@ -237,6 +257,17 @@ export default {
       // The `pulse` command on Megulo's Mac: only its own routes, nothing else in the admin.
       try {
         const response = await handlePulseTerminal(request, env, url.pathname.replace(/\/+$/, ""))
+        return response ?? json({ error: "Not found." }, 404)
+      } catch (err) {
+        if (err instanceof HttpError) return json({ error: err.message }, err.status)
+        console.error(err)
+        return json({ error: "Something went wrong. Check the Worker logs." }, 500)
+      }
+    }
+    if (!email && isApi && (await verifyAgentToken(request, env))) {
+      // The PR agent (tools/pr-agent): only its own routes, nothing else in the admin.
+      try {
+        const response = await handleAgentTerminal(request, env, url.pathname.replace(/\/+$/, ""))
         return response ?? json({ error: "Not found." }, 404)
       } catch (err) {
         if (err instanceof HttpError) return json({ error: err.message }, err.status)
