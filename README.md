@@ -6,6 +6,12 @@ Deployed to GitHub Pages automatically on every push to `main` (see [DEPLOYMENT.
 
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Client reports (report button)
+
+Client apps and sites have an owner-only report button (problem, feature idea or change, with an optional screen recording capped at 60 seconds; see the separate client-reporter project). They send reports to `https://meguloabebe.com/api/reporter/v1/...`, which the Worker (`worker/reporter.ts`) passes on to the reporter API on AWS. Recordings upload straight to S3 and never pass through the Worker.
+
+Reports land in the admin's **Reports** tab (`/admin/#reports`); a report email links to `/admin/?report=<id>`. To switch it on, set the `REPORTER_API_URL` var in `wrangler.jsonc` (the reporter stack's `ApiUrl` output) and the `REPORTER_ADMIN_KEY` secret (`wrangler secret put REPORTER_ADMIN_KEY`, the value of the stack's admin key parameter).
+
 ## Getting Started
 
 First, run the development server:

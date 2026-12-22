@@ -18,6 +18,7 @@ import type { PulseStore } from "./pulse/store"
 import { findSecrets } from "../src/data/secrets"
 import { loadPricing, pendingRetirements, savePricing, sweepRetired } from "./pricing"
 import { createPromoCode, deactivatePromoCode, listPromoCodes } from "./promo"
+import { handleReporterPublic, handleReportsAdmin, isReporterPath, reportsConfigured } from "./reporter"
 import { isTestKey } from "./stripe"
 import bundledPricing from "../src/data/pricing.json"
 import type { PricingData } from "../src/data/pricing-types"
@@ -27,6 +28,8 @@ export { PulseStore } from "./pulse/store"
 /**
  * meguloabebe.com: serves the static Next.js export from ./out, and runs the
  * admin (/admin and /api/admin/*) for the one account Cloudflare Access lets in.
+ * /api/reporter/* is the one public API: client apps and sites send reports
+ * through it (worker/reporter.ts).
  * Only paths listed in wrangler.jsonc's run_worker_first reach this code first;
  * every other request is served straight from the static assets.
  */
@@ -131,6 +134,7 @@ async function handleApi(request: Request, env: Env, url: URL, email: string): P
       stripeConnected: Boolean(env.STRIPE_SECRET_KEY),
       stripeTestMode: isTestKey(env),
       githubConnected: Boolean(env.GITHUB_TOKEN),
+      reportsConfigured: reportsConfigured(env),
       pendingRetirements: await pendingRetirements(env),
     })
   }
@@ -164,6 +168,11 @@ async function handleApi(request: Request, env: Env, url: URL, email: string): P
     const result = await setGapState(env, await readJson(request))
     if ("error" in result) throw new HttpError(400, result.error)
     return json(result)
+  }
+
+  if (path === "/api/admin/reports" || path.startsWith("/api/admin/reports/")) {
+    const response = await handleReportsAdmin(request, env, url, path, readJson)
+    if (response) return response
   }
 
   if (path === "/api/admin/pulse" || path.startsWith("/api/admin/pulse/")) {
@@ -230,6 +239,8 @@ export default {
 
     if (!PRICING.published && PRICING_PATHS.test(url.pathname)) return notFoundPage(request, env)
     if (!isApi && !isAdmin) return env.ASSETS.fetch(request)
+    // Public, no sign-in: the report button in client apps and sites.
+    if (isReporterPath(url.pathname)) return handleReporterPublic(request, env, url)
     if (isApi && !url.pathname.startsWith("/api/admin/")) return json({ error: "Not found." }, 404)
 
     const email = await authorize(request, env)

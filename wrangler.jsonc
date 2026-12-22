@@ -39,7 +39,13 @@
     "TERMS_CONSENT": "",
     // Client ID (not the secret) of the Access service token used by the
     // `pulse` command on Megulo's Mac. Empty keeps the command switched off.
-    "PULSE_TOKEN_ID": "464e5e43e07f5c8dd847ff472191c637.access"
+    "PULSE_TOKEN_ID": "464e5e43e07f5c8dd847ff472191c637.access",
+    // The client reporter's API on AWS (client-reporter/backend), without /v1,
+    // e.g. https://abc123.execute-api.us-east-1.amazonaws.com. The Worker
+    // forwards /api/reporter/* (public, for the report button in client apps)
+    // and the admin's Reports tab to it. Empty keeps both switched off.
+    "REPORTER_API_URL": ""
   }
-  // Secrets (wrangler secret put): STRIPE_SECRET_KEY, GITHUB_TOKEN.
+  // Secrets (wrangler secret put): STRIPE_SECRET_KEY, GITHUB_TOKEN,
+  // REPORTER_ADMIN_KEY (the reporter API's admin key, from its SSM parameter).
 }
