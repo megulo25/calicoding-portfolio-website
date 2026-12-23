@@ -14,49 +14,44 @@ If Claude Code finds the item needs something only Megulo can give (an account l
 
 **What it never does:** merge, deploy, release, publish to an app store or change a live site. Claude Code never sees the GitHub token or the site token: `run.mjs` does all pushing and talking to GitHub and the site, and Claude Code isn't allowed to commit, push, run `gh`, or fetch web pages. The agent's site token reaches only `/api/admin/agent/*`, nothing else in the admin.
 
-## Setup (once, on the home server or the Mac)
+## Setup on the home server (next to dev-agents)
 
-You need Node 20+, git, and Claude Code (`npm install -g @anthropic-ai/claude-code`).
+It runs as the `devagents` user with dev-agents' Claude Code, and by default uses the same Max plan token. Its own tokens live in `/etc/pr-agent.env` (root only).
 
-1. **Site token.** In Cloudflare Zero Trust, Access › Service credentials › Service Tokens, create a token named `pr-agent`. Keep the Client Secret to yourself. Send the Client ID to Claude: it gets added as `AGENT_TOKEN_ID` in `wrangler.jsonc` and to the admin's Access app as a Service Auth rule.
-2. **GitHub token.** Fine-grained personal access token, repository access: the client repos and this one. Permissions: Contents read and write, Pull requests read and write (Metadata read comes with it). Nothing else.
-3. **Claude.** Either an Anthropic API key (pay per use), or `claude setup-token` for a token that uses your Claude plan's limits.
-4. Put the files in place and write the settings file:
+One command installs it and asks for the tokens (typed answers aren't shown):
 
-   ```sh
-   mkdir -p ~/pr-agent ~/.config/pr-agent && chmod 700 ~/.config/pr-agent
-   cp tools/pr-agent/run.mjs tools/pr-agent/prompt.md ~/pr-agent/
-   touch ~/.config/pr-agent/env && chmod 600 ~/.config/pr-agent/env
-   nano ~/.config/pr-agent/env
-   ```
+```sh
+ssh -t server 'sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/megulo25/calicoding-portfolio-website/main/tools/pr-agent/server/pr-agent-install.sh)"'
+```
 
-   ```sh
-   PR_AGENT_ACCESS_ID=xxxx.access
-   PR_AGENT_ACCESS_SECRET=...
-   GH_TOKEN=github_pat_...
-   ANTHROPIC_API_KEY=sk-ant-...        # or CLAUDE_CODE_OAUTH_TOKEN=... from `claude setup-token`
-   # Optional:
-   # PR_AGENT_MAX_OPEN=3               pull requests waiting on review before it pauses
-   # PR_AGENT_MAX_TRIES=2              items tried per run
-   # PR_AGENT_MODEL=opus
-   # PR_AGENT_MAX_USD=15               spending cap per item (API key only)
-   # PR_AGENT_ALLOW_INSTALL=1          let it run the repo's own `npm ci` / `bun install` to run tests
-   ```
+It asks for:
 
-5. Check it can see the queue (changes nothing): `node ~/pr-agent/run.mjs --queue`
-6. One real run: `node ~/pr-agent/run.mjs`. Log: `~/.cache/pr-agent/log.txt`.
+1. **GitHub token:** fine-grained, the client repos, Contents and Pull requests read and write (Issues and Commit statuses don't hurt).
+2. **Site token:** in Cloudflare Zero Trust, Access › Service credentials › Service Tokens, a token named `pr-agent`: its Client ID and Client Secret. Send Claude the Client ID only, so it's allowed on the admin and set as `AGENT_TOKEN_ID`.
+3. **Claude token:** leave empty to use the dev-agents Max plan token, or paste one from `claude setup-token`.
+
+Leave any answer empty to keep what's saved, and add the rest later with `sudo /srv/dev-agents/pr-agent/pr-agent-set-secrets.sh`. It ends with a check of each token.
+
+The site side only answers once the admin changes are released (see RELEASING.md) and `AGENT_TOKEN_ID` is set.
+
+By hand:
+
+- `sudo /srv/dev-agents/pr-agent/pr-agent-run.sh --queue`: the queue (changes nothing)
+- `sudo /srv/dev-agents/pr-agent/pr-agent-run.sh`: one real run. Log: `/srv/dev-agents/pr-agent/work/log.txt`
+
+Settings in `/etc/pr-agent.env`: `PR_AGENT_MAX_OPEN` (3), `PR_AGENT_MAX_TRIES` (2), `PR_AGENT_MODEL` (claude-opus-5-6), `PR_AGENT_ALLOW_INSTALL=1` to let it run the repo's own lockfile install so it can run tests.
+
+After changing run.mjs, prompt.md or anything in `server/`, rebuild the installer: `bash tools/pr-agent/server/build-installer.sh`.
 
 ## On a schedule (only once Megulo says yes)
 
+The installer leaves the schedule off. To turn it on, every morning at about 10:00:
+
 ```sh
-mkdir -p ~/.config/systemd/user
-cp tools/pr-agent/systemd/pr-agent.service tools/pr-agent/systemd/pr-agent.timer ~/.config/systemd/user/
-systemctl --user daemon-reload
-systemctl --user enable --now pr-agent.timer
-loginctl enable-linger "$USER"     # keeps it running when you're not signed in
+ssh -t server 'sudo systemctl enable --now pr-agent.timer'
 ```
 
-Every morning at about 10:00. Stop it with `systemctl --user disable --now pr-agent.timer`.
+Off again: `sudo systemctl disable --now pr-agent.timer`.
 
 ## Reviews
 

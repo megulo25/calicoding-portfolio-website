@@ -24,7 +24,7 @@
 //   node run.mjs --dry-run    make the change locally, but don't push or tell the site
 
 import { spawnSync } from "node:child_process"
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync, appendFileSync, chmodSync } from "node:fs"
+import { existsSync, mkdirSync, readFileSync, rmSync, appendFileSync, chmodSync } from "node:fs"
 import { homedir } from "node:os"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -147,7 +147,9 @@ function git(cwd, ...gitArgs) {
 /** The environment without any of the agent's secrets, for git and Claude Code. */
 function cleanEnv() {
   const out = { ...env }
-  for (const key of ["GH_TOKEN", "GITHUB_TOKEN", "PR_AGENT_ACCESS_ID", "PR_AGENT_ACCESS_SECRET"]) delete out[key]
+  for (const key of Object.keys(out)) {
+    if (/^(GH_TOKEN|GITHUB_TOKEN|PR_AGENT_ACCESS_|SUDO_)/.test(key)) delete out[key]
+  }
   return out
 }
 

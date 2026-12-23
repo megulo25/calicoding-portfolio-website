@@ -130,7 +130,8 @@ export async function buildQueue(env: Env): Promise<{ items: QueueItem[]; unmatc
     loadClaims(env),
     env.ADMIN_KV.get("gaps:inventory", "json") as Promise<Inventory | null>,
   ])
-  const data = board.data as unknown as PulseData
+  // The stub types the board as unserializable; it is plain JSON.
+  const data = (board as unknown as { data: PulseData }).data
   const now = Date.now()
   const items: QueueItem[] = []
   const unmatched = new Set<string>()
