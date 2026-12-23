@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Save the PR agent's tokens on the server. Run again any time to add or change one:
-#   sudo /srv/dev-agents/pr-agent/pr-agent-set-secrets.sh
+#   sudo /srv/pr-agent/app/pr-agent-set-secrets.sh
 # Leave an answer empty to keep what's saved. Nothing you type is shown or printed.
 set -euo pipefail
 [ "$(id -u)" -eq 0 ] || { echo "Run with sudo."; exit 1; }
@@ -48,7 +48,7 @@ else
 fi
 if has PR_AGENT_ACCESS_ID && has PR_AGENT_ACCESS_SECRET; then
   echo "Site token: checking the queue on meguloabebe.com (read only)..."
-  if /srv/dev-agents/pr-agent/pr-agent-run.sh --queue | tail -n 3; then :; else
+  if /srv/pr-agent/app/pr-agent-run.sh --queue | tail -n 3; then :; else
     echo "The site didn't answer yet. That's expected until the admin side is released and the token is allowed on it."; ok=0
   fi
 else
@@ -58,7 +58,11 @@ has CLAUDE_CODE_OAUTH_TOKEN || grep -q '^CLAUDE_CODE_OAUTH_TOKEN=.' /etc/dev-age
   && echo "Claude: token saved." || { echo "Claude: no token yet."; ok=0; }
 echo
 if [ "$ok" = 1 ]; then
-  echo "All set. The schedule is still off. One run by hand: sudo /srv/dev-agents/pr-agent/pr-agent-run.sh"
+  if systemctl is-enabled --quiet pr-agent.timer 2>/dev/null; then
+    echo "All set. The daily run is on (about 10:00). One run now: sudo /srv/pr-agent/app/pr-agent-run.sh"
+  else
+    echo "All set. The daily run is off: sudo systemctl enable --now pr-agent.timer. One run now: sudo /srv/pr-agent/app/pr-agent-run.sh"
+  fi
 else
   echo "Not everything is in place yet; the agent stays off. Run this again once you have the rest."
 fi

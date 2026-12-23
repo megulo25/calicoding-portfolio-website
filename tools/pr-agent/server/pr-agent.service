@@ -5,22 +5,13 @@ Wants=network-online.target
 
 [Service]
 Type=oneshot
-User=devagents
-Group=devagents
-# The Max plan token (CLAUDE_CODE_OAUTH_TOKEN) comes from dev-agents; /etc/pr-agent.env
-# holds the agent's own GitHub and site tokens, and wins where both set something.
-EnvironmentFile=-/etc/dev-agents.env
-EnvironmentFile=/etc/pr-agent.env
-Environment=HOME=/srv/dev-agents
-Environment=PATH=/srv/dev-agents/.local/bin:/usr/local/bin:/usr/bin:/bin
-Environment=PR_AGENT_ENV_FILE=/nonexistent
-Environment=PR_AGENT_WORK_DIR=/srv/dev-agents/pr-agent/work
-WorkingDirectory=/srv/dev-agents/pr-agent
-ExecStart=/usr/bin/env node /srv/dev-agents/pr-agent/run.mjs
+# Runs as root only to hand each step to its own user (see pr-agent-lib.sh):
+# the runner (pragent) has the tokens, Claude Code (pragent-claude) never does.
+ExecStart=/srv/pr-agent/app/pr-agent-tick.sh
 TimeoutStartSec=2h
 Nice=10
 NoNewPrivileges=yes
 PrivateTmp=yes
 ProtectSystem=strict
 ProtectHome=yes
-ReadWritePaths=/srv/dev-agents
+ReadWritePaths=/srv/pr-agent /srv/pr-agent-claude

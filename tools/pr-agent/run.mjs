@@ -24,7 +24,7 @@
 //   node run.mjs --dry-run    make the change locally, but don't push or tell the site
 
 import { spawnSync } from "node:child_process"
-import { existsSync, mkdirSync, readFileSync, rmSync, appendFileSync, chmodSync } from "node:fs"
+import { existsSync, mkdirSync, readFileSync, rmSync, appendFileSync, writeFileSync, chmodSync } from "node:fs"
 import { homedir } from "node:os"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -177,6 +177,23 @@ function secretsIn(diff) {
 }
 
 // ------------------------------------------------------------------ one item
+//
+// An item goes through three steps. Only the first and last hold the tokens:
+//   prepare (tokens): clone the repo and examples, make the branch, write the prompt
+//   claude  (no tokens): Claude Code edits the checkout and writes result.json
+//   finish  (tokens): commit what changed, push, open the pull request, tell the site
+// On the server each step runs as its own process, and the Claude step runs as a
+// separate user that can't read the git data, the tokens or the runner's files
+// (see server/pr-agent-tick.sh). Here in one process, they simply run in order.
+//
+// The repo's git data lives outside the checkout (--separate-git-dir), so
+// nothing Claude writes in the checkout can change how git behaves in "finish".
+
+const SAFE_GIT = ["-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false", "-c", "protocol.file.allow=user"]
+
+function repoGit(state, ...gitArgs) {
+  return git(state.runDir, "--git-dir", state.gitDir, "--work-tree", state.repoDir, ...SAFE_GIT, ...gitArgs)
+}
 
 function promptFor(item, repoDir, examples, resultFile) {
   const template = readFileSync(join(HERE, "prompt.md"), "utf8")
@@ -194,10 +211,51 @@ function promptFor(item, repoDir, examples, resultFile) {
     .replace("{{RESULT_FILE}}", resultFile)
 }
 
-function runClaude(prompt, repoDir, runDir, exampleDirs) {
+/** Clones and branches. Returns the state the other two steps need. */
+async function prepare(item, runDir, gitDir) {
+  mkdirSync(runDir, { recursive: true })
+  const repoDir = join(runDir, "repo")
+  const meta = await github(`repos/${item.repo}`)
+  const base = meta.default_branch
+  git(runDir, ...SAFE_GIT, "clone", "--depth", "50", "--branch", base, "--separate-git-dir", gitDir, `${GIT_BASE}/${item.repo}.git`, repoDir)
+  rmSync(join(repoDir, ".git"), { force: true }) // the pointer file; every git call names --git-dir itself
+
+  const examples = []
+  for (const e of item.examples.filter((x) => x.repo && x.repo !== item.repo).slice(0, 2)) {
+    const dir = join(runDir, "examples", slugify(e.name))
+    try {
+      git(runDir, ...SAFE_GIT, "clone", "--depth", "1", `${GIT_BASE}/${e.repo}.git`, dir)
+      rmSync(join(dir, ".git"), { recursive: true, force: true })
+      examples.push({ ...e, dir })
+    } catch (err) {
+      log(`  couldn't clone example ${e.repo}: ${err.message}`)
+    }
+  }
+
+  const stamp = new Date().toISOString().slice(0, 10)
+  let branch = `${BRANCH_PREFIX}${slugify(`${item.project.id}-${item.title}`)}`
+  try {
+    await github(`repos/${item.repo}/branches/${encodeURIComponent(branch)}`)
+    branch += `-${stamp}`
+  } catch (err) {
+    if (err.status !== 404) throw err
+  }
+  const state = { item, base, branch, runDir, repoDir, gitDir, resultFile: join(runDir, "result.json"), examples }
+  repoGit(state, "checkout", "-q", "-b", branch)
+  writeFileSync(join(runDir, "prompt.txt"), promptFor(item, repoDir, examples, state.resultFile))
+  log(`  working on "${item.title}" in ${item.repo} (${branch})`)
+  return state
+}
+
+/** Claude Code makes the change. Needs no token but Claude's own; refuses to run with the others present. */
+function claudeStep(runDir) {
+  if (Object.keys(env).some((k) => /^(GH_TOKEN|GITHUB_TOKEN|PR_AGENT_ACCESS_)/.test(k))) {
+    throw new Error("The Claude step must run without the GitHub and site tokens.")
+  }
+  const prompt = readFileSync(join(runDir, "prompt.txt"), "utf8")
+  const examplesDir = join(runDir, "examples")
   const allowed = [
-    "Read", "Glob", "Grep", "Edit", "Write", "TodoWrite",
-    "Bash(git status:*)", "Bash(git diff:*)", "Bash(git log:*)", "Bash(git show:*)", "Bash(ls:*)", "Bash(cat:*)",
+    "Read", "Glob", "Grep", "Edit", "Write", "TodoWrite", "Bash(ls:*)", "Bash(cat:*)",
     "Bash(npm run:*)", "Bash(npm test:*)", "Bash(npx tsc:*)", "Bash(npx eslint:*)", "Bash(npx vitest:*)", "Bash(npx jest:*)",
     "Bash(bun run:*)", "Bash(bun test:*)", "Bash(pnpm run:*)", "Bash(pnpm test:*)", "Bash(node:*)",
     "Bash(python3:*)", "Bash(swift:*)", "Bash(./gradlew:*)",
@@ -211,124 +269,86 @@ function runClaude(prompt, repoDir, runDir, exampleDirs) {
       "--output-format", "json",
       "--permission-mode", "acceptEdits",
       "--allowedTools", ...allowed,
-      "--disallowedTools", "Bash(git push:*)", "Bash(git commit:*)", "Bash(gh:*)", "Bash(curl:*)", "Bash(wget:*)", "WebFetch",
-      "--add-dir", runDir, ...exampleDirs.flatMap((d) => ["--add-dir", d]),
+      "--disallowedTools", "Bash(git:*)", "Bash(gh:*)", "Bash(curl:*)", "Bash(wget:*)", "WebFetch",
+      "--add-dir", runDir, ...(existsSync(examplesDir) ? ["--add-dir", examplesDir] : []),
       "--setting-sources", "user",
       "--strict-mcp-config",
       "--max-budget-usd", BUDGET,
     ],
-    { cwd: repoDir, encoding: "utf8", env: cleanEnv(), timeout: TIMEOUT_MIN * 60 * 1000, maxBuffer: 64 * 1024 * 1024 },
+    { cwd: join(runDir, "repo"), encoding: "utf8", env: cleanEnv(), timeout: TIMEOUT_MIN * 60 * 1000, maxBuffer: 64 * 1024 * 1024 },
   )
   let cost = null
   try {
     const out = JSON.parse(res.stdout)
     cost = typeof out.total_cost_usd === "number" ? out.total_cost_usd : null
   } catch {}
-  if (res.error) return { error: `Claude Code didn't finish: ${res.error.message}`, cost }
-  return { error: null, cost }
+  if (cost !== null) log(`  Claude Code cost: $${cost.toFixed(2)}`)
+  if (res.error) writeFileSync(join(runDir, "claude-error.txt"), `Claude Code didn't finish: ${res.error.message}`)
 }
 
-async function work(item) {
-  const stamp = new Date().toISOString().replace(/[:.]/g, "-")
-  const runDir = join(WORK, "runs", `${stamp}-${slugify(item.title)}`)
-  mkdirSync(runDir, { recursive: true })
-  const repoDir = join(runDir, "repo")
-  const resultFile = join(runDir, "result.json")
+/** Commits, pushes and opens the pull request. Returns the outcome for the site. */
+async function finish(state) {
+  const { item, runDir, branch, base } = state
+  if (existsSync(join(runDir, "claude-error.txt"))) return { state: "failed", note: readFileSync(join(runDir, "claude-error.txt"), "utf8").slice(0, 400) }
+  let result
   try {
-    const meta = await github(`repos/${item.repo}`)
-    const base = meta.default_branch
-    git(runDir, "clone", "--depth", "50", "--branch", base, `${GIT_BASE}/${item.repo}.git`, repoDir)
-
-    const examples = []
-    for (const e of item.examples.filter((x) => x.repo && x.repo !== item.repo).slice(0, 2)) {
-      const dir = join(runDir, "examples", slugify(e.name))
-      try {
-        git(runDir, "clone", "--depth", "1", `${GIT_BASE}/${e.repo}.git`, dir)
-        examples.push({ ...e, dir })
-      } catch (err) {
-        log(`  couldn't clone example ${e.repo}: ${err.message}`)
-      }
-    }
-
-    let branch = `${BRANCH_PREFIX}${slugify(`${item.project.id}-${item.title}`)}`
-    try {
-      await github(`repos/${item.repo}/branches/${encodeURIComponent(branch)}`)
-      branch += `-${stamp.slice(0, 10)}`
-    } catch (err) {
-      if (err.status !== 404) throw err
-    }
-    git(repoDir, "checkout", "-b", branch)
-
-    log(`  working on "${item.title}" in ${item.repo} (${branch})`)
-    const { error, cost } = runClaude(promptFor(item, repoDir, examples, resultFile), repoDir, runDir, examples.map((e) => e.dir))
-    if (cost !== null) log(`  Claude Code cost: $${cost.toFixed(2)}`)
-    if (error) return { state: "failed", note: error }
-
-    let result
-    try {
-      result = JSON.parse(readFileSync(resultFile, "utf8"))
-    } catch {
-      return { state: "failed", note: "The agent finished without writing its result." }
-    }
-    const note = String(result.note || "").slice(0, 400)
-    if (result.status === "blocked") return { state: "blocked", note: note || "Needs something from Megulo." }
-    if (result.status !== "done") return { state: "failed", note: note || "The agent couldn't finish the change." }
-
-    git(repoDir, "add", "-A")
-    const diff = git(repoDir, "diff", "--cached")
-    if (!diff) return { state: "failed", note: "The agent said it was done but changed nothing." }
-    if (secretsIn(diff)) return { state: "blocked", note: "The change looked like it contained a key, so it wasn't pushed. Have a look by hand." }
-
-    const title = String(result.title || item.title).slice(0, 120)
-    const summary = String(result.summary || "").slice(0, 20000)
-    git(repoDir, "-c", "user.name=PR agent", "-c", "user.email=pr-agent@users.noreply.github.com", "commit", "-q", "-m", title)
-
-    if (DRY_RUN) {
-      log(`  dry run: committed locally in ${repoDir}, not pushed`)
-      return { state: "dry-run" }
-    }
-
-    git(repoDir, "push", "-q", "origin", `HEAD:refs/heads/${branch}`)
-    const source = item.source === "gap" ? `the ${item.priority} gap "${item.title}" on the admin's Gaps tab` : item.source === "request" ? `the client request "${item.title}" on the Pulse board` : `the Pulse task "${item.title}"`
-    const body = [
-      summary,
-      "",
-      "---",
-      `Opened by the PR agent from ${source}. It never merges or deploys: merging is yours.`,
-      "",
-      "🤖 Generated with [Claude Code](https://claude.com/claude-code)",
-    ].join("\n")
-    const pr = await github(`repos/${item.repo}/pulls`, { method: "POST", body: { title, head: branch, base, body } })
-    try {
-      await github(`repos/${item.repo}/issues/${pr.number}/labels`, { method: "POST", body: { labels: [LABEL] } })
-    } catch {}
-    log(`  opened ${pr.html_url}`)
-    return { state: "open", pr: pr.html_url, note: note }
-  } finally {
-    if (!DRY_RUN && env.PR_AGENT_KEEP_RUNS !== "1") rmSync(runDir, { recursive: true, force: true })
+    result = JSON.parse(readFileSync(state.resultFile, "utf8"))
+  } catch {
+    return { state: "failed", note: "The agent finished without writing its result." }
   }
+  const note = String(result.note || "").slice(0, 400)
+  if (result.status === "blocked") return { state: "blocked", note: note || "Needs something from Megulo." }
+  if (result.status !== "done") return { state: "failed", note: note || "The agent couldn't finish the change." }
+
+  repoGit(state, "add", "-A", "--", ".", ":(exclude).git")
+  const diff = repoGit(state, "diff", "--cached")
+  if (!diff) return { state: "failed", note: "The agent said it was done but changed nothing." }
+  if (secretsIn(diff)) return { state: "blocked", note: "The change looked like it contained a key, so it wasn't pushed. Have a look by hand." }
+
+  const title = String(result.title || item.title).slice(0, 120)
+  const summary = String(result.summary || "").slice(0, 20000)
+  repoGit(state, "-c", "user.name=PR agent", "-c", "user.email=pr-agent@users.noreply.github.com", "-c", "commit.gpgsign=false", "commit", "-q", "--no-verify", "-m", title)
+
+  if (DRY_RUN) {
+    log(`  dry run: committed locally in ${state.gitDir}, not pushed`)
+    return { state: "dry-run" }
+  }
+
+  repoGit(state, "push", "-q", "--no-verify", "origin", `HEAD:refs/heads/${branch}`)
+  const source = item.source === "gap" ? `the ${item.priority} gap "${item.title}" on the admin's Gaps tab` : item.source === "request" ? `the client request "${item.title}" on the Pulse board` : `the Pulse task "${item.title}"`
+  const body = [
+    summary,
+    "",
+    "---",
+    `Opened by the PR agent from ${source}. It never merges or deploys: merging is yours.`,
+    "",
+    "🤖 Generated with [Claude Code](https://claude.com/claude-code)",
+  ].join("\n")
+  const pr = await github(`repos/${item.repo}/pulls`, { method: "POST", body: { title, head: branch, base, body } })
+  try {
+    await github(`repos/${item.repo}/issues/${pr.number}/labels`, { method: "POST", body: { labels: [LABEL] } })
+  } catch {}
+  log(`  opened ${pr.html_url}`)
+  return { state: "open", pr: pr.html_url, note }
+}
+
+/** Tells the site what came of an item. True when the run should stop (a pull request was opened). */
+async function record(item, outcome) {
+  if (outcome.state === "dry-run") return true
+  if (outcome.state === "open") {
+    await site("claim", { key: item.key, pr: outcome.pr, note: outcome.note || "" })
+    return true
+  }
+  await site("report", { key: item.key, state: outcome.state, note: outcome.note })
+  log(`  ${outcome.state}: ${outcome.note}`)
+  return false
 }
 
 // ------------------------------------------------------------------ main
 
-async function main() {
-  mkdirSync(WORK, { recursive: true })
-  try {
-    chmodSync(WORK, 0o700)
-  } catch {}
-
+/** Notes merged and closed pull requests. Returns how many are still open, and the queue. */
+async function syncClaims() {
   const queue = await site("queue")
-  if (QUEUE_ONLY) {
-    for (const i of queue.items) console.log(`${i.priority.padEnd(14)} ${i.project.name}: ${i.title}  [${i.key}]`)
-    if (queue.unmatched.length) console.log(`\nPulse projects with no known repo (left out): ${queue.unmatched.join(", ")}`)
-    const open = Object.entries(queue.claims).filter(([, c]) => c.state === "open")
-    console.log(`\n${queue.items.length} items. ${open.length} pull requests open.`)
-    return
-  }
-  need("GH_TOKEN")
-  log(`run started: ${queue.items.length} items in the queue`)
-
-  // What became of earlier pull requests.
   let open = 0
   for (const [key, claim] of Object.entries(queue.claims)) {
     if (claim.state !== "open" || !claim.pr) continue
@@ -348,28 +368,114 @@ async function main() {
       log(`  couldn't check ${claim.pr}: ${err.message}`)
     }
   }
+  return { open, queue }
+}
+
+function argValue(name) {
+  const all = process.argv.slice(2)
+  const i = all.indexOf(name)
+  return i >= 0 ? all[i + 1] : undefined
+}
+
+/** The server's three-step mode: node run.mjs --phase prepare|claude|finish --run <dir> --state <file>. */
+async function phase(name) {
+  const runDir = argValue("--run")
+  const stateFile = argValue("--state")
+  if (!runDir) fail("--run <dir> is needed")
+  if (name === "claude") return claudeStep(runDir)
+  if (!stateFile) fail("--state <file> is needed")
+
+  if (name === "prepare") {
+    // tried: items already attempted in this run, so a blocked one isn't picked twice.
+    const tried = existsSync(stateFile) ? JSON.parse(readFileSync(stateFile, "utf8")).tried ?? [] : []
+    const save = (s) => writeFileSync(stateFile, JSON.stringify({ ...s, tried }))
+    if (!tried.length) {
+      const { open } = await syncClaims()
+      if (open >= MAX_OPEN) {
+        log(`run ended: ${open} pull requests already waiting on review (limit ${MAX_OPEN})`)
+        return save({ done: true })
+      }
+    }
+    if (tried.length >= MAX_TRIES) return save({ done: true })
+    const queue = await site("queue")
+    const item = queue.items.find((i) => !tried.includes(i.key))
+    if (!item) return save({ done: true })
+    tried.push(item.key)
+    try {
+      save(await prepare(item, runDir, argValue("--git-dir") || join(dirname(stateFile), "git")))
+    } catch (err) {
+      await record(item, { state: "failed", note: String(err.message).slice(0, 400) })
+      save({ done: false, skipped: true })
+    }
+    return
+  }
+  if (name === "finish") {
+    const state = JSON.parse(readFileSync(stateFile, "utf8"))
+    if (state.done || state.skipped) return
+    let outcome
+    try {
+      outcome = await finish(state)
+    } catch (err) {
+      outcome = { state: "failed", note: String(err.message).slice(0, 400) }
+    }
+    const stop = await record(state.item, outcome)
+    writeFileSync(stateFile, JSON.stringify({ done: stop, tried: state.tried }))
+    return
+  }
+  fail(`unknown phase ${name}`)
+}
+
+async function main() {
+  mkdirSync(WORK, { recursive: true })
+  try {
+    chmodSync(WORK, 0o700)
+  } catch {}
+
+  const phaseName = argValue("--phase")
+  if (phaseName) return phase(phaseName)
+
+  if (QUEUE_ONLY) {
+    const queue = await site("queue")
+    for (const i of queue.items) console.log(`${i.priority.padEnd(14)} ${i.project.name}: ${i.title}  [${i.key}]`)
+    if (queue.unmatched.length) console.log(`\nPulse projects with no known repo (left out): ${queue.unmatched.join(", ")}`)
+    const open = Object.entries(queue.claims).filter(([, c]) => c.state === "open")
+    console.log(`\n${queue.items.length} items. ${open.length} pull requests open.`)
+    return
+  }
+
+  // One process, all three steps in order (for a Mac or a quick test).
+  need("GH_TOKEN")
+  const { open, queue } = await syncClaims()
+  log(`run started: ${queue.items.length} items in the queue`)
   if (open >= MAX_OPEN) {
     log(`run ended: ${open} pull requests already waiting on review (limit ${MAX_OPEN})`)
     return
   }
-
   let tries = 0
   for (const item of queue.items) {
-    if (tries >= MAX_TRIES) break
-    tries++
+    if (tries++ >= MAX_TRIES) break
+    const stamp = new Date().toISOString().replace(/[:.]/g, "-")
+    const runDir = join(WORK, "runs", `${stamp}-${slugify(item.title)}`)
     let outcome
     try {
-      outcome = await work(item)
+      const state = await prepare(item, runDir, `${runDir}.git`)
+      const saved = { ...env }
+      for (const k of Object.keys(env)) if (/^(GH_TOKEN|GITHUB_TOKEN|PR_AGENT_ACCESS_)/.test(k)) delete env[k]
+      try {
+        claudeStep(runDir)
+      } finally {
+        Object.assign(env, saved)
+      }
+      outcome = await finish(state)
     } catch (err) {
       outcome = { state: "failed", note: String(err.message).slice(0, 400) }
+    } finally {
+      if (!DRY_RUN && env.PR_AGENT_KEEP_RUNS !== "1") {
+        rmSync(runDir, { recursive: true, force: true })
+        rmSync(`${runDir}.git`, { recursive: true, force: true })
+      }
     }
-    if (outcome.state === "dry-run") break
-    if (outcome.state === "open") {
-      await site("claim", { key: item.key, pr: outcome.pr, note: outcome.note || "" })
-      break
-    }
-    await site("report", { key: item.key, state: outcome.state, note: outcome.note })
-    log(`  ${outcome.state}: ${outcome.note}`)
+    if (await record(item, outcome)) break
   }
   log("run ended")
 }
