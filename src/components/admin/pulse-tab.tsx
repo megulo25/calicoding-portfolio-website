@@ -29,7 +29,8 @@ import {
 
 const LIVE_MS = 10 * 60 * 1000 // "working now" = updated in the last 10 minutes
 const QUIET_MS = 3 * 60 * 60 * 1000 // active but silent for 3 hours
-const POLL_MS = 15 * 1000
+// Each check is one admin request; every 3 minutes keeps the admin well inside the free plan.
+const POLL_MS = 3 * 60 * 1000
 
 const OPEN_WORK = new Set(["active", "waiting", "paused"])
 

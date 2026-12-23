@@ -243,7 +243,7 @@ async function notFoundPage(request: Request, env: Env): Promise<Response> {
 }
 
 export default {
-  async fetch(request, env, ctx): Promise<Response> {
+  async fetch(request, env): Promise<Response> {
     const url = new URL(request.url)
     const isApi = url.pathname.startsWith("/api/")
     const isAdmin = url.pathname === "/admin" || url.pathname.startsWith("/admin/")
@@ -289,7 +289,8 @@ export default {
       return new Response(page.body, { status: page.status, headers })
     }
 
-    ctx.waitUntil(sweepRetired(env).catch((err: unknown) => console.error("sweep failed", err)))
+    // No sweep here: it listed KV on every admin request (each Pulse poll too), which
+    // ran into the free plan's 1,000 lists a day. The 15-minute cron does it.
     try {
       return await handleApi(request, env, url, email)
     } catch (err) {
