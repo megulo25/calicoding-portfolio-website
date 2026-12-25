@@ -1,6 +1,8 @@
-# Weekly dependency and security update checks (Dependabot).
-# Security fixes open as their own pull requests only when "Dependabot alerts" and
-# "Dependabot security updates" are both on in the repository settings.
+# Weekly dependency update checks (Dependabot).
+# This file schedules version updates. Separate security pull requests also need
+# "Dependabot alerts" and "Dependabot security updates" on in the repository settings,
+# and GitHub may not offer them for Bun packages, so don't rely on them: run `bun audit`
+# to check for known advisories.
 version: 2
 updates:
   - package-ecosystem: bun
