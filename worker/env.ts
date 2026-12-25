@@ -31,6 +31,9 @@ export interface Env {
    * Empty switches /api/reporter/* and the admin's Reports tab off.
    */
   REPORTER_API_URL?: string
+  /** Per-address rate limits for /api/reporter (wrangler.jsonc "ratelimits"). */
+  REPORTER_LIMIT?: RateLimit
+  REPORTER_UPLOAD_LIMIT?: RateLimit
 
   // Secrets: set with `wrangler secret put`, or in .dev.vars for local dev.
   STRIPE_SECRET_KEY?: string

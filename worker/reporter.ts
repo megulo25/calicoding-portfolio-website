@@ -184,6 +184,13 @@ export async function handleReporterPublic(request: Request, env: Env, url: URL)
   if (!route) return withCors(json({ error: "Not found." }, 404))
   if (request.method !== route.method) return withCors(json({ error: "Method not allowed." }, 405))
 
+  // Per address, before anything reaches the server: 20 calls a minute, and 4 recording uploads.
+  const who = request.headers.get("cf-connecting-ip") ?? "unknown"
+  const limiter = route.method === "PUT" ? env.REPORTER_UPLOAD_LIMIT : env.REPORTER_LIMIT
+  if (limiter && !(await limiter.limit({ key: who })).success) {
+    return withCors(json({ error: "Too many tries. Please wait a minute and send again." }, 429))
+  }
+
   const base = reporterBase(env)
   if (!base) return withCors(json({ error: "Reporting isn't switched on yet." }, 503))
 

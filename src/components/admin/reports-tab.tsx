@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { api } from "./api"
 
 // Mirrors client-reporter/server (core.ts and server.ts). Reports come
@@ -311,6 +311,8 @@ function ReportDetail({
   const [busy, setBusy] = useState<string | null>(null)
   const [videoFailed, setVideoFailed] = useState(false)
   const [reload, setReload] = useState(0)
+  // The note as last loaded, so a reload doesn't overwrite a note being typed.
+  const loadedNote = useRef<string | null>(null)
 
   useEffect(() => {
     let alive = true
@@ -318,7 +320,9 @@ function ReportDetail({
       (d) => {
         if (!alive) return
         setData(d)
-        setNote(d.report.note ?? "")
+        const saved = d.report.note ?? ""
+        setNote((current) => (loadedNote.current === null || current === loadedNote.current ? saved : current))
+        loadedNote.current = saved
         setVideoFailed(false)
         setError(null)
       },
@@ -447,7 +451,11 @@ function ReportDetail({
           ) : (
             <p className="text-sm text-ink-muted">
               {videoUrl ? "The recording didn't load. Your server may be offline. " : "The recording isn't available. "}
-              <button type="button" className="underline underline-offset-4 hover:text-ink" onClick={() => setReload((n) => n + 1)}>
+              <button
+                type="button"
+                className="underline underline-offset-4 hover:text-ink"
+                onClick={() => (videoUrl ? setVideoFailed(false) : setReload((n) => n + 1))}
+              >
                 Try again
               </button>
             </p>
