@@ -20,6 +20,8 @@ const MAX_BODY_BYTES = 64 * 1024
 /** Matches MAX_VIDEO_BYTES in client-reporter/server; under the Worker's 100 MB request limit. */
 const MAX_RECORDING_BYTES = 95 * 1024 * 1024
 const UPSTREAM_TIMEOUT_MS = 15_000
+/** The only recording types the reporter accepts (client-reporter/server core.ts VIDEO_TYPES). */
+const VIDEO_TYPES = new Set(["video/mp4", "video/webm", "video/quicktime"])
 /** A slow phone connection sending a large recording. */
 const UPLOAD_TIMEOUT_MS = 10 * 60_000
 const OFFLINE_MESSAGE = "The report inbox is offline right now. Your report is still here, so please try Send again in a few minutes."
@@ -99,6 +101,20 @@ async function readCapped(request: Request): Promise<ArrayBuffer | null> {
   return buffer
 }
 
+/** The admin screen hides the sender's IP address on purpose, so it isn't sent to the browser at all. */
+function withoutIp(body: unknown): unknown {
+  const strip = (r: unknown) => {
+    const ctx = (r as { context?: Record<string, unknown> } | null)?.context
+    if (ctx && typeof ctx === "object") delete ctx.ip
+  }
+  const b = body as { report?: unknown; reports?: unknown[] } | null
+  if (b && typeof b === "object") {
+    if (b.report) strip(b.report)
+    if (Array.isArray(b.reports)) b.reports.forEach(strip)
+  }
+  return body
+}
+
 /** Passes the reporter API's answer on as JSON; anything that isn't JSON becomes a plain error. */
 async function relay(upstream: Response, adminRoute: boolean): Promise<Response> {
   const text = await upstream.text()
@@ -112,17 +128,22 @@ async function relay(upstream: Response, adminRoute: boolean): Promise<Response>
   if (adminRoute && upstream.status === 401) {
     return json({ error: "The reporting service refused the admin key. Check the REPORTER_ADMIN_KEY secret." }, 502)
   }
-  if (body && typeof body === "object") return json(body, upstream.status)
+  if (body && typeof body === "object") return json(adminRoute ? withoutIp(body) : body, upstream.status)
   return json({ error: `The reporting service answered ${upstream.status}.` }, upstream.ok ? 502 : upstream.status)
 }
 
 async function callUpstream(url: string, init: RequestInit, timeoutMs = UPSTREAM_TIMEOUT_MS, offline = OFFLINE_MESSAGE): Promise<Response> {
   let res: Response
   try {
-    res = await fetch(url, { ...init, signal: AbortSignal.timeout(timeoutMs) })
+    // Never follow a redirect: the admin key and proxy secret must only reach the reporter server.
+    res = await fetch(url, { ...init, redirect: "manual", signal: AbortSignal.timeout(timeoutMs) })
   } catch (err) {
     console.error("reporter upstream failed", err)
     throw new HttpError(503, offline)
+  }
+  if (res.status >= 300 && res.status < 400) {
+    console.error("reporter upstream redirected", res.status)
+    throw new HttpError(502, "The reporting service answered oddly.")
   }
   // Cloudflare answers 502/503/530 itself when the server or its tunnel is down.
   if ([502, 503, 504, 530].includes(res.status) && !(res.headers.get("content-type") ?? "").includes("application/json")) {
@@ -137,14 +158,16 @@ async function forwardUpload(request: Request, env: Env, base: string, path: str
   if (!Number.isInteger(length) || length <= 0) throw new HttpError(411, "The upload needs a Content-Length.")
   if (length > MAX_RECORDING_BYTES) throw new HttpError(413, "The recording is too large.")
   if (!request.body) throw new HttpError(400, "The upload is empty.")
+  const contentType = (request.headers.get("content-type") ?? "").split(";")[0]!.trim().toLowerCase()
+  if (!VIDEO_TYPES.has(contentType)) throw new HttpError(415, "The recording must be MP4, WebM or MOV.")
+  const token = url.searchParams.get("t") ?? ""
+  if (!/^\d{9,12}\.[0-9a-f]{64}$/.test(token)) throw new HttpError(403, "This upload link isn't valid. Please send the report again.")
   const headers = upstreamHeaders(env, request)
-  const contentType = request.headers.get("content-type")
-  if (contentType) headers.set("content-type", contentType.slice(0, 200))
+  headers.set("content-type", contentType)
   headers.set("content-length", String(length))
   const fixed = new FixedLengthStream(length)
   void request.body.pipeTo(fixed.writable).catch(() => {})
-  const token = url.searchParams.get("t") ?? ""
-  const target = `${base}${path}?t=${encodeURIComponent(token.slice(0, 200))}`
+  const target = `${base}${path}?t=${encodeURIComponent(token)}`
   return relay(await callUpstream(target, { method: "PUT", headers, body: fixed.readable }, UPLOAD_TIMEOUT_MS), false)
 }
 
@@ -205,8 +228,21 @@ async function streamRecording(request: Request, env: Env, base: string, id: str
   const upstream = await callUpstream(`${base}/v1/admin/reports/${encodeURIComponent(id)}/recording`, { method: request.method, headers }, UPLOAD_TIMEOUT_MS, ADMIN_OFFLINE_MESSAGE)
   if (upstream.status === 401) return json({ error: "The reporting service refused the admin key. Check the REPORTER_ADMIN_KEY secret." }, 502)
   if (!upstream.ok && upstream.status !== 206) return relay(upstream, true)
-  const out = new Headers({ "cache-control": "private, no-store", "x-content-type-options": "nosniff" })
-  for (const name of ["content-type", "content-length", "content-range", "accept-ranges", "content-disposition"]) {
+  // Recordings come from outside: only known video types play inline, and nothing can run as a page here.
+  const out = new Headers({
+    "cache-control": "private, no-store",
+    "x-content-type-options": "nosniff",
+    "content-security-policy": "sandbox; default-src 'none'",
+  })
+  const type = (upstream.headers.get("content-type") ?? "").split(";")[0]!.trim().toLowerCase()
+  if (VIDEO_TYPES.has(type)) {
+    out.set("content-type", type)
+    out.set("content-disposition", `inline; filename="recording-${id.replace(/[^A-Za-z0-9_-]/g, "")}"`)
+  } else {
+    out.set("content-type", "application/octet-stream")
+    out.set("content-disposition", "attachment")
+  }
+  for (const name of ["content-length", "content-range", "accept-ranges"]) {
     const value = upstream.headers.get(name)
     if (value) out.set(name, value)
   }
@@ -263,7 +299,7 @@ export async function handleReportsAdmin(
     const body = (await upstream.json().catch(() => null)) as { report?: unknown; hasRecording?: boolean } | null
     if (!body || typeof body !== "object") return json({ error: "The reporting service answered oddly." }, 502)
     const { hasRecording, ...rest } = body
-    return json({ ...rest, videoUrl: hasRecording ? `/api/admin/reports/${encodeURIComponent(id)}/recording` : undefined })
+    return json(withoutIp({ ...rest, videoUrl: hasRecording ? `/api/admin/reports/${encodeURIComponent(id)}/recording` : undefined }))
   }
   if (method === "DELETE") return relay(await callUpstream(target, { method: "DELETE", headers }, UPSTREAM_TIMEOUT_MS, ADMIN_OFFLINE_MESSAGE), true)
   if (method === "PATCH") {

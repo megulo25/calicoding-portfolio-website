@@ -174,6 +174,8 @@ export function ReportsTab({ configured, onNewCount }: { configured: boolean; on
   function select(id: string | null) {
     setSelectedId(id)
     showInUrl(id)
+    // Below the lg width the list and the report share one column: start the report (or the list) at the top.
+    if (typeof window !== "undefined" && !window.matchMedia("(min-width: 1024px)").matches) window.scrollTo({ top: 0 })
   }
 
   function replace(updated: Report) {
@@ -199,8 +201,9 @@ export function ReportsTab({ configured, onNewCount }: { configured: boolean; on
   }
 
   return (
-    <div className="grid gap-10 lg:grid-cols-12">
-      <div className="lg:col-span-5">
+    <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
+      {/* Phones and tablets show the list or the open report, not both. */}
+      <div className={`min-w-0 lg:col-span-5 ${selectedId ? "hidden lg:block" : ""}`}>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <h2 className="text-xl">Reports</h2>
           <button type="button" className="text-sm text-ink-muted underline underline-offset-4 hover:text-ink" onClick={() => setReload((n) => n + 1)}>
@@ -279,7 +282,7 @@ export function ReportsTab({ configured, onNewCount }: { configured: boolean; on
         )}
       </div>
 
-      <div className="lg:col-span-7">
+      <div className={`min-w-0 lg:col-span-7 ${selectedId ? "" : "hidden lg:block"}`}>
         {selectedId ? (
           <ReportDetail key={selectedId} id={selectedId} onChange={replace} onDeleted={removed} onClose={() => select(null)} />
         ) : (
@@ -393,7 +396,8 @@ function ReportDetail({
           <h3 className="mt-1 text-lg">{firstLine(report.description)}</h3>
         </div>
         <button type="button" className="text-sm text-ink-muted underline underline-offset-4 hover:text-ink" onClick={onClose}>
-          Close
+          <span className="lg:hidden">Back to reports</span>
+          <span className="hidden lg:inline">Close</span>
         </button>
       </div>
 
@@ -426,7 +430,7 @@ function ReportDetail({
         ))}
       </div>
 
-      <div className="mt-5 whitespace-pre-wrap break-words text-sm leading-relaxed">
+      <div className="mt-5 whitespace-pre-wrap break-words text-sm leading-relaxed [overflow-wrap:anywhere]">
         {report.description || <span className="text-ink-muted">No description, see the recording.</span>}
       </div>
 
@@ -452,11 +456,11 @@ function ReportDetail({
       )}
 
       {rows.length > 0 && (
-        <dl className="mt-5 grid gap-x-4 gap-y-2 text-sm sm:grid-cols-[10rem_1fr]">
+        <dl className="mt-5 grid grid-cols-1 gap-x-4 gap-y-2 text-sm sm:grid-cols-[10rem_minmax(0,1fr)]">
           {rows.map(([label, value], i) => (
             <div key={`${i}-${label}`} className="contents">
               <dt className="text-ink-muted">{label}</dt>
-              <dd className="break-words">
+              <dd className="min-w-0 break-words [overflow-wrap:anywhere]">
                 {label === "Page" && /^https?:\/\//.test(value) ? (
                   <a href={value} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
                     {value}

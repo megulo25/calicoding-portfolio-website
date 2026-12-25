@@ -115,7 +115,7 @@ export function AdminApp() {
             )}
           </div>
 
-          <div role="tablist" aria-label="Admin sections" className="mt-8 flex gap-1 border-b border-line">
+          <div role="tablist" aria-label="Admin sections" className="mt-8 flex gap-1 overflow-x-auto border-b border-line">
             {TABS.map((t) => (
               <button
                 key={t.id}
