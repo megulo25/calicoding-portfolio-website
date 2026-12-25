@@ -2,9 +2,9 @@
 // Pricing — read by the /pricing page, the terms and the admin.
 //
 // The editable values live in pricing.json. The admin at /admin updates that
-// file (and keeps Stripe in sync), commits it, and the site redeploys. This
-// file only adds types, derived values and the FAQ, so change prices in the
-// admin rather than here.
+// file (and keeps Stripe in sync) and commits it; it goes live with the next
+// release. This file only adds types, derived values and the FAQ, so change
+// prices in the admin rather than here.
 // =============================================================================
 
 import pricingJson from "./pricing.json"
