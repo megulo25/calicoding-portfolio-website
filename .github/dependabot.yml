@@ -1,6 +1,6 @@
 # Weekly dependency and security update checks (Dependabot).
-# Security fixes open as their own pull requests as soon as an advisory is
-# published, once Dependabot alerts are on in the repository settings.
+# Security fixes open as their own pull requests only when "Dependabot alerts" and
+# "Dependabot security updates" are both on in the repository settings.
 version: 2
 updates:
   - package-ecosystem: bun
