@@ -25,7 +25,8 @@
   // passed on to the reporter server at home. namespace_id is any number unique in the account.
   "ratelimits": [
     { "name": "REPORTER_LIMIT", "namespace_id": "1801", "simple": { "limit": 20, "period": 60 } },
-    { "name": "REPORTER_UPLOAD_LIMIT", "namespace_id": "1802", "simple": { "limit": 4, "period": 60 } }
+    { "name": "REPORTER_UPLOAD_LIMIT", "namespace_id": "1802", "simple": { "limit": 4, "period": 60 } },
+    { "name": "REPORTER_UPLOAD_TOTAL", "namespace_id": "1803", "simple": { "limit": 20, "period": 60 } }
   ],
   // Turns off replaced payment links and prices once the new site is live.
   "triggers": { "crons": ["*/15 * * * *"] },

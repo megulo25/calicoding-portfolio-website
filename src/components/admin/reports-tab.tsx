@@ -172,10 +172,22 @@ export function ReportsTab({ configured, onNewCount }: { configured: boolean; on
   )
 
   function select(id: string | null) {
+    const previous = selectedId
     setSelectedId(id)
     showInUrl(id)
-    // Below the lg width the list and the report share one column: start the report (or the list) at the top.
-    if (typeof window !== "undefined" && !window.matchMedia("(min-width: 1024px)").matches) window.scrollTo({ top: 0 })
+    // Below the lg width the list and the report share one column: start the report (or the list) at the top,
+    // and move keyboard focus to the report when it opens and back to its list item when it closes.
+    if (typeof window !== "undefined" && !window.matchMedia("(min-width: 1024px)").matches) {
+      window.scrollTo({ top: 0 })
+      requestAnimationFrame(() => {
+        const target = id
+          ? document.getElementById("report-detail")
+          : previous
+            ? document.querySelector<HTMLElement>(`[data-report-id="${CSS.escape(previous)}"]`)
+            : null
+        target?.focus({ preventScroll: true })
+      })
+    }
   }
 
   function replace(updated: Report) {
@@ -184,7 +196,11 @@ export function ReportsTab({ configured, onNewCount }: { configured: boolean; on
 
   function removed(id: string) {
     setReports((list) => list?.filter((r) => r.id !== id) ?? list)
-    select(null)
+    // A slow delete may finish after another report was opened: leave that one open.
+    setSelectedId((open) => {
+      if (open === id) showInUrl(null)
+      return open === id ? null : open
+    })
   }
 
   if (!configured) {
@@ -250,6 +266,7 @@ export function ReportsTab({ configured, onNewCount }: { configured: boolean; on
                 <button
                   type="button"
                   onClick={() => select(r.id)}
+                  data-report-id={r.id}
                   aria-current={selectedId === r.id ? "true" : undefined}
                   className={`w-full rounded-[var(--radius-lg)] border bg-surface px-4 py-3 text-left transition-colors ${
                     selectedId === r.id ? "border-ink" : "border-line hover:border-ink-faint"
@@ -282,7 +299,12 @@ export function ReportsTab({ configured, onNewCount }: { configured: boolean; on
         )}
       </div>
 
-      <div className={`min-w-0 lg:col-span-7 ${selectedId ? "" : "hidden lg:block"}`}>
+      <div
+        id="report-detail"
+        tabIndex={-1}
+        aria-label="Report"
+        className={`min-w-0 outline-none lg:col-span-7 ${selectedId ? "" : "hidden lg:block"}`}
+      >
         {selectedId ? (
           <ReportDetail key={selectedId} id={selectedId} onChange={replace} onDeleted={removed} onClose={() => select(null)} />
         ) : (

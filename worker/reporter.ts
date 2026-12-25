@@ -74,11 +74,10 @@ export function limitKey(ip: string | null): string {
 }
 
 /** Headers every call to the server carries. */
-function upstreamHeaders(env: Env, request: Request): Headers {
+function upstreamHeaders(env: Env): Headers {
+  // The sender's IP address isn't passed on: the server keeps none.
   const headers = new Headers()
   headers.set("x-reporter-proxy", env.REPORTER_PROXY_SECRET ?? "")
-  const ip = request.headers.get("cf-connecting-ip")
-  if (ip) headers.set("x-reporter-client-ip", ip.slice(0, 64))
   return headers
 }
 
@@ -177,7 +176,7 @@ async function forwardUpload(request: Request, env: Env, base: string, path: str
   if (!VIDEO_TYPES.has(contentType)) throw new HttpError(415, "The recording must be MP4, WebM or MOV.")
   const token = url.searchParams.get("t") ?? ""
   if (!/^\d{9,12}\.[0-9a-f]{64}$/.test(token)) throw new HttpError(403, "This upload link isn't valid. Please send the report again.")
-  const headers = upstreamHeaders(env, request)
+  const headers = upstreamHeaders(env)
   headers.set("content-type", contentType)
   headers.set("content-length", String(length))
   const fixed = new FixedLengthStream(length)
@@ -199,11 +198,14 @@ export async function handleReporterPublic(request: Request, env: Env, url: URL)
   if (!route) return withCors(json({ error: "Not found." }, 404))
   if (request.method !== route.method) return withCors(json({ error: "Method not allowed." }, 405))
 
-  // Per address, before anything reaches the server: 20 calls a minute, and 4 recording uploads.
+  // Per address, before anything reaches the server: 20 calls a minute, and 4 recording uploads. Uploads
+  // also share one ceiling of 20 a minute from everyone, so many addresses together can't flood the server.
   const who = limitKey(request.headers.get("cf-connecting-ip"))
+  const busy = json({ error: "Too many tries. Please wait a minute and send again." }, 429)
   const limiter = route.method === "PUT" ? env.REPORTER_UPLOAD_LIMIT : env.REPORTER_LIMIT
-  if (limiter && !(await limiter.limit({ key: who })).success) {
-    return withCors(json({ error: "Too many tries. Please wait a minute and send again." }, 429))
+  if (limiter && !(await limiter.limit({ key: who })).success) return withCors(busy)
+  if (route.method === "PUT" && env.REPORTER_UPLOAD_TOTAL && !(await env.REPORTER_UPLOAD_TOTAL.limit({ key: "all" })).success) {
+    return withCors(busy)
   }
 
   const base = reporterBase(env)
@@ -211,7 +213,7 @@ export async function handleReporterPublic(request: Request, env: Env, url: URL)
 
   try {
     if (route.method === "PUT") return withCors(await forwardUpload(request, env, base, path, url))
-    const headers = upstreamHeaders(env, request)
+    const headers = upstreamHeaders(env)
     const contentType = request.headers.get("content-type")
     const key = request.headers.get("x-reporter-key")
     if (contentType) headers.set("content-type", contentType.slice(0, 200))
@@ -243,7 +245,7 @@ export function reportsConfigured(env: Env): boolean {
 
 /** The recording for the admin's video player: streamed from the server, Range requests passed on. */
 async function streamRecording(request: Request, env: Env, base: string, id: string): Promise<Response> {
-  const headers = upstreamHeaders(env, request)
+  const headers = upstreamHeaders(env)
   headers.set("x-admin-key", env.REPORTER_ADMIN_KEY ?? "")
   const range = request.headers.get("range")
   if (range) headers.set("range", range.slice(0, 100))

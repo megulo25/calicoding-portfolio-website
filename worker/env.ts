@@ -34,6 +34,8 @@ export interface Env {
   /** Per-address rate limits for /api/reporter (wrangler.jsonc "ratelimits"). */
   REPORTER_LIMIT?: RateLimit
   REPORTER_UPLOAD_LIMIT?: RateLimit
+  /** One shared ceiling on recording uploads from everyone together. */
+  REPORTER_UPLOAD_TOTAL?: RateLimit
 
   // Secrets: set with `wrangler secret put`, or in .dev.vars for local dev.
   STRIPE_SECRET_KEY?: string
