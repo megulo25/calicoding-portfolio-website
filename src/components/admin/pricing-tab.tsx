@@ -66,10 +66,10 @@ export function PricingTab() {
       return before && (before.monthly !== p.monthly || before.setupFee !== p.setupFee || before.freeMonths !== p.freeMonths)
     })
     const msg = unsynced.length
-      ? `Save and publish? ${unsynced.join(", ")} get new Stripe prices and checkout links to match this page. Old links stop working about 15 minutes after the site redeploys. Existing clients keep what they pay now.`
+      ? `Save and publish? ${unsynced.join(", ")} get new Stripe prices and checkout links to match this page. This goes live with the next release; old links keep working until then and stop within an hour after it. Existing clients keep what they pay now.`
       : priceChange
-      ? "Save and publish? Changed prices get new Stripe checkout links. The old links stop working about 15 minutes after the site redeploys. Existing clients keep what they pay now."
-      : "Save and publish these changes? The site redeploys in a few minutes."
+      ? "Save and publish? Changed prices get new Stripe checkout links. This goes live with the next release; old links keep working until then and stop within an hour after it. Existing clients keep what they pay now."
+      : "Save and publish these changes? They go live with the next release."
     const visibilityMsg =
       draft.published !== loaded.data.published
         ? draft.published
@@ -101,7 +101,7 @@ export function PricingTab() {
               {draft.published
                 ? "On: /pricing is live, linked from the header, footer and terms, and listed in the sitemap."
                 : "Off: /pricing shows the 404 page, nothing links to it and it's left out of the sitemap."}{" "}
-              Takes effect after Save and publish, once the site redeploys.
+              After Save and publish, a change takes effect with the next release.
             </span>
           </span>
           <input
@@ -231,8 +231,13 @@ export function PricingTab() {
               <a href={saved.commitUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
                 See the commit
               </a>
-              . The site updates once the deploy finishes.
+              . Visitors see this after the next release.
             </p>
+            {saved.warning && (
+              <p role="alert" className="mt-1 break-words text-red-600 dark:text-red-400">
+                {saved.warning}
+              </p>
+            )}
             {saved.stripeChanges.length > 0 && (
               <ul className="mt-1 list-disc pl-5 text-ink-muted">
                 {saved.stripeChanges.map((c) => (

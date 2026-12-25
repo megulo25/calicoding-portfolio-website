@@ -46,6 +46,8 @@ export interface PricingResponse {
 export interface SaveResponse extends PricingResponse {
   commitUrl: string
   stripeChanges: string[]
+  /** Set when the save went through but something needs doing by hand. */
+  warning?: string
 }
 
 export class ApiError extends Error {
