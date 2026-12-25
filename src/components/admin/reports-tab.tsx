@@ -133,6 +133,11 @@ export function ReportsTab({ configured, onNewCount }: { configured: boolean; on
   const [client, setClient] = useState("")
   const [status, setStatus] = useState<"" | ReportStatus>("")
   const [selectedId, setSelectedId] = useState<string | null>(() => reportIdFromLocation())
+  // The open report right now, for async work that finishes after the user has moved on.
+  const selectedRef = useRef(selectedId)
+  useEffect(() => {
+    selectedRef.current = selectedId
+  }, [selectedId])
   const [reload, setReload] = useState(0)
 
   useEffect(() => {
@@ -185,7 +190,8 @@ export function ReportsTab({ configured, onNewCount }: { configured: boolean; on
           : previous
             ? document.querySelector<HTMLElement>(`[data-report-id="${CSS.escape(previous)}"]`)
             : null
-        target?.focus({ preventScroll: true })
+        // A report that's no longer listed (just deleted, or filtered out) sends focus to the heading.
+        ;(target ?? document.getElementById("reports-heading"))?.focus({ preventScroll: true })
       })
     }
   }
@@ -197,10 +203,11 @@ export function ReportsTab({ configured, onNewCount }: { configured: boolean; on
   function removed(id: string) {
     setReports((list) => list?.filter((r) => r.id !== id) ?? list)
     // A slow delete may finish after another report was opened: leave that one open.
-    setSelectedId((open) => {
-      if (open === id) showInUrl(null)
-      return open === id ? null : open
-    })
+    if (selectedRef.current !== id) return // a slow delete finished after another report was opened: leave that one open
+    setSelectedId(null)
+    showInUrl(null)
+    // The deleted report's list item is gone, so focus goes to the heading (on every screen size).
+    requestAnimationFrame(() => document.getElementById("reports-heading")?.focus({ preventScroll: true }))
   }
 
   if (!configured) {
@@ -221,7 +228,9 @@ export function ReportsTab({ configured, onNewCount }: { configured: boolean; on
       {/* Phones and tablets show the list or the open report, not both. */}
       <div className={`min-w-0 lg:col-span-5 ${selectedId ? "hidden lg:block" : ""}`}>
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 className="text-xl">Reports</h2>
+          <h2 id="reports-heading" tabIndex={-1} className="text-xl outline-none">
+            Reports
+          </h2>
           <button type="button" className="text-sm text-ink-muted underline underline-offset-4 hover:text-ink" onClick={() => setReload((n) => n + 1)}>
             Refresh
           </button>

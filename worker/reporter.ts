@@ -175,7 +175,17 @@ async function forwardUpload(request: Request, env: Env, base: string, path: str
   const contentType = (request.headers.get("content-type") ?? "").split(";")[0]!.trim().toLowerCase()
   if (!VIDEO_TYPES.has(contentType)) throw new HttpError(415, "The recording must be MP4, WebM or MOV.")
   const token = url.searchParams.get("t") ?? ""
-  if (!/^\d{9,12}\.[0-9a-f]{64}$/.test(token)) throw new HttpError(403, "This upload link isn't valid. Please send the report again.")
+  const m = /^(\d{9,12})\.[0-9a-f]{64}$/.exec(token)
+  // The server's links last 15 minutes: an expired or far-future time is junk, so it never reaches the server.
+  const exp = m ? Number(m[1]) * 1000 : 0
+  if (!m || exp < Date.now() || exp > Date.now() + 16 * 60_000) {
+    throw new HttpError(403, "This upload link isn't valid. Please send the report again.")
+  }
+  // Uploads from everyone together share one ceiling of 20 a minute. Checked only now, after the size, type and
+  // link checks, so junk requests can't use it up and block real recordings.
+  if (env.REPORTER_UPLOAD_TOTAL && !(await env.REPORTER_UPLOAD_TOTAL.limit({ key: "all" })).success) {
+    throw new HttpError(429, "Too many tries. Please wait a minute and send again.")
+  }
   const headers = upstreamHeaders(env)
   headers.set("content-type", contentType)
   headers.set("content-length", String(length))
@@ -198,14 +208,12 @@ export async function handleReporterPublic(request: Request, env: Env, url: URL)
   if (!route) return withCors(json({ error: "Not found." }, 404))
   if (request.method !== route.method) return withCors(json({ error: "Method not allowed." }, 405))
 
-  // Per address, before anything reaches the server: 20 calls a minute, and 4 recording uploads. Uploads
-  // also share one ceiling of 20 a minute from everyone, so many addresses together can't flood the server.
+  // Per address, before anything reaches the server: 20 calls a minute, and 4 recording uploads (the shared
+  // upload ceiling is in forwardUpload, after the upload's own checks).
   const who = limitKey(request.headers.get("cf-connecting-ip"))
-  const busy = json({ error: "Too many tries. Please wait a minute and send again." }, 429)
   const limiter = route.method === "PUT" ? env.REPORTER_UPLOAD_LIMIT : env.REPORTER_LIMIT
-  if (limiter && !(await limiter.limit({ key: who })).success) return withCors(busy)
-  if (route.method === "PUT" && env.REPORTER_UPLOAD_TOTAL && !(await env.REPORTER_UPLOAD_TOTAL.limit({ key: "all" })).success) {
-    return withCors(busy)
+  if (limiter && !(await limiter.limit({ key: who })).success) {
+    return withCors(json({ error: "Too many tries. Please wait a minute and send again." }, 429))
   }
 
   const base = reporterBase(env)

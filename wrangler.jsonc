@@ -54,6 +54,7 @@
     // through its Cloudflare Tunnel, without /v1: https://reporter.meguloabebe.com.
     // The Worker forwards /api/reporter/* (public, for the report button in
     // client apps) and the admin's Reports tab to it. Empty keeps both off.
+    // Set it only after the updated privacy policy is live (README, "Before switching it on").
     "REPORTER_API_URL": ""
   }
   // Secrets (wrangler secret put): STRIPE_SECRET_KEY, GITHUB_TOKEN,
