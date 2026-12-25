@@ -1,12 +1,16 @@
 name: Deploy
 
-# Every push to main (including pricing saved from /admin) builds the static
-# site and deploys it to the "meguloabebe" Cloudflare Worker, which serves
-# meguloabebe.com (site + admin). wrangler.jsonc holds the custom domain.
+# Publishes meguloabebe.com (site + admin) to the "meguloabebe" Cloudflare
+# Worker. wrangler.jsonc holds the custom domain.
+#
+# Merging into main does NOT publish anything. A release happens only when the
+# release branch moves (see RELEASING.md), or when someone runs this workflow
+# by hand, for example from an older version tag to roll back. Pricing saved
+# from /admin lands on main and goes live with the next release.
 
 on:
   push:
-    branches: [main]
+    branches: [release]
   workflow_dispatch:
 
 permissions:

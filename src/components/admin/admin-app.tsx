@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import { api, ApiError, type Me } from "./api"
 import { ClientsTab } from "./clients-tab"
+import { GapsTab } from "./gaps-tab"
 import { OnboardingTab } from "./onboarding-tab"
 import { PricingTab } from "./pricing-tab"
 import { PromoTab } from "./promo-tab"
@@ -10,6 +11,7 @@ import { PulseTab } from "./pulse-tab"
 
 const TABS = [
   { id: "pulse", label: "Pulse" },
+  { id: "gaps", label: "Gaps" },
   { id: "promo", label: "Promo codes" },
   { id: "clients", label: "Clients" },
   { id: "onboarding", label: "Onboarding" },
@@ -20,7 +22,8 @@ type TabId = (typeof TABS)[number]["id"]
 
 function tabFromHash(): TabId {
   if (typeof window === "undefined") return "pulse"
-  const hash = window.location.hash.slice(1)
+  // "#gaps/<project>" opens a tab and points at one thing in it.
+  const hash = window.location.hash.slice(1).split("/")[0] ?? ""
   return TABS.some((t) => t.id === hash) ? (hash as TabId) : "pulse"
 }
 
@@ -51,6 +54,13 @@ export function AdminApp() {
     return () => {
       alive = false
     }
+  }, [])
+
+  // Links like the Pulse cards' "Feature gaps" switch tabs through the hash.
+  useEffect(() => {
+    const onHash = () => setTab(tabFromHash())
+    window.addEventListener("hashchange", onHash)
+    return () => window.removeEventListener("hashchange", onHash)
   }, [])
 
   function choose(id: TabId) {
@@ -105,6 +115,7 @@ export function AdminApp() {
 
           <div className="mt-8">
             {tab === "pulse" && <PulseTab />}
+            {tab === "gaps" && <GapsTab />}
             {tab === "promo" && <PromoTab />}
             {tab === "clients" && <ClientsTab />}
             {tab === "onboarding" && <OnboardingTab />}

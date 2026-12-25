@@ -21,6 +21,8 @@ export interface Env {
   SITE_URL: string
   /** Client ID of the Access service token the `pulse` command uses. Empty turns the command off. */
   PULSE_TOKEN_ID?: string
+  /** Client ID of the Access service token the PR agent (tools/pr-agent) uses. Empty turns the agent's routes off. */
+  AGENT_TOKEN_ID?: string
   /** "required" once the live Stripe account has a Terms of Service URL. */
   TERMS_CONSENT?: string
 
@@ -28,6 +30,14 @@ export interface Env {
   STRIPE_SECRET_KEY?: string
   /** Fine-grained token with Contents: read and write on GITHUB_REPO only. */
   GITHUB_TOKEN?: string
+  /**
+   * AWS costs on the client cards: keys for an IAM identity allowed only
+   * ce:GetCostAndUsage. Without them the cards show no costs.
+   */
+  AWS_ACCESS_KEY_ID?: string
+  AWS_SECRET_ACCESS_KEY?: string
+  /** Only for temporary credentials. */
+  AWS_SESSION_TOKEN?: string
   /** Local dev only: lets this email in on localhost without Access. */
   DEV_ADMIN_EMAIL?: string
 }

@@ -264,13 +264,13 @@ a {
       Browsers without support (or with reduced motion) just show content.
    ----------------------------------------------------------------------------- */
 
+/* Movement only, never transparency: a half-faded tile reads as grayed out
+   or disabled while it sits near the bottom of the screen. */
 @keyframes reveal-up {
   from {
-    opacity: 0;
     transform: translateY(24px);
   }
   to {
-    opacity: 1;
     transform: none;
   }
 }
