@@ -25,6 +25,17 @@ export interface Env {
   AGENT_TOKEN_ID?: string
   /** "required" once the live Stripe account has a Terms of Service URL. */
   TERMS_CONSENT?: string
+  /**
+   * Base URL of the client reporter's API on Megulo's server, through its
+   * Cloudflare Tunnel (no trailing /v1): https://reporter.meguloabebe.com.
+   * Empty switches /api/reporter/* and the admin's Reports tab off.
+   */
+  REPORTER_API_URL?: string
+  /** Per-address rate limits for /api/reporter (wrangler.jsonc "ratelimits"). */
+  REPORTER_LIMIT?: RateLimit
+  REPORTER_UPLOAD_LIMIT?: RateLimit
+  /** One shared ceiling on recording uploads from everyone together. */
+  REPORTER_UPLOAD_TOTAL?: RateLimit
 
   // Secrets: set with `wrangler secret put`, or in .dev.vars for local dev.
   STRIPE_SECRET_KEY?: string
@@ -38,6 +49,10 @@ export interface Env {
   AWS_SECRET_ACCESS_KEY?: string
   /** Only for temporary credentials. */
   AWS_SESSION_TOKEN?: string
+  /** The reporter's admin key (ADMIN_KEY in /etc/client-reporter/env on the server), for the Reports tab. */
+  REPORTER_ADMIN_KEY?: string
+  /** Shared secret the reporter server requires on every call (PROXY_SECRET in /etc/client-reporter/env). */
+  REPORTER_PROXY_SECRET?: string
   /** Local dev only: lets this email in on localhost without Access. */
   DEV_ADMIN_EMAIL?: string
 }
