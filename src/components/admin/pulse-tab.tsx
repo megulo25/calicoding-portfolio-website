@@ -173,7 +173,7 @@ export function PulseTab() {
 
   const [now, setNow] = useState(() => Date.now())
   const [costs, setCosts] = useState<CostsReport | null>(null)
-  const [costsBusy, setCostsBusy] = useState(false)
+  const [costsBusy, setCostsBusy] = useState(true) // the first load starts with the tab
   const [gaps, setGaps] = useState<GapsReport | null>(null)
 
   useEffect(() => {
@@ -181,29 +181,36 @@ export function PulseTab() {
     api<GapsReport>("/gaps").then(setGaps, () => setGaps(null))
   }, [])
 
-  const loadCosts = useCallback(async (refresh: boolean) => {
-    setCostsBusy(true)
-    try {
-      setCosts(await api<CostsReport>(`/costs${refresh ? "?refresh=1" : ""}`))
-    } catch (e) {
-      setCosts({
-        configured: true,
-        currency: "USD",
-        months: [],
-        fetchedAt: null,
-        cached: false,
-        refreshAfter: null,
-        error: e instanceof Error ? e.message : "Couldn't load AWS costs.",
-      })
-    } finally {
-      setCostsBusy(false)
-    }
-  }, [])
+  const fetchCosts = useCallback(
+    (refresh: boolean) =>
+      api<CostsReport>(`/costs${refresh ? "?refresh=1" : ""}`)
+        .then(setCosts, (e: unknown) =>
+          setCosts({
+            configured: true,
+            currency: "USD",
+            months: [],
+            fetchedAt: null,
+            cached: false,
+            refreshAfter: null,
+            error: e instanceof Error ? e.message : "Couldn't load AWS costs.",
+          }),
+        )
+        .finally(() => setCostsBusy(false)),
+    [],
+  )
+
+  const loadCosts = useCallback(
+    (refresh: boolean) => {
+      setCostsBusy(true)
+      return fetchCosts(refresh)
+    },
+    [fetchCosts],
+  )
 
   useEffect(() => {
     // Served from the Worker's cache for hours, so opening the tab costs nothing extra.
-    void loadCosts(false)
-  }, [loadCosts])
+    void fetchCosts(false)
+  }, [fetchCosts])
 
   const fetchBoard = useCallback(
     () =>
