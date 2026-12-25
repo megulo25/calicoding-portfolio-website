@@ -20,9 +20,20 @@ Pushing `release` starts the **Deploy** workflow, which publishes the site.
 
 ## Roll back
 
-1. GitHub, then **Actions**, then **Deploy**, then **Run workflow**. Under
+1. If prices changed since the version you're going back to, turn its Stripe
+   links and prices back on first. The admin turns replaced ones off within an
+   hour after a release, and nothing turns them back on. List the version's IDs:
+
+```bash
+git show v1.0.0:src/data/pricing.json | grep -E '"(paymentLinkId|priceId|setupPriceId)"'
+```
+
+   In the Stripe dashboard, turn on each payment link (`plink_...`) and price
+   (`price_...`) that is off, and check them again an hour after the rollback.
+   Once a later release replaces them, turn them off by hand.
+2. GitHub, then **Actions**, then **Deploy**, then **Run workflow**. Under
    **Use workflow from**, pick the **Tags** tab and the last good version.
-2. Move `release` back to that version so the next release starts from it:
+3. Move `release` back to that version so the next release starts from it:
 
 ```bash
 git push --force origin v1.0.0^{commit}:refs/heads/release   # the good version

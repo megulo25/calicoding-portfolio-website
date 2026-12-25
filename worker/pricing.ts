@@ -1,6 +1,7 @@
+import bundledPricing from "../src/data/pricing.json"
 import { stripeOutOfSync, trialDays, type CarePlan, type OneTimeBuild, type PricingData } from "../src/data/pricing-types"
 import { HttpError, type Env } from "./env"
-import { PRICING_PATH, readRepoFile, writeRepoFile } from "./github"
+import { PRICING_PATH, readRepoFile, sleep, UnconfirmedWriteError, writeRepoFile } from "./github"
 import { stripe } from "./stripe"
 
 /**
@@ -11,10 +12,11 @@ import { stripe } from "./stripe"
  *     prices can't change). A plan whose Stripe objects don't match it yet (a
  *     new plan, or prices changed in pricing.json directly) is brought up to
  *     date the same way: plan.stripe.synced records what Stripe charges.
- *  3. Commit pricing.json, which redeploys the site in a couple of minutes.
+ *  3. Commit pricing.json to main. It goes live with the next release.
  *  4. Old links and prices stay on until the new site is live, then the cron
- *     sweep turns them off (see RETIRE_AFTER_MS).
- * If the commit fails, the new Stripe objects are turned off again.
+ *     sweep turns them off (see RETIRE_AFTER_MS and usedByLiveSite).
+ * If the commit fails, the new Stripe objects are turned off again. If GitHub doesn't
+ * make clear whether it went through, they stay on.
  */
 
 const RETIRE_AFTER_MS = 15 * 60 * 1000
@@ -240,6 +242,8 @@ export interface SaveResult {
   sha: string
   commitUrl: string
   stripeChanges: string[]
+  /** Set when the save went through but something needs doing by hand. */
+  warning?: string
 }
 
 export async function savePricing(env: Env, input: unknown, baseSha: unknown, email: string): Promise<SaveResult> {
@@ -256,6 +260,7 @@ export async function savePricing(env: Env, input: unknown, baseSha: unknown, em
   const created: Created = { links: [], prices: [] }
   const retire: string[] = []
   const stripeChanges: string[] = []
+  let commit: Awaited<ReturnType<typeof writeRepoFile>>
   try {
     const plans: CarePlan[] = []
     for (const after of edited.plans) {
@@ -280,14 +285,17 @@ export async function savePricing(env: Env, input: unknown, baseSha: unknown, em
       ? `Update ${changed.join(", ")} pricing${visibility ? ` and ${visibility.charAt(0).toLowerCase()}${visibility.slice(1)}` : ""}`
       : visibility ?? "Update pricing details"
     const text = `${JSON.stringify(edited, null, 2)}\n`
-    const commit = await writeRepoFile(env, PRICING_PATH, text, current.sha, `${summary}\n\nSaved from the admin by ${email}.`)
-
-    const now = Date.now()
-    await Promise.all(retire.map((item) => env.ADMIN_KV.put(`${RETIRE_PREFIX}${item}`, String(now))))
-    if (retire.length) await env.ADMIN_KV.put(RETIRE_PENDING_KEY, String(now))
-    const fresh = await loadPricing(env)
-    return { data: fresh.data, sha: fresh.sha, commitUrl: commit.commitUrl, stripeChanges }
+    commit = await writeRepoFile(env, PRICING_PATH, text, current.sha, `${summary}\n\nSaved from the admin by ${email}.`)
   } catch (err) {
+    if (err instanceof UnconfirmedWriteError) {
+      // pricing.json may point at the new Stripe objects, and an unused link that's on does less harm
+      // than a published one that's off. The old ones aren't queued either: they may still be in use.
+      console.error("Unconfirmed pricing save. Left on in Stripe:", {
+        new: [...created.links.map((id) => `link:${id}`), ...created.prices.map((id) => `price:${id}`)].join(", "),
+        replacedIfSaved: retire.join(", "),
+      })
+      throw err
+    }
     // Undo what we made in Stripe so nothing half-saved is left switched on.
     await Promise.allSettled([
       ...created.links.map((id) => turnOff(env, `link:${id}`)),
@@ -295,25 +303,96 @@ export async function savePricing(env: Env, input: unknown, baseSha: unknown, em
     ])
     throw err
   }
+
+  // pricing.json is committed and points at the new Stripe objects: from here on the save succeeded.
+  const unqueued = await queueRetirements(env, retire)
+  return {
+    data: edited,
+    sha: commit.sha,
+    commitUrl: commit.commitUrl,
+    stripeChanges,
+    ...(unqueued.length
+      ? { warning: `These replaced Stripe links and prices couldn't be scheduled to turn off. After the next release, turn them off in Stripe by hand: ${unqueued.join(", ")}` }
+      : {}),
+  }
 }
 
-/** Turns off payment links and prices replaced more than 15 minutes ago. Runs on the 15-minute cron. */
+/** Writes to KV, trying three times. */
+async function putWithRetry(env: Env, key: string, value: string): Promise<void> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await env.ADMIN_KV.put(key, value)
+    } catch (err) {
+      if (attempt === 3) throw err
+      await sleep(1000 * attempt) // KV allows one write a second to the same key.
+    }
+  }
+}
+
+/** Queues replaced links and prices for the sweep. Never throws; returns the ones it couldn't queue. */
+async function queueRetirements(env: Env, retire: string[]): Promise<string[]> {
+  const items = [...new Set(retire)] // Plans can share a setup price.
+  if (items.length === 0) return []
+  const now = String(Date.now())
+  // The flag goes first: without it the sweep never looks at the records.
+  const [flag] = await Promise.allSettled([putWithRetry(env, RETIRE_PENDING_KEY, now)])
+  const records = await Promise.allSettled(items.map((item) => putWithRetry(env, `${RETIRE_PREFIX}${item}`, now)))
+  const unqueued = flag.status === "rejected" ? items : items.filter((_, i) => records[i]?.status === "rejected")
+  if (unqueued.length) {
+    const errors = [flag, ...records].flatMap((r) => (r.status === "rejected" ? [String(r.reason)] : []))
+    console.error("Couldn't queue these to be turned off in Stripe:", unqueued.join(", "), errors)
+  }
+  return unqueued
+}
+
+/**
+ * Stripe objects the deployed site still links to. This Worker and the site ship together, so the
+ * pricing bundled here is what visitors see; a saved change isn't live until the next release.
+ */
+function usedByLiveSite(live: PricingData): Set<string> {
+  return new Set(live.plans.flatMap((p) => [`link:${p.stripe.paymentLinkId}`, `price:${p.stripe.priceId}`, `price:${p.stripe.setupPriceId}`]))
+}
+
+/** On a retire record once a sweep has found the live site no longer uses the item. */
+interface RetireMetadata {
+  unusedSince?: number
+}
+
+/**
+ * Turns off replaced payment links and prices once the live site has gone 15 minutes without using
+ * them, so a visitor with the old page still open can check out. Runs on the 15-minute cron.
+ */
 export async function sweepRetired(env: Env): Promise<void> {
   if (!env.STRIPE_SECRET_KEY) return
-  if (!(await env.ADMIN_KV.get(RETIRE_PENDING_KEY))) return
-  const list = await env.ADMIN_KV.list({ prefix: RETIRE_PREFIX })
+  const pending = await env.ADMIN_KV.get(RETIRE_PENDING_KEY)
+  if (!pending) return
+  const list = await env.ADMIN_KV.list<RetireMetadata>({ prefix: RETIRE_PREFIX })
   if (list.keys.length === 0) {
+    // A save sets the flag just before its records, and new records can take a minute to be listed.
+    if (Date.now() - Number(pending) < RETIRE_AFTER_MS) return
     await env.ADMIN_KV.delete(RETIRE_PENDING_KEY)
     return
   }
+  const live = usedByLiveSite(bundledPricing as PricingData)
   for (const key of list.keys) {
-    const since = Number(await env.ADMIN_KV.get(key.name))
-    if (Date.now() - since < RETIRE_AFTER_MS) continue
+    const item = key.name.slice(RETIRE_PREFIX.length)
+    const unusedSince = key.metadata?.unusedSince
+    const now = Date.now()
     try {
-      await turnOff(env, key.name.slice(RETIRE_PREFIX.length))
+      if (live.has(item)) {
+        // Back in use after a rollback: the 15 minutes start over once the site stops using it again.
+        if (unusedSince) await env.ADMIN_KV.put(key.name, String(now))
+        continue
+      }
+      if (!unusedSince) {
+        await env.ADMIN_KV.put(key.name, String(now), { metadata: { unusedSince: now } satisfies RetireMetadata })
+        continue
+      }
+      if (now - unusedSince < RETIRE_AFTER_MS) continue
+      await turnOff(env, item)
       await env.ADMIN_KV.delete(key.name)
     } catch (err) {
-      console.error("Couldn't turn off", key.name, err)
+      console.error("Couldn't retire", key.name, err)
     }
   }
 }
