@@ -278,7 +278,7 @@ export function ReportsTab({ configured, onNewCount }: { configured: boolean; on
           </ul>
         )}
         {retentionDays !== null && reports && reports.length > 0 && (
-          <p className="mt-4 text-xs text-ink-faint">Recordings are deleted automatically after {retentionDays} days.</p>
+          <p className="mt-4 text-xs text-ink-faint">Reports and their recordings are deleted automatically after {retentionDays} days.</p>
         )}
       </div>
 
@@ -321,7 +321,9 @@ function ReportDetail({
         if (!alive) return
         setData(d)
         const saved = d.report.note ?? ""
-        setNote((current) => (loadedNote.current === null || current === loadedNote.current ? saved : current))
+        // Read the ref now: the updater may run on a later render, after the ref has moved on.
+        const before = loadedNote.current
+        setNote((current) => (before === null || current === before ? saved : current))
         loadedNote.current = saved
         setVideoFailed(false)
         setError(null)
@@ -339,6 +341,7 @@ function ReportDetail({
     try {
       const { report } = await api<{ report: Report }>(`/reports/${encodeURIComponent(id)}`, { method: "PATCH", body: change })
       setData((d) => (d ? { ...d, report } : d))
+      if (change.note !== undefined) loadedNote.current = report.note ?? ""
       onChange(report)
     } catch (err) {
       setError(err instanceof Error ? err.message : "Couldn't save that.")

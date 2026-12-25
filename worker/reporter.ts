@@ -58,6 +58,21 @@ function reporterBase(env: Env): string | null {
   return base && env.REPORTER_PROXY_SECRET ? base : null
 }
 
+/**
+ * The rate-limit key for a sender: the address itself for IPv4, and the /64 network for IPv6, because one
+ * IPv6 connection usually controls a whole /64 and could otherwise rotate addresses past the limit.
+ */
+export function limitKey(ip: string | null): string {
+  if (!ip) return "unknown"
+  if (!ip.includes(":")) return ip
+  // Expand "::" so every spelling of the same network gives the same key.
+  const [left, right = ""] = ip.toLowerCase().split("::")
+  const head = left ? left.split(":") : []
+  const tail = ip.includes("::") && right ? right.split(":") : []
+  const full = ip.includes("::") ? [...head, ...Array(Math.max(0, 8 - head.length - tail.length)).fill("0"), ...tail] : head
+  return `${full.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, "")).join(":")}::/64`
+}
+
 /** Headers every call to the server carries. */
 function upstreamHeaders(env: Env, request: Request): Headers {
   const headers = new Headers()
@@ -185,7 +200,7 @@ export async function handleReporterPublic(request: Request, env: Env, url: URL)
   if (request.method !== route.method) return withCors(json({ error: "Method not allowed." }, 405))
 
   // Per address, before anything reaches the server: 20 calls a minute, and 4 recording uploads.
-  const who = request.headers.get("cf-connecting-ip") ?? "unknown"
+  const who = limitKey(request.headers.get("cf-connecting-ip"))
   const limiter = route.method === "PUT" ? env.REPORTER_UPLOAD_LIMIT : env.REPORTER_LIMIT
   if (limiter && !(await limiter.limit({ key: who })).success) {
     return withCors(json({ error: "Too many tries. Please wait a minute and send again." }, 429))
