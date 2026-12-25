@@ -256,6 +256,7 @@ export async function savePricing(env: Env, input: unknown, baseSha: unknown, em
   const created: Created = { links: [], prices: [] }
   const retire: string[] = []
   const stripeChanges: string[] = []
+  let committed = false
   try {
     const plans: CarePlan[] = []
     for (const after of edited.plans) {
@@ -281,6 +282,7 @@ export async function savePricing(env: Env, input: unknown, baseSha: unknown, em
       : visibility ?? "Update pricing details"
     const text = `${JSON.stringify(edited, null, 2)}\n`
     const commit = await writeRepoFile(env, PRICING_PATH, text, current.sha, `${summary}\n\nSaved from the admin by ${email}.`)
+    committed = true
 
     const now = Date.now()
     await Promise.all(retire.map((item) => env.ADMIN_KV.put(`${RETIRE_PREFIX}${item}`, String(now))))
@@ -288,6 +290,8 @@ export async function savePricing(env: Env, input: unknown, baseSha: unknown, em
     const fresh = await loadPricing(env)
     return { data: fresh.data, sha: fresh.sha, commitUrl: commit.commitUrl, stripeChanges }
   } catch (err) {
+    // Once pricing.json is committed it points at the new Stripe objects, so they have to stay on.
+    if (committed) throw err
     // Undo what we made in Stripe so nothing half-saved is left switched on.
     await Promise.allSettled([
       ...created.links.map((id) => turnOff(env, `link:${id}`)),
