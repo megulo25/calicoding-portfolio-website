@@ -103,9 +103,21 @@ export async function verifyAccess(request: Request, env: Env): Promise<string |
  * is set.
  */
 export async function verifyPulseToken(request: Request, env: Env): Promise<boolean> {
-  if (!env.PULSE_TOKEN_ID) return false
+  return verifyServiceToken(request, env, env.PULSE_TOKEN_ID)
+}
+
+/**
+ * True when the request comes through the Access service token of the PR
+ * agent (tools/pr-agent), whose Client ID is AGENT_TOKEN_ID. Off until set.
+ */
+export async function verifyAgentToken(request: Request, env: Env): Promise<boolean> {
+  return verifyServiceToken(request, env, env.AGENT_TOKEN_ID)
+}
+
+async function verifyServiceToken(request: Request, env: Env, clientId: string | undefined): Promise<boolean> {
+  if (!clientId) return false
   const claims = await verifiedClaims(request, env)
-  return typeof claims?.common_name === "string" && claims.common_name === env.PULSE_TOKEN_ID
+  return typeof claims?.common_name === "string" && claims.common_name === clientId
 }
 
 /** Access check, plus a local-only shortcut for `wrangler dev`. */

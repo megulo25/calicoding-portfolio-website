@@ -1,4 +1,5 @@
-import { authorize, verifyPulseToken } from "./access"
+import { authorize, verifyAgentToken, verifyPulseToken } from "./access"
+import { buildQueue, claimItem, clearClaim, loadClaims, reportItem } from "./agent"
 import { listClients } from "./clients"
 import { getCosts } from "./costs"
 import { HttpError, json, type Env } from "./env"
@@ -123,6 +124,18 @@ async function handlePulse(request: Request, env: Env, path: string): Promise<Re
   return handlePulseTerminal(request, env, path)
 }
 
+// ---------------------------------------------------------------- PR agent
+
+/** Routes the PR agent's service token can reach (and the admin, for checking). */
+async function handleAgentTerminal(request: Request, env: Env, path: string): Promise<Response | null> {
+  if (path === "/api/admin/agent/queue" && request.method === "GET") {
+    return json({ ...(await buildQueue(env)), claims: await loadClaims(env) })
+  }
+  if (path === "/api/admin/agent/claim" && request.method === "POST") return json({ claim: await claimItem(env, await readJson(request)) })
+  if (path === "/api/admin/agent/report" && request.method === "POST") return json({ claim: await reportItem(env, await readJson(request)) })
+  return null
+}
+
 async function handleApi(request: Request, env: Env, url: URL, email: string): Promise<Response> {
   const path = url.pathname.replace(/\/+$/, "")
   const method = request.method
@@ -180,6 +193,13 @@ async function handleApi(request: Request, env: Env, url: URL, email: string): P
     if (response) return response
   }
 
+  if (path === "/api/admin/agent/claims" && method === "GET") return json({ claims: await loadClaims(env) })
+  if (path === "/api/admin/agent/clear" && method === "POST") return json({ claims: await clearClaim(env, await readJson(request)) })
+  if (path.startsWith("/api/admin/agent/")) {
+    const response = await handleAgentTerminal(request, env, path)
+    if (response) return response
+  }
+
   if (path === "/api/admin/onboarding") {
     if (method === "GET") return json({ clients: await listOnboarding(env) })
     if (method === "POST") return json({ client: await createOnboarding(env, await readJson(request)) }, 201)
@@ -232,7 +252,7 @@ async function notFoundPage(request: Request, env: Env): Promise<Response> {
 }
 
 export default {
-  async fetch(request, env, ctx): Promise<Response> {
+  async fetch(request, env): Promise<Response> {
     const url = new URL(request.url)
     const isApi = url.pathname.startsWith("/api/")
     const isAdmin = url.pathname === "/admin" || url.pathname.startsWith("/admin/")
@@ -255,6 +275,17 @@ export default {
         return json({ error: "Something went wrong. Check the Worker logs." }, 500)
       }
     }
+    if (!email && isApi && (await verifyAgentToken(request, env))) {
+      // The PR agent (tools/pr-agent): only its own routes, nothing else in the admin.
+      try {
+        const response = await handleAgentTerminal(request, env, url.pathname.replace(/\/+$/, ""))
+        return response ?? json({ error: "Not found." }, 404)
+      } catch (err) {
+        if (err instanceof HttpError) return json({ error: err.message }, err.status)
+        console.error(err)
+        return json({ error: "Something went wrong. Check the Worker logs." }, 500)
+      }
+    }
     if (!email) {
       return isApi
         ? json({ error: "Sign in required." }, 401)
@@ -269,7 +300,8 @@ export default {
       return new Response(page.body, { status: page.status, headers })
     }
 
-    ctx.waitUntil(sweepRetired(env).catch((err: unknown) => console.error("sweep failed", err)))
+    // No sweep here: it listed KV on every admin request (each Pulse poll too), which
+    // ran into the free plan's 1,000 lists a day. The 15-minute cron does it.
     try {
       return await handleApi(request, env, url, email)
     } catch (err) {

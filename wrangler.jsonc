@@ -40,6 +40,9 @@
     // Client ID (not the secret) of the Access service token used by the
     // `pulse` command on Megulo's Mac. Empty keeps the command switched off.
     "PULSE_TOKEN_ID": "464e5e43e07f5c8dd847ff472191c637.access",
+    // Client ID (not the secret) of the Access service token the PR agent
+    // (tools/pr-agent) uses. Empty keeps the agent's routes switched off.
+    "AGENT_TOKEN_ID": "",
     // The client reporter's API on AWS (client-reporter/backend), without /v1,
     // e.g. https://abc123.execute-api.us-east-1.amazonaws.com. The Worker
     // forwards /api/reporter/* (public, for the report button in client apps)

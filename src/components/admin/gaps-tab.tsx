@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
+import { createContext, useContext, useEffect, useMemo, useState } from "react"
 import { CLIENT_ICONS, initials } from "@/data/client-costs"
 import { withBasePath } from "@/lib/utils"
 import { api } from "./api"
@@ -96,11 +96,42 @@ function focusProject(id: string) {
   window.setTimeout(() => el.classList.remove("ring-2", "ring-accent"), 1600)
 }
 
+// What the PR agent (tools/pr-agent) did with a gap. Mirrors worker/agent.ts Claim.
+interface AgentClaim {
+  state: "open" | "merged" | "closed" | "blocked" | "failed"
+  pr: string | null
+  note: string
+  at: string
+}
+
+const AgentContext = createContext<{ claims: Record<string, AgentClaim>; onClear: (key: string) => void }>({
+  claims: {},
+  onClear: () => {},
+})
+
 export function GapsTab() {
   const [report, setReport] = useState<GapsReport | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [filter, setFilter] = useState<Filter>("all")
   const [busy, setBusy] = useState<string | null>(null)
+  const [claims, setClaims] = useState<Record<string, AgentClaim>>({})
+
+  useEffect(() => {
+    // The PR agent's pull requests, shown on their gaps. Not needed for the rest of the tab.
+    api<{ claims: Record<string, AgentClaim> }>("/agent/claims").then(
+      (data) => setClaims(data.claims),
+      () => {},
+    )
+  }, [])
+
+  async function clearClaim(key: string) {
+    setError(null)
+    try {
+      setClaims((await api<{ claims: Record<string, AgentClaim> }>("/agent/clear", { method: "POST", body: { key } })).claims)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Couldn't save that.")
+    }
+  }
 
   useEffect(() => {
     let alive = true
@@ -173,6 +204,7 @@ export function GapsTab() {
   const shown = report.projects.filter(active.test).sort((a, b) => b.importantOpen - a.importantOpen || b.open - a.open)
 
   return (
+    <AgentContext.Provider value={{ claims, onClear: clearClaim }}>
     <div className="space-y-8">
       <section>
         <h2 className="text-xl">Feature gaps</h2>
@@ -252,6 +284,7 @@ export function GapsTab() {
 
       <UploadInventory label="Replace the inventory from a file" onDone={setReport} onError={setError} quiet />
     </div>
+    </AgentContext.Provider>
   )
 }
 
@@ -432,6 +465,7 @@ function GapItem({ gap: g, busy, onMark }: { gap: Gap; busy: boolean; onMark: (k
             </button>
           </p>
           {g.note && <p className="mt-1 text-ink">{g.note}</p>}
+          <AgentLine gapKey={g.key} />
           {more && (
             <div className="mt-2 space-y-1 rounded-[var(--radius-md)] bg-surface-2 p-3 text-xs text-ink-muted">
               {g.now && (
@@ -457,5 +491,41 @@ function GapItem({ gap: g, busy, onMark }: { gap: Gap; busy: boolean; onMark: (k
         </div>
       </div>
     </li>
+  )
+}
+
+const CLAIM_LABEL: Record<AgentClaim["state"], string> = {
+  open: "Pull request open for your review",
+  merged: "Pull request merged",
+  closed: "Pull request closed without merging",
+  blocked: "The PR agent needs something from you",
+  failed: "The PR agent's try didn't work; it tries again next week",
+}
+
+/** What the PR agent did with this gap, if anything. */
+function AgentLine({ gapKey }: { gapKey: string }) {
+  const { claims, onClear } = useContext(AgentContext)
+  const claim = claims[`gap:${gapKey}`]
+  if (!claim) return null
+  const tone = claim.state === "blocked" || claim.state === "failed" ? "text-amber-700 dark:text-amber-400" : "text-ink"
+  return (
+    <p className={`mt-1 ${tone}`}>
+      {claim.pr ? (
+        <a href={claim.pr} target="_blank" rel="noreferrer" className="text-accent underline underline-offset-4">
+          {CLAIM_LABEL[claim.state]}
+        </a>
+      ) : (
+        CLAIM_LABEL[claim.state]
+      )}
+      {claim.note && <span className="text-ink-muted">: {claim.note}</span>}
+      {claim.state !== "open" && claim.state !== "merged" && (
+        <>
+          {" · "}
+          <button type="button" className="underline underline-offset-4 hover:text-ink" onClick={() => onClear(`gap:${gapKey}`)}>
+            Let it try again
+          </button>
+        </>
+      )}
+    </p>
   )
 }

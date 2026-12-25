@@ -19,6 +19,12 @@ import { stripe } from "./stripe"
 
 const RETIRE_AFTER_MS = 15 * 60 * 1000
 const RETIRE_PREFIX = "retire:"
+/**
+ * Set while anything waits under RETIRE_PREFIX. A KV read is cheap (100,000 a day on the free
+ * plan) but a list counts against a 1,000 a day limit, so the sweep and the admin's count only
+ * list when this says there's something to find.
+ */
+const RETIRE_PENDING_KEY = "retire-pending"
 
 // ---------------------------------------------------------------------------
 // Reading
@@ -278,6 +284,7 @@ export async function savePricing(env: Env, input: unknown, baseSha: unknown, em
 
     const now = Date.now()
     await Promise.all(retire.map((item) => env.ADMIN_KV.put(`${RETIRE_PREFIX}${item}`, String(now))))
+    if (retire.length) await env.ADMIN_KV.put(RETIRE_PENDING_KEY, String(now))
     const fresh = await loadPricing(env)
     return { data: fresh.data, sha: fresh.sha, commitUrl: commit.commitUrl, stripeChanges }
   } catch (err) {
@@ -290,10 +297,15 @@ export async function savePricing(env: Env, input: unknown, baseSha: unknown, em
   }
 }
 
-/** Turns off payment links and prices replaced more than 15 minutes ago. Runs on a cron and on admin requests. */
+/** Turns off payment links and prices replaced more than 15 minutes ago. Runs on the 15-minute cron. */
 export async function sweepRetired(env: Env): Promise<void> {
   if (!env.STRIPE_SECRET_KEY) return
+  if (!(await env.ADMIN_KV.get(RETIRE_PENDING_KEY))) return
   const list = await env.ADMIN_KV.list({ prefix: RETIRE_PREFIX })
+  if (list.keys.length === 0) {
+    await env.ADMIN_KV.delete(RETIRE_PENDING_KEY)
+    return
+  }
   for (const key of list.keys) {
     const since = Number(await env.ADMIN_KV.get(key.name))
     if (Date.now() - since < RETIRE_AFTER_MS) continue
@@ -308,5 +320,6 @@ export async function sweepRetired(env: Env): Promise<void> {
 
 /** Payment links and prices still waiting to be turned off. */
 export async function pendingRetirements(env: Env): Promise<number> {
+  if (!(await env.ADMIN_KV.get(RETIRE_PENDING_KEY))) return 0
   return (await env.ADMIN_KV.list({ prefix: RETIRE_PREFIX })).keys.length
 }
