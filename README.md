@@ -8,9 +8,9 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Client reports (report button)
 
-Client apps and sites have an owner-only report button (problem, feature idea or change, with an optional screen recording capped at 60 seconds; see the separate client-reporter project). They send reports to `https://meguloabebe.com/api/reporter/v1/...`, which the Worker (`worker/reporter.ts`) passes on to the reporter API on AWS. Recordings upload straight to S3 and never pass through the Worker.
+Client apps and sites have an owner-only report button (problem, feature idea or change, with an optional screen recording capped at 60 seconds; see the separate client-reporter project). They send reports and recordings to `https://meguloabebe.com/api/reporter/v1/...`, which the Worker (`worker/reporter.ts`) passes on to the reporter server on Megulo's own machine, through its Cloudflare Tunnel (`https://reporter.meguloabebe.com`). Recordings are stored on that server, one folder per client. If the server is off, the button says the inbox is offline and keeps the report so the owner can send it again.
 
-Reports land in the admin's **Reports** tab (`/admin/#reports`); a report email links to `/admin/?report=<id>`. To switch it on, set the `REPORTER_API_URL` var in `wrangler.jsonc` (the reporter stack's `ApiUrl` output) and the `REPORTER_ADMIN_KEY` secret (`wrangler secret put REPORTER_ADMIN_KEY`, the value of the stack's admin key parameter).
+Reports land in the admin's **Reports** tab (`/admin/#reports`); recordings play through `/api/admin/reports/<id>/recording`, behind the same Access sign-in. To switch it on, set the `REPORTER_API_URL` var in `wrangler.jsonc` and two secrets from `/etc/client-reporter/env` on the server: `REPORTER_ADMIN_KEY` (its `ADMIN_KEY`) and `REPORTER_PROXY_SECRET` (its `PROXY_SECRET`). The server refuses any request without that proxy secret.
 
 ## Getting Started
 

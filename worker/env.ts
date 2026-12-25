@@ -26,9 +26,9 @@ export interface Env {
   /** "required" once the live Stripe account has a Terms of Service URL. */
   TERMS_CONSENT?: string
   /**
-   * Base URL of the client reporter's API on AWS (no trailing /v1), e.g.
-   * https://abc123.execute-api.us-east-1.amazonaws.com. Empty switches
-   * /api/reporter/* and the admin's Reports tab off.
+   * Base URL of the client reporter's API on Megulo's server, through its
+   * Cloudflare Tunnel (no trailing /v1): https://reporter.meguloabebe.com.
+   * Empty switches /api/reporter/* and the admin's Reports tab off.
    */
   REPORTER_API_URL?: string
 
@@ -44,8 +44,10 @@ export interface Env {
   AWS_SECRET_ACCESS_KEY?: string
   /** Only for temporary credentials. */
   AWS_SESSION_TOKEN?: string
-  /** The reporter API's admin key (the value in its SSM parameter), for the Reports tab. */
+  /** The reporter's admin key (ADMIN_KEY in /etc/client-reporter/env on the server), for the Reports tab. */
   REPORTER_ADMIN_KEY?: string
+  /** Shared secret the reporter server requires on every call (PROXY_SECRET in /etc/client-reporter/env). */
+  REPORTER_PROXY_SECRET?: string
   /** Local dev only: lets this email in on localhost without Access. */
   DEV_ADMIN_EMAIL?: string
 }

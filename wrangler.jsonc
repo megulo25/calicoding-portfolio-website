@@ -43,12 +43,13 @@
     // Client ID (not the secret) of the Access service token the PR agent
     // (tools/pr-agent) uses. Empty keeps the agent's routes switched off.
     "AGENT_TOKEN_ID": "",
-    // The client reporter's API on AWS (client-reporter/backend), without /v1,
-    // e.g. https://abc123.execute-api.us-east-1.amazonaws.com. The Worker
-    // forwards /api/reporter/* (public, for the report button in client apps)
-    // and the admin's Reports tab to it. Empty keeps both switched off.
+    // The client reporter's API on Megulo's server (client-reporter/server),
+    // through its Cloudflare Tunnel, without /v1: https://reporter.meguloabebe.com.
+    // The Worker forwards /api/reporter/* (public, for the report button in
+    // client apps) and the admin's Reports tab to it. Empty keeps both off.
     "REPORTER_API_URL": ""
   }
   // Secrets (wrangler secret put): STRIPE_SECRET_KEY, GITHUB_TOKEN,
-  // REPORTER_ADMIN_KEY (the reporter API's admin key, from its SSM parameter).
+  // REPORTER_ADMIN_KEY and REPORTER_PROXY_SECRET (ADMIN_KEY and PROXY_SECRET
+  // from /etc/client-reporter/env on the server).
 }

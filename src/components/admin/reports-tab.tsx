@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react"
 import { api } from "./api"
 
-// Mirrors client-reporter/backend/lambda (core.ts and handler.ts). Reports come
+// Mirrors client-reporter/server (core.ts and server.ts). Reports come
 // from the owner-only report button in client apps and sites; the Worker
 // passes these calls on to the reporter API (worker/reporter.ts).
 type ReportType = "bug" | "feature" | "change"
@@ -77,7 +77,7 @@ const CONTEXT_LABELS: Array<[string, string]> = [
   ["timezone", "Time zone"],
   ["online", "Online"],
 ]
-// "ip" is the address the reporter API saw, which is Cloudflare's once requests come through this Worker.
+// "ip" is the device's address as Cloudflare saw it. Kept out of the details list on purpose.
 const CONTEXT_HIDDEN = new Set(["errors", "ip"])
 
 /**
@@ -190,9 +190,9 @@ export function ReportsTab({ configured, onNewCount }: { configured: boolean; on
       <div className="max-w-2xl">
         <h2 className="text-xl">Reports</h2>
         <p className="mt-3 rounded-[var(--radius-md)] border border-line bg-surface px-4 py-3 text-sm text-ink-muted">
-          Reports aren&apos;t switched on yet. Set the REPORTER_API_URL variable (the reporter API&apos;s ApiUrl output) and
-          the REPORTER_ADMIN_KEY secret on the Worker, then reload this page. Until then the report button in client apps
-          can&apos;t send anything.
+          Reports aren&apos;t switched on yet. Set the REPORTER_API_URL variable (the reporter server&apos;s tunnel address) and
+          the REPORTER_ADMIN_KEY and REPORTER_PROXY_SECRET secrets on the Worker, then reload this page. Until then the report
+          button in client apps can&apos;t send anything.
         </p>
       </div>
     )
@@ -442,7 +442,7 @@ function ReportDetail({
             />
           ) : (
             <p className="text-sm text-ink-muted">
-              {videoUrl ? "The recording didn't load (its link lasts an hour). " : "The recording isn't available. "}
+              {videoUrl ? "The recording didn't load. Your server may be offline. " : "The recording isn't available. "}
               <button type="button" className="underline underline-offset-4 hover:text-ink" onClick={() => setReload((n) => n + 1)}>
                 Try again
               </button>

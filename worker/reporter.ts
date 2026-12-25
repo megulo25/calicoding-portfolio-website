@@ -2,25 +2,37 @@ import { HttpError, json, type Env } from "./env"
 
 /**
  * The client reporter (the owner-only "report a problem" button in client apps
- * and sites). Its API runs on AWS (client-reporter/backend); this Worker only
- * passes requests through:
+ * and sites). Its API runs on Megulo's own server (client-reporter/server),
+ * reached through a Cloudflare Tunnel; this Worker is the only way in:
  *
  * - /api/reporter/v1/... is public: the apps and sites call it with their
- *   x-reporter-key. Only the three client routes are let through, never
- *   /v1/admin/*. Recordings don't pass through here: they upload straight to S3.
+ *   x-reporter-key. Only the client routes are let through, never /v1/admin/*.
+ *   Recordings stream through here to the server (up to MAX_RECORDING_BYTES).
  * - /api/admin/reports... is the admin inbox (behind Cloudflare Access like the
  *   rest of /api/admin), sent on with REPORTER_ADMIN_KEY.
+ *
+ * Every call to the server carries REPORTER_PROXY_SECRET; the server refuses
+ * anything without it, so its tunnel address is useless on its own.
  */
 
 const PUBLIC_PREFIX = "/api/reporter"
 const MAX_BODY_BYTES = 64 * 1024
+/** Matches MAX_VIDEO_BYTES in client-reporter/server; under the Worker's 100 MB request limit. */
+const MAX_RECORDING_BYTES = 95 * 1024 * 1024
 const UPSTREAM_TIMEOUT_MS = 15_000
+/** A slow phone connection sending a large recording. */
+const UPLOAD_TIMEOUT_MS = 10 * 60_000
+const OFFLINE_MESSAGE = "The report inbox is offline right now. Your report is still here, so please try Send again in a few minutes."
+const ADMIN_OFFLINE_MESSAGE = "Your server isn't answering, so reports can't load right now. Check that client-reporter and its tunnel are running."
 /** Report ids from the reporter API (ULID-like); kept loose so a format change there doesn't break this. */
 const ID = "[A-Za-z0-9_-]{1,64}"
 
-const PUBLIC_ROUTES: Array<{ method: "GET" | "POST"; pattern: RegExp }> = [
+const UPLOAD_ROUTE = new RegExp(`^/v1/reports/${ID}/recording$`)
+
+const PUBLIC_ROUTES: Array<{ method: "GET" | "POST" | "PUT"; pattern: RegExp }> = [
   { method: "GET", pattern: /^\/v1\/health$/ },
   { method: "POST", pattern: /^\/v1\/reports$/ },
+  { method: "PUT", pattern: UPLOAD_ROUTE },
   { method: "POST", pattern: new RegExp(`^/v1/reports/${ID}/submit$`) },
 ]
 
@@ -30,7 +42,7 @@ const CORS_HEADERS: Record<string, string> = {
 
 const PREFLIGHT_HEADERS: Record<string, string> = {
   ...CORS_HEADERS,
-  "access-control-allow-methods": "POST, GET, OPTIONS",
+  "access-control-allow-methods": "POST, PUT, GET, OPTIONS",
   "access-control-allow-headers": "content-type, x-reporter-key",
   "access-control-max-age": "86400",
 }
@@ -41,7 +53,16 @@ export function isReporterPath(pathname: string): boolean {
 
 function reporterBase(env: Env): string | null {
   const base = (env.REPORTER_API_URL ?? "").trim().replace(/\/+$/, "")
-  return base || null
+  return base && env.REPORTER_PROXY_SECRET ? base : null
+}
+
+/** Headers every call to the server carries. */
+function upstreamHeaders(env: Env, request: Request): Headers {
+  const headers = new Headers()
+  headers.set("x-reporter-proxy", env.REPORTER_PROXY_SECRET ?? "")
+  const ip = request.headers.get("cf-connecting-ip")
+  if (ip) headers.set("x-reporter-client-ip", ip.slice(0, 64))
+  return headers
 }
 
 function withCors(response: Response): Response {
@@ -95,13 +116,36 @@ async function relay(upstream: Response, adminRoute: boolean): Promise<Response>
   return json({ error: `The reporting service answered ${upstream.status}.` }, upstream.ok ? 502 : upstream.status)
 }
 
-async function callUpstream(url: string, init: RequestInit): Promise<Response> {
+async function callUpstream(url: string, init: RequestInit, timeoutMs = UPSTREAM_TIMEOUT_MS, offline = OFFLINE_MESSAGE): Promise<Response> {
+  let res: Response
   try {
-    return await fetch(url, { ...init, signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS) })
+    res = await fetch(url, { ...init, signal: AbortSignal.timeout(timeoutMs) })
   } catch (err) {
     console.error("reporter upstream failed", err)
-    throw new HttpError(502, "Couldn't reach the reporting service. Please try again.")
+    throw new HttpError(503, offline)
   }
+  // Cloudflare answers 502/503/530 itself when the server or its tunnel is down.
+  if ([502, 503, 504, 530].includes(res.status) && !(res.headers.get("content-type") ?? "").includes("application/json")) {
+    throw new HttpError(503, offline)
+  }
+  return res
+}
+
+/** Streams a recording to the server with its exact length, so the server can check it. */
+async function forwardUpload(request: Request, env: Env, base: string, path: string, url: URL): Promise<Response> {
+  const length = Number(request.headers.get("content-length") ?? "")
+  if (!Number.isInteger(length) || length <= 0) throw new HttpError(411, "The upload needs a Content-Length.")
+  if (length > MAX_RECORDING_BYTES) throw new HttpError(413, "The recording is too large.")
+  if (!request.body) throw new HttpError(400, "The upload is empty.")
+  const headers = upstreamHeaders(env, request)
+  const contentType = request.headers.get("content-type")
+  if (contentType) headers.set("content-type", contentType.slice(0, 200))
+  headers.set("content-length", String(length))
+  const fixed = new FixedLengthStream(length)
+  void request.body.pipeTo(fixed.writable).catch(() => {})
+  const token = url.searchParams.get("t") ?? ""
+  const target = `${base}${path}?t=${encodeURIComponent(token.slice(0, 200))}`
+  return relay(await callUpstream(target, { method: "PUT", headers, body: fixed.readable }, UPLOAD_TIMEOUT_MS), false)
 }
 
 // ---------------------------------------------------------------- Public (client apps and sites)
@@ -121,13 +165,15 @@ export async function handleReporterPublic(request: Request, env: Env, url: URL)
   if (!base) return withCors(json({ error: "Reporting isn't switched on yet." }, 503))
 
   try {
-    const headers = new Headers()
+    if (route.method === "PUT") return withCors(await forwardUpload(request, env, base, path, url))
+    const headers = upstreamHeaders(env, request)
     const contentType = request.headers.get("content-type")
     const key = request.headers.get("x-reporter-key")
     if (contentType) headers.set("content-type", contentType.slice(0, 200))
     if (key) headers.set("x-reporter-key", key.slice(0, 500))
 
     const init: RequestInit = { method: route.method, headers }
+    // Client routes only; the upload above is the one PUT.
     if (route.method === "POST") {
       const body = await readCapped(request)
       if (body) init.body = body
@@ -144,9 +190,27 @@ export async function handleReporterPublic(request: Request, env: Env, url: URL)
 
 const ADMIN_LIST = "/api/admin/reports"
 const ADMIN_ONE = new RegExp(`^/api/admin/reports/(${ID})$`)
+const ADMIN_RECORDING = new RegExp(`^/api/admin/reports/(${ID})/recording$`)
 
 export function reportsConfigured(env: Env): boolean {
   return Boolean(reporterBase(env) && env.REPORTER_ADMIN_KEY)
+}
+
+/** The recording for the admin's video player: streamed from the server, Range requests passed on. */
+async function streamRecording(request: Request, env: Env, base: string, id: string): Promise<Response> {
+  const headers = upstreamHeaders(env, request)
+  headers.set("x-admin-key", env.REPORTER_ADMIN_KEY ?? "")
+  const range = request.headers.get("range")
+  if (range) headers.set("range", range.slice(0, 100))
+  const upstream = await callUpstream(`${base}/v1/admin/reports/${encodeURIComponent(id)}/recording`, { method: request.method, headers }, UPLOAD_TIMEOUT_MS, ADMIN_OFFLINE_MESSAGE)
+  if (upstream.status === 401) return json({ error: "The reporting service refused the admin key. Check the REPORTER_ADMIN_KEY secret." }, 502)
+  if (!upstream.ok && upstream.status !== 206) return relay(upstream, true)
+  const out = new Headers({ "cache-control": "private, no-store", "x-content-type-options": "nosniff" })
+  for (const name of ["content-type", "content-length", "content-range", "accept-ranges", "content-disposition"]) {
+    const value = upstream.headers.get(name)
+    if (value) out.set(name, value)
+  }
+  return new Response(upstream.body, { status: upstream.status, headers: out })
 }
 
 /**
@@ -162,14 +226,22 @@ export async function handleReportsAdmin(
 ): Promise<Response | null> {
   const method = request.method
   const one = ADMIN_ONE.exec(path)
-  if (path !== ADMIN_LIST && !one) return null
+  const recording = ADMIN_RECORDING.exec(path)
+  if (path !== ADMIN_LIST && !one && !recording) return null
 
   const base = reporterBase(env)
   if (!base || !env.REPORTER_ADMIN_KEY) {
     if (path === ADMIN_LIST && method === "GET") return json({ configured: false, reports: [] })
-    throw new HttpError(503, "Reports aren't set up yet. Set REPORTER_API_URL and the REPORTER_ADMIN_KEY secret.")
+    throw new HttpError(503, "Reports aren't set up yet. Set REPORTER_API_URL and the REPORTER_ADMIN_KEY and REPORTER_PROXY_SECRET secrets.")
   }
-  const headers = { "x-admin-key": env.REPORTER_ADMIN_KEY }
+  if (recording) {
+    if (method !== "GET" && method !== "HEAD") throw new HttpError(405, "Method not allowed.")
+    return streamRecording(request, env, base, recording[1] ?? "")
+  }
+  const headers: Record<string, string> = {
+    "x-admin-key": env.REPORTER_ADMIN_KEY,
+    "x-reporter-proxy": env.REPORTER_PROXY_SECRET ?? "",
+  }
 
   if (path === ADMIN_LIST) {
     if (method !== "GET") throw new HttpError(405, "Method not allowed.")
@@ -179,12 +251,21 @@ export async function handleReportsAdmin(
       if (value) query.set(name, value.slice(0, 80))
     }
     const qs = query.toString() ? `?${query.toString()}` : ""
-    return relay(await callUpstream(`${base}/v1/admin/reports${qs}`, { headers }), true)
+    return relay(await callUpstream(`${base}/v1/admin/reports${qs}`, { headers }, UPSTREAM_TIMEOUT_MS, ADMIN_OFFLINE_MESSAGE), true)
   }
 
-  const target = `${base}/v1/admin/reports/${encodeURIComponent(one?.[1] ?? "")}`
-  if (method === "GET") return relay(await callUpstream(target, { headers }), true)
-  if (method === "DELETE") return relay(await callUpstream(target, { method: "DELETE", headers }), true)
+  const id = one?.[1] ?? ""
+  const target = `${base}/v1/admin/reports/${encodeURIComponent(id)}`
+  if (method === "GET") {
+    const upstream = await callUpstream(target, { headers }, UPSTREAM_TIMEOUT_MS, ADMIN_OFFLINE_MESSAGE)
+    if (!upstream.ok) return relay(upstream, true)
+    // The video player loads the recording through this Worker, behind the admin's Access sign-in.
+    const body = (await upstream.json().catch(() => null)) as { report?: unknown; hasRecording?: boolean } | null
+    if (!body || typeof body !== "object") return json({ error: "The reporting service answered oddly." }, 502)
+    const { hasRecording, ...rest } = body
+    return json({ ...rest, videoUrl: hasRecording ? `/api/admin/reports/${encodeURIComponent(id)}/recording` : undefined })
+  }
+  if (method === "DELETE") return relay(await callUpstream(target, { method: "DELETE", headers }, UPSTREAM_TIMEOUT_MS, ADMIN_OFFLINE_MESSAGE), true)
   if (method === "PATCH") {
     const body = await readJson(request)
     const change: { status?: string; note?: string } = {}
@@ -196,7 +277,7 @@ export async function handleReportsAdmin(
         method: "PATCH",
         headers: { ...headers, "content-type": "application/json" },
         body: JSON.stringify(change),
-      }),
+      }, UPSTREAM_TIMEOUT_MS, ADMIN_OFFLINE_MESSAGE),
       true,
     )
   }
