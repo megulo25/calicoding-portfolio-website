@@ -1,3 +1,4 @@
+import bundledPricing from "../src/data/pricing.json"
 import { stripeOutOfSync, trialDays, type CarePlan, type OneTimeBuild, type PricingData } from "../src/data/pricing-types"
 import { HttpError, type Env } from "./env"
 import { PRICING_PATH, readRepoFile, writeRepoFile } from "./github"
@@ -11,9 +12,9 @@ import { stripe } from "./stripe"
  *     prices can't change). A plan whose Stripe objects don't match it yet (a
  *     new plan, or prices changed in pricing.json directly) is brought up to
  *     date the same way: plan.stripe.synced records what Stripe charges.
- *  3. Commit pricing.json, which redeploys the site in a couple of minutes.
+ *  3. Commit pricing.json to main. It goes live with the next release.
  *  4. Old links and prices stay on until the new site is live, then the cron
- *     sweep turns them off (see RETIRE_AFTER_MS).
+ *     sweep turns them off (see RETIRE_AFTER_MS and usedByLiveSite).
  * If the commit fails, the new Stripe objects are turned off again.
  */
 
@@ -301,7 +302,18 @@ export async function savePricing(env: Env, input: unknown, baseSha: unknown, em
   }
 }
 
-/** Turns off payment links and prices replaced more than 15 minutes ago. Runs on the 15-minute cron. */
+/**
+ * Stripe objects the deployed site still links to. This Worker and the site ship together, so the
+ * pricing bundled here is what visitors see; a saved change isn't live until the next release.
+ */
+function usedByLiveSite(live: PricingData): Set<string> {
+  return new Set(live.plans.flatMap((p) => [`link:${p.stripe.paymentLinkId}`, `price:${p.stripe.priceId}`, `price:${p.stripe.setupPriceId}`]))
+}
+
+/**
+ * Turns off payment links and prices replaced more than 15 minutes ago, once the live site no longer
+ * uses them. Runs on the 15-minute cron.
+ */
 export async function sweepRetired(env: Env): Promise<void> {
   if (!env.STRIPE_SECRET_KEY) return
   if (!(await env.ADMIN_KV.get(RETIRE_PENDING_KEY))) return
@@ -310,7 +322,9 @@ export async function sweepRetired(env: Env): Promise<void> {
     await env.ADMIN_KV.delete(RETIRE_PENDING_KEY)
     return
   }
+  const live = usedByLiveSite(bundledPricing as PricingData)
   for (const key of list.keys) {
+    if (live.has(key.name.slice(RETIRE_PREFIX.length))) continue
     const since = Number(await env.ADMIN_KV.get(key.name))
     if (Date.now() - since < RETIRE_AFTER_MS) continue
     try {
