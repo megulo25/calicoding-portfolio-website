@@ -42,7 +42,7 @@ jobs:
           NEXT_PUBLIC_BASE_PATH: ""
 
       - name: Keep the build for the Worker deploy
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: site
           path: out
