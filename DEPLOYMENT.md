@@ -8,7 +8,7 @@ This guide covers deploying the portfolio as a static site to **GitHub Pages**.
 
 | Requirement | Version                       |
 | ----------- | ----------------------------- |
-| Bun         | ≥ 1.0                         |
+| Bun         | 1.5.0 (see `package.json`)    |
 | Node.js     | ≥ 18 (used by GitHub Actions) |
 | Git         | any recent version            |
 
