@@ -7,6 +7,8 @@ export interface Me {
   stripeConnected: boolean
   stripeTestMode: boolean
   githubConnected: boolean
+  /** REPORTER_API_URL and REPORTER_ADMIN_KEY are both set (worker/reporter.ts). */
+  reportsConfigured: boolean
   pendingRetirements: number
 }
 

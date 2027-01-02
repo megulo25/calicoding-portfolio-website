@@ -21,6 +21,13 @@
   // agents writing at the same time can't overwrite each other.
   "durable_objects": { "bindings": [{ "name": "PULSE", "class_name": "PulseStore" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PulseStore"] }],
+  // Per-address limits on the public report routes (worker/reporter.ts), so junk can't be
+  // passed on to the reporter server at home. namespace_id is any number unique in the account.
+  "ratelimits": [
+    { "name": "REPORTER_LIMIT", "namespace_id": "1801", "simple": { "limit": 20, "period": 60 } },
+    { "name": "REPORTER_UPLOAD_LIMIT", "namespace_id": "1802", "simple": { "limit": 4, "period": 60 } },
+    { "name": "REPORTER_UPLOAD_TOTAL", "namespace_id": "1803", "simple": { "limit": 20, "period": 60 } }
+  ],
   // Turns off replaced payment links and prices once the new site is live.
   "triggers": { "crons": ["*/15 * * * *"] },
   "observability": { "enabled": true },
@@ -42,7 +49,15 @@
     "PULSE_TOKEN_ID": "464e5e43e07f5c8dd847ff472191c637.access",
     // Client ID (not the secret) of the Access service token the PR agent
     // (tools/pr-agent) uses. Empty keeps the agent's routes switched off.
-    "AGENT_TOKEN_ID": ""
+    "AGENT_TOKEN_ID": "",
+    // The client reporter's API on Megulo's server (client-reporter/server),
+    // through its Cloudflare Tunnel, without /v1: https://reporter.meguloabebe.com.
+    // The Worker forwards /api/reporter/* (public, for the report button in
+    // client apps) and the admin's Reports tab to it. Empty keeps both off.
+    // Set it only after the updated privacy policy is live (README, "Before switching it on").
+    "REPORTER_API_URL": ""
   }
-  // Secrets (wrangler secret put): STRIPE_SECRET_KEY, GITHUB_TOKEN.
+  // Secrets (wrangler secret put): STRIPE_SECRET_KEY, GITHUB_TOKEN,
+  // REPORTER_ADMIN_KEY and REPORTER_PROXY_SECRET (ADMIN_KEY and PROXY_SECRET
+  // from /etc/client-reporter/env on the server).
 }

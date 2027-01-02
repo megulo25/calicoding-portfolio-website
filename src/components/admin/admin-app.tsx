@@ -8,9 +8,11 @@ import { OnboardingTab } from "./onboarding-tab"
 import { PricingTab } from "./pricing-tab"
 import { PromoTab } from "./promo-tab"
 import { PulseTab } from "./pulse-tab"
+import { reportIdFromLocation, ReportsTab } from "./reports-tab"
 
 const TABS = [
   { id: "pulse", label: "Pulse" },
+  { id: "reports", label: "Reports" },
   { id: "gaps", label: "Gaps" },
   { id: "promo", label: "Promo codes" },
   { id: "clients", label: "Clients" },
@@ -22,15 +24,18 @@ type TabId = (typeof TABS)[number]["id"]
 
 function tabFromHash(): TabId {
   if (typeof window === "undefined") return "pulse"
-  // "#gaps/<project>" opens a tab and points at one thing in it.
-  const hash = window.location.hash.slice(1).split("/")[0] ?? ""
-  return TABS.some((t) => t.id === hash) ? (hash as TabId) : "pulse"
+  // "#gaps/<project>" or "#reports?report=<id>" opens a tab and points at one thing in it.
+  const hash = window.location.hash.slice(1).split(/[/?]/)[0] ?? ""
+  if (TABS.some((t) => t.id === hash)) return hash as TabId
+  // Report emails link to /admin/?report=<id>, with no hash.
+  return reportIdFromLocation() ? "reports" : "pulse"
 }
 
 export function AdminApp() {
   const [me, setMe] = useState<Me | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [tab, setTab] = useState<TabId>("pulse")
+  const [newReports, setNewReports] = useState(0)
 
   useEffect(() => {
     let alive = true
@@ -63,9 +68,23 @@ export function AdminApp() {
     return () => window.removeEventListener("hashchange", onHash)
   }, [])
 
+  // Counts reports still marked "new" for the tab label; the Reports tab keeps it current once open.
+  useEffect(() => {
+    if (!me?.reportsConfigured) return
+    let alive = true
+    api<{ reports: Array<{ status: string }> }>("/reports?status=new").then(
+      (data) => alive && setNewReports(data.reports.length),
+      () => undefined,
+    )
+    return () => {
+      alive = false
+    }
+  }, [me?.reportsConfigured])
+
   function choose(id: TabId) {
     setTab(id)
-    window.history.replaceState(null, "", `#${id}`)
+    // Leaving Reports drops ?report=<id> so a reload doesn't reopen it.
+    window.history.replaceState(null, "", id === "reports" ? `${window.location.search}#${id}` : `${window.location.pathname}#${id}`)
   }
 
   return (
@@ -96,7 +115,7 @@ export function AdminApp() {
             )}
           </div>
 
-          <div role="tablist" aria-label="Admin sections" className="mt-8 flex gap-1 border-b border-line">
+          <div role="tablist" aria-label="Admin sections" className="mt-8 flex gap-1 overflow-x-auto border-b border-line">
             {TABS.map((t) => (
               <button
                 key={t.id}
@@ -109,12 +128,18 @@ export function AdminApp() {
                 }`}
               >
                 {t.label}
+                {t.id === "reports" && newReports > 0 && (
+                  <span className="ml-1.5 rounded-full bg-accent px-1.5 py-0.5 text-xs font-semibold text-accent-ink" aria-label={`${newReports} new`}>
+                    {newReports}
+                  </span>
+                )}
               </button>
             ))}
           </div>
 
           <div className="mt-8">
             {tab === "pulse" && <PulseTab />}
+            {tab === "reports" && <ReportsTab configured={me.reportsConfigured} onNewCount={setNewReports} />}
             {tab === "gaps" && <GapsTab />}
             {tab === "promo" && <PromoTab />}
             {tab === "clients" && <ClientsTab />}
